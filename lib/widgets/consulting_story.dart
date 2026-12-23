@@ -138,19 +138,19 @@ class DriftingConsultingGradient extends StatefulWidget {
 class _DriftingConsultingGradientState extends State<DriftingConsultingGradient>
     with SingleTickerProviderStateMixin {
   final _random = math.Random();
-  Offset _from = Offset.zero, _to = const Offset(.13, -.08);
+  Offset _from = Offset.zero, _to = const Offset(.42, -.24);
   late final _motion = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 22),
+    duration: const Duration(seconds: 14),
   )..addStatusListener(_next);
   void _next(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
     _from = _to;
     _to = Offset(
-      _random.nextDouble() * .36 - .18,
-      _random.nextDouble() * .24 - .12,
+      _random.nextDouble() * .96 - .48,
+      _random.nextDouble() * .64 - .32,
     );
-    _motion.duration = Duration(seconds: 18 + _random.nextInt(11));
+    _motion.duration = Duration(seconds: 12 + _random.nextInt(7));
     _motion.forward(from: 0);
   }
 

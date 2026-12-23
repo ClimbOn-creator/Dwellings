@@ -4,6 +4,7 @@ import 'package:dwelling_iq/models/learning_track_content.dart';
 import 'package:dwelling_iq/widgets/site_section.dart';
 import 'package:dwelling_iq/widgets/site_image.dart';
 import 'dart:convert';
+import 'package:dwelling_iq/widgets/brand_logo.dart';
 import 'package:dwelling_iq/services/requested_logo_update.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -412,6 +413,20 @@ void main() {
         RequestedLogoUpdate.previous['image.brand_logo.m1'],
       );
       expect(published.containsKey(RequestedLogoUpdate.marker), false);
+      expect(
+        RequestedLogoUpdate.usesRequestedArtwork(
+          'image.brand_logo.m1',
+          published['image.brand_logo.m1'],
+        ),
+        isTrue,
+      );
+      expect(
+        RequestedLogoUpdate.usesRequestedArtwork(
+          'image.brand_logo.m1',
+          'https://example.com/later-owner-logo.png',
+        ),
+        isFalse,
+      );
       rejectWrites = false;
       await RequestedLogoUpdate.publishIfNeeded();
       final replacement = published[RequestedLogoUpdate.marker];
@@ -426,9 +441,56 @@ void main() {
       await RequestedLogoUpdate.publishIfNeeded();
       expect(uploads, before);
       expect(
+        RequestedLogoUpdate.usesRequestedArtwork(
+          'image.brand_logo.m1',
+          published['image.brand_logo.m1'],
+        ),
+        isFalse,
+      );
+      expect(
         published['image.brand_logo.m1'],
         RequestedLogoUpdate.previous['image.brand_logo.m1'],
       );
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
+    'requested new logo is visible before editor publication without deleting saved media',
+    (tester) async {
+      published.addAll(RequestedLogoUpdate.previous);
+      published.remove(RequestedLogoUpdate.marker);
+      await SiteContentService.initialize();
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: AffinityLogo(size: 100, dark: false)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is AssetImage &&
+              (widget.image as AssetImage).assetName ==
+                  'assets/brand/pact-financial.png',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Image && widget.image is NetworkImage,
+        ),
+        findsNothing,
+      );
+      expect(
+        published['image.brand_logo.m1'],
+        RequestedLogoUpdate.previous['image.brand_logo.m1'],
+      );
+      expect(
+        published['image.brand_logo.m2'],
+        RequestedLogoUpdate.previous['image.brand_logo.m2'],
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
     },
     skip: !BackendService.configured,
   );

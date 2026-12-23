@@ -70,7 +70,9 @@ class _PactLogo extends StatelessWidget {
         resolve: resolve,
         child: _PactArtwork(width: width, height: height),
       );
-      final published = url == null
+      final published =
+          url == null ||
+              RequestedLogoUpdate.usesRequestedArtwork(contentKey, url)
           ? null
           : Image.network(
               url,

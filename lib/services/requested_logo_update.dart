@@ -14,6 +14,15 @@ class RequestedLogoUpdate {
     'image.brand_logo.m2':
         'https://tjcrxnqnzaheytzmbyri.supabase.co/storage/v1/object/public/site-media/8ff05523-a6ea-47f9-9029-b39d7cc70b88/1794010696987000-895775462.png',
   };
+
+  /// The owner explicitly replaced these exact legacy uploads. Show the
+  /// requested artwork immediately, independently of an editor's sign-in.
+  /// Once publication completes, a later restoration/upload wins as usual.
+  static bool usesRequestedArtwork(String key, String? value) =>
+      value != null &&
+      previous[key] == value &&
+      SiteContentService.published(marker) == null;
+
   static bool _running = false;
 
   static Future<void> publishIfNeeded() async {
