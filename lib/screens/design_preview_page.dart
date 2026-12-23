@@ -28,7 +28,7 @@ const _accents = [
 const _sectionTints = [
   PactBrand.mint,
   PactBrand.lilac,
-  PactBrand.butter,
+  PactBrand.blueWash,
   PactBrand.blueWash,
   PactBrand.white,
   PactBrand.coral,
@@ -226,7 +226,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                           colors: [
                             PactBrand.lilac,
                             PactBrand.blueWash,
-                            PactBrand.butter,
+                            PactBrand.mint,
                           ],
                         ),
                       ),
@@ -408,7 +408,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: PactBrand.butter,
+                        color: PactBrand.lilac,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: _copy(
@@ -871,7 +871,7 @@ class _ArrowButtonState extends State<_ArrowButton> {
       onPressed: widget.onTap,
       style: TextButton.styleFrom(
         foregroundColor: _forest,
-        backgroundColor: widget.down ? PactBrand.butter : PactBrand.coral,
+        backgroundColor: widget.down ? PactBrand.lilac : PactBrand.coral,
         overlayColor: PactBrand.lilac,
         shape: const StadiumBorder(),
         padding: EdgeInsets.symmetric(
