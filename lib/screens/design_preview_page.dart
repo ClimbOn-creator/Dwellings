@@ -20,33 +20,20 @@ const _forest = PactBrand.navy;
 const _muted = PactBrand.navy;
 const _accents = [
   PactBrand.blue,
-  PactBrand.lilac,
-  PactBrand.butter,
-  PactBrand.mint,
+  PactBrand.coral,
+  PactBrand.blue,
+  PactBrand.blue,
   PactBrand.coral,
 ];
-const _monochrome = ColorFilter.matrix([
-  .2126,
-  .7152,
-  .0722,
-  0,
-  0,
-  .2126,
-  .7152,
-  .0722,
-  0,
-  0,
-  .2126,
-  .7152,
-  .0722,
-  0,
-  0,
-  0,
-  0,
-  0,
-  1,
-  0,
-]);
+const _sectionTints = [
+  PactBrand.mint,
+  PactBrand.lilac,
+  PactBrand.butter,
+  PactBrand.blueWash,
+  PactBrand.white,
+  PactBrand.coral,
+  PactBrand.mint,
+];
 
 /// About Pact, retaining the approved animation design and published slot IDs.
 class DesignPreviewPage extends StatelessWidget {
@@ -232,7 +219,17 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       ),
                     ),
                     Container(
-                      color: PactBrand.blueWash,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            PactBrand.lilac,
+                            PactBrand.blueWash,
+                            PactBrand.butter,
+                          ],
+                        ),
+                      ),
                       padding: EdgeInsets.fromLTRB(margin, 100, margin, 100),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,6 +340,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                 right: mobile ? 12 : 30,
                 child: AppNavigationMenu(
                   key: _navigation,
+                  dark: false,
                   openDashboardMenu: widget.openDashboardMenu,
                   guidePage: 'landing',
                   organizerPalette: const NavigationOrganizerPalette(),
@@ -364,6 +362,22 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       child: ClipRect(
         child: Stack(
           children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      PactBrand.white,
+                      PactBrand.lilac.withValues(alpha: .75),
+                      PactBrand.blueWash,
+                    ],
+                    stops: const [0, .68, 1],
+                  ),
+                ),
+              ),
+            ),
             Positioned.fill(
               child: AnimatedBuilder(
                 animation: _scroll,
@@ -394,7 +408,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: PactBrand.lilac.withValues(alpha: .55),
+                        color: PactBrand.butter,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: _copy(
@@ -503,14 +517,11 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       borderRadius: BorderRadius.circular(6),
                       child: AspectRatio(
                         aspectRatio: .8,
-                        child: ColorFiltered(
-                          colorFilter: _monochrome,
-                          child: SiteParallaxImage(
-                            controller: _scroll,
-                            contentKey: 'image.about.team.$i',
-                            asset: 'assets/images/pact-team-$i.png',
-                            child: const SizedBox.expand(),
-                          ),
+                        child: SiteParallaxImage(
+                          controller: _scroll,
+                          contentKey: 'image.about.team.$i',
+                          asset: 'assets/images/pact-team-$i.png',
+                          child: const SizedBox.expand(),
                         ),
                       ),
                     ),
@@ -585,9 +596,14 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
           _ArrowButton(label: 'preview.project.action', onTap: _dashboards),
       ],
     );
-    return Padding(
+    return Container(
       key: _projects[i],
-      padding: EdgeInsets.only(bottom: mobile ? 90 : 140),
+      margin: EdgeInsets.only(bottom: mobile ? 56 : 88),
+      padding: EdgeInsets.all(mobile ? 24 : 40),
+      decoration: BoxDecoration(
+        color: _sectionTints[i % _sectionTints.length],
+        borderRadius: BorderRadius.circular(24),
+      ),
       child: LayoutBuilder(
         builder: (context, bounds) {
           if (bounds.maxWidth < 760) {
@@ -751,12 +767,9 @@ class _HoverPhotoState extends State<_HoverPhoto> {
               child: Padding(
                 padding: const EdgeInsets.all(40),
                 child: InteractiveViewer(
-                  child: ColorFiltered(
-                    colorFilter: _monochrome,
-                    child: SiteImage(
-                      contentKey: _slot,
-                      original: Image.asset(_asset, fit: BoxFit.contain),
-                    ),
+                  child: SiteImage(
+                    contentKey: _slot,
+                    original: Image.asset(_asset, fit: BoxFit.contain),
                   ),
                 ),
               ),
@@ -800,16 +813,13 @@ class _HoverPhotoState extends State<_HoverPhoto> {
                     ? 1.045
                     : 1,
                 duration: const Duration(milliseconds: 750),
-                child: ColorFiltered(
-                  colorFilter: _monochrome,
-                  child: SiteParallaxImage(
-                    controller: widget.scroll,
-                    contentKey: _slot,
-                    asset: _asset,
-                    maxTravel: 70,
-                    scrollFactor: .16,
-                    child: const SizedBox.expand(),
-                  ),
+                child: SiteParallaxImage(
+                  controller: widget.scroll,
+                  contentKey: _slot,
+                  asset: _asset,
+                  maxTravel: 70,
+                  scrollFactor: .16,
+                  child: const SizedBox.expand(),
                 ),
               ),
             ),
@@ -861,12 +871,12 @@ class _ArrowButtonState extends State<_ArrowButton> {
       onPressed: widget.onTap,
       style: TextButton.styleFrom(
         foregroundColor: _forest,
-        backgroundColor: widget.down ? Colors.transparent : PactBrand.butter,
+        backgroundColor: widget.down ? PactBrand.butter : PactBrand.coral,
         overlayColor: PactBrand.lilac,
         shape: const StadiumBorder(),
         padding: EdgeInsets.symmetric(
           vertical: 14,
-          horizontal: widget.down ? 4 : 22,
+          horizontal: widget.iconOnly ? 14 : 22,
         ),
         minimumSize: const Size(48, 48),
         alignment: Alignment.centerLeft,
