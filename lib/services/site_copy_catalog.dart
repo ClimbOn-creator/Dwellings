@@ -1,4 +1,5 @@
 import '../models/consulting_content.dart';
+import 'cal_booking_config.dart';
 import '../models/x2_landing_content.dart';
 import '../models/learning_track_content.dart';
 import '../models/design_preview_content.dart';
@@ -21,11 +22,11 @@ const learningRoadmapPlaceholder =
 // These IDs are permanent. Rewrite the fallback VALUE while retaining its ID.
 // Never regenerate or renumber this registry during a redesign.
 const siteCopyCatalog = <String, String>{
-  'consulting.booking.cal_url': '',
-  'consulting.booking.title': 'Book a consultation',
+  'consulting.booking.cal_url': CalBookingConfig.bundledUrl,
+  'consulting.booking.title': 'Let’s talk about your next step.',
   'consulting.booking.intro':
-      'Choose an available time in our Cal.com calendar. Your confirmation email will include the details and links to cancel or reschedule.',
-  'consulting.booking.action': 'Choose a time',
+      'You don’t need to have it all figured out. Set aside 30 minutes with Daniela to share your questions, explore your options and find a clearer way forward. Choose a time that works for you below.',
+  'consulting.booking.action': 'Find a time with Daniela',
   'consulting.booking.handoff': 'Opens our booking calendar in a new tab.',
   'consulting.booking.pending':
       'Online appointments will be available here soon.',

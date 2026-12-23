@@ -53,11 +53,6 @@ class ConsultingStory extends StatelessWidget {
               controller: controller,
               child: _copy('consulting.public.intro', 20),
             ),
-            const SizedBox(height: 40),
-            MarketingReveal(
-              controller: controller,
-              child: const CalBookingPanel(),
-            ),
             const SizedBox(height: 96),
             for (var i = 0; i < 2; i++) ...[
               LayoutBuilder(
@@ -118,6 +113,10 @@ class ConsultingStory extends StatelessWidget {
               ),
               const SizedBox(height: 120),
             ],
+            MarketingReveal(
+              controller: controller,
+              child: const CalBookingPanel(),
+            ),
           ],
         ),
       );

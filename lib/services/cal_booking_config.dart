@@ -3,7 +3,10 @@ import 'site_content_service.dart';
 /// Public event URL only. Cal.com API keys must never enter the web bundle.
 abstract final class CalBookingConfig {
   static const contentKey = 'consulting.booking.cal_url';
-  static const bundledUrl = String.fromEnvironment('CAL_CONSULTATION_URL');
+  static const bundledUrl = String.fromEnvironment(
+    'CAL_CONSULTATION_URL',
+    defaultValue: 'https://cal.com/daniela-fischer-f8pv1d/30min',
+  );
   static Uri? get event =>
       parse(SiteContentService.published(contentKey) ?? bundledUrl);
 

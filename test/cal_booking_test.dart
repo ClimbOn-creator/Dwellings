@@ -52,7 +52,6 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: CalBookingPanel(
-              bookingUrl: 'https://cal.com/pact/30min',
               openBooking: (url) async {
                 opened = url;
                 return true;
@@ -63,7 +62,10 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('open-cal-booking')));
       await tester.pumpAndSettle();
-      expect(opened?.toString(), 'https://cal.com/pact/30min');
+      expect(
+        opened?.toString(),
+        'https://cal.com/daniela-fischer-f8pv1d/30min',
+      );
       expect(find.text('Booking confirmed'), findsNothing);
       expect(tester.takeException(), isNull);
     },

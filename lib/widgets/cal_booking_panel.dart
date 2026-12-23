@@ -54,17 +54,28 @@ class _CalBookingPanelState extends State<CalBookingPanel> {
             : CalBookingConfig.parse(widget.bookingUrl!);
         return Container(
           key: const ValueKey('cal-booking-panel'),
-          padding: const EdgeInsets.all(28),
+          padding: EdgeInsets.all(
+            MediaQuery.sizeOf(context).width < 600 ? 28 : 56,
+          ),
           decoration: BoxDecoration(
-            color: PactBrand.white.withValues(alpha: .8),
-            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                PactBrand.white.withValues(alpha: .94),
+                PactBrand.blueWash.withValues(alpha: .88),
+                PactBrand.lilac.withValues(alpha: .55),
+              ],
+            ),
+            border: Border.all(color: PactBrand.white.withValues(alpha: .8)),
+            borderRadius: BorderRadius.circular(28),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SiteCopyText(
                 'consulting.booking.title',
-                'Book a consultation',
+                'Let’s talk about your next step.',
                 style: TextStyle(
                   fontFamily: 'PactInter',
                   fontSize: 30,
@@ -76,7 +87,7 @@ class _CalBookingPanelState extends State<CalBookingPanel> {
               if (event != null) ...[
                 const SiteCopyText(
                   'consulting.booking.intro',
-                  'Choose an available time in our Cal.com calendar. Your confirmation email will include the details and links to cancel or reschedule.',
+                  'You don’t need to have it all figured out. Set aside 30 minutes with Daniela to share your questions, explore your options and find a clearer way forward. Choose a time that works for you below.',
                   style: TextStyle(
                     fontFamily: 'PactInter',
                     fontSize: 18,
@@ -89,8 +100,8 @@ class _CalBookingPanelState extends State<CalBookingPanel> {
                   key: const ValueKey('open-cal-booking'),
                   onPressed: _opening ? null : () => _open(event),
                   style: FilledButton.styleFrom(
-                    backgroundColor: PactBrand.lilac,
-                    foregroundColor: PactBrand.navy,
+                    backgroundColor: PactBrand.navy,
+                    foregroundColor: PactBrand.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
                       vertical: 18,
@@ -99,7 +110,7 @@ class _CalBookingPanelState extends State<CalBookingPanel> {
                   icon: const Icon(Icons.calendar_month_outlined),
                   label: const SiteCopyText(
                     'consulting.booking.action',
-                    'Choose a time',
+                    'Find a time with Daniela',
                   ),
                 ),
                 const SizedBox(height: 12),
