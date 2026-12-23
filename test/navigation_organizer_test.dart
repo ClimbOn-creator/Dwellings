@@ -51,7 +51,7 @@ void main() {
   }
 
   testWidgets(
-    'grey hover highlight slides between tabs and Escape closes the menu',
+    'brand hover highlight slides between tabs and Escape closes the menu',
     (tester) async {
       tester.view.physicalSize = const Size(1440, 1000);
       tester.view.devicePixelRatio = 1;

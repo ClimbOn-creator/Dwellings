@@ -1,5 +1,6 @@
 import 'dashboard_coming_soon.dart';
 import 'navigation_organizer.dart';
+import '../theme/pact_brand.dart';
 import 'home_brand_button.dart';
 import '../screens/company_data_page.dart';
 import 'company_data_access.dart';
@@ -305,7 +306,7 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: 25, color: const Color(0xFF4D7654)),
+                  Icon(icon, size: 25, color: PactBrand.blue),
                   const SizedBox(height: 16),
                   SiteCopyText(
                     'navigation.${destination.name}',
@@ -325,7 +326,7 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                       style: const TextStyle(
                         fontSize: 13,
                         height: 1.5,
-                        color: Color(0xFF657067),
+                        color: PactBrand.navy,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -368,7 +369,8 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                 },
                 style: TextButton.styleFrom(
                   alignment: Alignment.centerLeft,
-                  foregroundColor: const Color(0xFF536454),
+                  foregroundColor: PactBrand.navy,
+                  overlayColor: PactBrand.lilac,
                 ),
                 child: SiteText(
                   contentKey: 'copy.app_navigation_menu.m2',
@@ -520,25 +522,26 @@ class AppNavigationPill extends StatelessWidget {
         child: InkWell(
           key: ValueKey('navigation-${destination?.name ?? 'home'}'),
           borderRadius: BorderRadius.circular(36),
+          hoverColor: PactBrand.blueWash,
+          focusColor: PactBrand.lilac,
+          splashColor: PactBrand.lilac,
           onTap: onPressed,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFF122815) : Colors.transparent,
+              color: selected ? PactBrand.lilac : Colors.transparent,
               borderRadius: BorderRadius.circular(36),
             ),
             child: DefaultTextStyle(
               style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                color: selected
-                    ? const Color(0xFFBFDC99)
-                    : const Color(0xFF172817),
+                color: PactBrand.navy,
                 fontSize: 14,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               ),
               child: IconTheme(
-                data: const IconThemeData(size: 18),
+                data: const IconThemeData(size: 18, color: PactBrand.blue),
                 child: child,
               ),
             ),

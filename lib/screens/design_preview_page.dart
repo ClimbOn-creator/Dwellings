@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../models/design_preview_content.dart';
+import '../theme/pact_brand.dart';
 import '../models/about_story_content.dart';
 import '../models/footer_page_content.dart';
 import '../services/site_content_service.dart';
@@ -15,9 +16,15 @@ import '../widgets/site_image.dart';
 import '../widgets/site_text.dart';
 import 'footer_information_page.dart';
 
-const _forest = Color(0xFF202020);
-const _muted = Color(0xFF70706C);
-const _accents = [Color(0xFF262626)];
+const _forest = PactBrand.navy;
+const _muted = PactBrand.navy;
+const _accents = [
+  PactBrand.blue,
+  PactBrand.lilac,
+  PactBrand.butter,
+  PactBrand.mint,
+  PactBrand.coral,
+];
 const _monochrome = ColorFilter.matrix([
   .2126,
   .7152,
@@ -225,7 +232,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       ),
                     ),
                     Container(
-                      color: const Color(0xFFF3F2EF),
+                      color: PactBrand.blueWash,
                       padding: EdgeInsets.fromLTRB(margin, 100, margin, 100),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,12 +345,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                   key: _navigation,
                   openDashboardMenu: widget.openDashboardMenu,
                   guidePage: 'landing',
-                  organizerPalette: NavigationOrganizerPalette(
-                    active: _forest,
-                    activeText: Colors.white,
-                    text: _forest,
-                    hover: Color(0xFFEAE9E6),
-                  ),
+                  organizerPalette: const NavigationOrganizerPalette(),
                   showPrivateUpdates: false,
                 ),
               ),
@@ -386,11 +388,20 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _reveal(
-                    _copy(
-                      'preview.eyebrow',
-                      size: mobile ? 15 : 18,
-                      color: _forest,
-                      weight: FontWeight.w500,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: PactBrand.lilac.withValues(alpha: .55),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: _copy(
+                        'preview.eyebrow',
+                        size: mobile ? 15 : 18,
+                        weight: FontWeight.w500,
+                      ),
                     ),
                   ),
                   SizedBox(height: mobile ? 48 : 64),
@@ -850,7 +861,13 @@ class _ArrowButtonState extends State<_ArrowButton> {
       onPressed: widget.onTap,
       style: TextButton.styleFrom(
         foregroundColor: _forest,
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+        backgroundColor: widget.down ? Colors.transparent : PactBrand.butter,
+        overlayColor: PactBrand.lilac,
+        shape: const StadiumBorder(),
+        padding: EdgeInsets.symmetric(
+          vertical: 14,
+          horizontal: widget.down ? 4 : 22,
+        ),
         minimumSize: const Size(48, 48),
         alignment: Alignment.centerLeft,
       ),
@@ -883,6 +900,7 @@ class _ArrowButtonState extends State<_ArrowButton> {
                 child: Icon(
                   widget.down ? Icons.south : Icons.north_east,
                   size: widget.iconOnly ? 30 : 20,
+                  color: PactBrand.blue,
                 ),
               ),
             ],
@@ -905,7 +923,7 @@ class _LandingRulePainter extends CustomPainter {
       Offset(left, y),
       Offset(right, y),
       Paint()
-        ..color = const Color(0xFFE9E8E5)
+        ..color = PactBrand.lilac
         ..strokeWidth = 1,
     );
     final length = (right - left) * .12;
@@ -914,7 +932,7 @@ class _LandingRulePainter extends CustomPainter {
       Offset(start, y),
       Offset(start + length, y),
       Paint()
-        ..color = const Color(0xFF30302E)
+        ..color = PactBrand.blue
         ..strokeWidth = 1,
     );
   }

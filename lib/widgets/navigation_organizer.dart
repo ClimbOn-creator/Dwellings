@@ -2,6 +2,7 @@ import '../services/site_content_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'site_copy_text.dart';
+import '../theme/pact_brand.dart';
 
 double organizerWidth(double screenWidth) => screenWidth < 700
     ? (screenWidth * (screenWidth < 360 ? .58 : .60)).clamp(186.0, 280.0)
@@ -9,13 +10,13 @@ double organizerWidth(double screenWidth) => screenWidth < 700
     ? 388
     : 420;
 
-/// Optional page palette; existing navigation keeps its established colours.
+/// Shared PACT palette, with optional page-specific colour overrides.
 class NavigationOrganizerPalette {
   const NavigationOrganizerPalette({
-    this.active = const Color(0xFF142916),
-    this.activeText = const Color(0xFFBDD89D),
-    this.text = const Color(0xFF172817),
-    this.hover = const Color(0xFFE8EBE5),
+    this.active = PactBrand.lilac,
+    this.activeText = PactBrand.navy,
+    this.text = PactBrand.navy,
+    this.hover = PactBrand.blueWash,
   });
   final Color active, activeText, text, hover;
 }
@@ -48,12 +49,26 @@ class NavigationOrganizer extends StatefulWidget {
   State<NavigationOrganizer> createState() => NavigationOrganizerState();
 }
 
-class NavigationOrganizerState extends State<NavigationOrganizer> {
+class NavigationOrganizerState extends State<NavigationOrganizer>
+    with SingleTickerProviderStateMixin {
+  late final _menuMotion = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+    reverseDuration: const Duration(milliseconds: 200),
+  );
+  late final _menuCurve = CurvedAnimation(
+    parent: _menuMotion,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  );
+  int? _pressed;
+  int get _selectedTab => _open ? 1 : widget.activeTab;
   late bool _open;
   @override
   void initState() {
     super.initState();
     _open = widget.initiallyOpen;
+    if (_open) _menuMotion.value = 1;
     if (_open) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _open) _panelFocus.requestFocus();
@@ -65,11 +80,21 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
   final _dashboardFocus = FocusNode();
   final _panelFocus = FocusNode();
   void close() {
-    if (_open && mounted) setState(() => _open = false);
+    if (_open && mounted) {
+      setState(() => _open = false);
+      if (MediaQuery.disableAnimationsOf(context) ||
+          SiteContentService.editing.value) {
+        _menuMotion.value = 0;
+      } else {
+        _menuMotion.reverse();
+      }
+    }
   }
 
   @override
   void dispose() {
+    _menuCurve.dispose();
+    _menuMotion.dispose();
     _dashboardFocus.dispose();
     _panelFocus.dispose();
     super.dispose();
@@ -86,11 +111,7 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
       return;
     }
     if (tab == 1) {
-      setState(() => _open = !_open);
-      if (_open)
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _open) _panelFocus.requestFocus();
-        });
+      toggleMenu();
     } else {
       close();
       (tab == 0 ? widget.onHome : widget.onAbout)();
@@ -99,6 +120,12 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
 
   void toggleMenu() {
     setState(() => _open = !_open);
+    if (MediaQuery.disableAnimationsOf(context) ||
+        SiteContentService.editing.value) {
+      _menuMotion.value = _open ? 1 : 0;
+    } else {
+      _open ? _menuMotion.forward() : _menuMotion.reverse();
+    }
     if (_open)
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _open) _panelFocus.requestFocus();
@@ -106,9 +133,9 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
   }
 
   Widget _bar(double width) => Material(
-    color: const Color(0xFFFCFCFA),
+    color: PactBrand.white,
     elevation: 2,
-    shadowColor: const Color(0x160F2418),
+    shadowColor: const Color(0x200D85A1),
     borderRadius: BorderRadius.circular(40),
     child: SizedBox(
       key: const Key('affinity-navigation-bar'),
@@ -133,6 +160,26 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
               return Stack(
                 children: [
                   AnimatedPositioned(
+                    key: const ValueKey('navigation-active-highlight'),
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                    top: 0,
+                    bottom: 0,
+                    left: starts[_selectedTab.clamp(0, widths.length - 1)],
+                    width: widths[_selectedTab.clamp(0, widths.length - 1)],
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [widget.palette.active, PactBrand.blueWash],
+                        ),
+                        borderRadius: BorderRadius.circular(32),
+                        border: Border.all(
+                          color: PactBrand.blue.withValues(alpha: .25),
+                        ),
+                      ),
+                    ),
+                  ),
+                  AnimatedPositioned(
                     key: const Key('navigation-hover-highlight'),
                     duration: const Duration(milliseconds: 230),
                     curve: Curves.easeOutCubic,
@@ -140,10 +187,10 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
                     bottom: 0,
                     left:
                         starts[_hovered ??
-                            widget.activeTab.clamp(0, widths.length - 1)],
+                            _selectedTab.clamp(0, widths.length - 1)],
                     width:
                         widths[_hovered ??
-                            widget.activeTab.clamp(0, widths.length - 1)],
+                            _selectedTab.clamp(0, widths.length - 1)],
                     child: AnimatedOpacity(
                       duration: const Duration(milliseconds: 120),
                       opacity: _hovered == null ? 0 : 1,
@@ -166,7 +213,7 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
                             onEnter: (_) => setState(() => _hovered = i),
                             child: Semantics(
                               button: true,
-                              selected: widget.activeTab == i,
+                              selected: _selectedTab == i,
                               expanded: i == 1 ? _open : null,
                               child: InkWell(
                                 key: ValueKey('organizer-tab-$i'),
@@ -175,70 +222,94 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
                                   if (focused) setState(() => _hovered = i);
                                 },
                                 onTap: () => _choose(i),
+                                onHighlightChanged: (pressed) => setState(
+                                  () => _pressed = pressed ? i : null,
+                                ),
+                                splashColor: PactBrand.lilac.withValues(
+                                  alpha: .5,
+                                ),
                                 borderRadius: BorderRadius.circular(32),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 180),
-                                  decoration: BoxDecoration(
-                                    color: widget.activeTab == i
-                                        ? widget.palette.active
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(32),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Flexible(
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: SiteCopyText(
-                                            [
-                                              'navigation.home',
-                                              'navigation.organizer.dashboard',
-                                              widget.previewContentKey,
-                                            ][i],
-                                            [
-                                              'Home',
-                                              'Dashboard',
-                                              widget.previewLabel,
-                                            ][i],
-                                            maxLines: 1,
-                                            style: TextStyle(
-                                              fontSize: width < 280 ? 12 : 16,
-                                              fontWeight: FontWeight.w600,
-                                              color: widget.activeTab == i
-                                                  ? widget.palette.activeText
-                                                  : widget.palette.text,
+                                child: AnimatedScale(
+                                  key: ValueKey('navigation-tab-press-$i'),
+                                  scale:
+                                      _pressed == i &&
+                                          !MediaQuery.disableAnimationsOf(
+                                            context,
+                                          ) &&
+                                          !SiteContentService.editing.value
+                                      ? .94
+                                      : 1,
+                                  duration: const Duration(milliseconds: 110),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
+                                    decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                      borderRadius: BorderRadius.circular(32),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Flexible(
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: SiteCopyText(
+                                              [
+                                                'navigation.home',
+                                                'navigation.organizer.dashboard',
+                                                widget.previewContentKey,
+                                              ][i],
+                                              [
+                                                'Home',
+                                                'Dashboard',
+                                                widget.previewLabel,
+                                              ][i],
+                                              maxLines: 1,
+                                              style: TextStyle(
+                                                fontSize: width < 280 ? 12 : 16,
+                                                fontWeight: FontWeight.w600,
+                                                color: _selectedTab == i
+                                                    ? widget.palette.activeText
+                                                    : widget.palette.text,
+                                              ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                      if (i == 1 && widget.onDashboard != null)
-                                        SizedBox(
-                                          width: width < 280 ? 16 : 22,
-                                          height: 36,
-                                          child: IconButton(
-                                            key: const Key(
-                                              'dashboard-menu-toggle',
-                                            ),
-                                            tooltip: SiteContentService.text(
-                                              'navigation.organizer.choose',
-                                              'Choose a dashboard',
-                                            ),
-                                            padding: EdgeInsets.zero,
-                                            iconSize: width < 280 ? 13 : 17,
-                                            onPressed: () => _choose(1),
-                                            icon: Icon(
-                                              _open
-                                                  ? Icons.keyboard_arrow_up
-                                                  : Icons.keyboard_arrow_down,
-                                              color: widget.activeTab == 1
-                                                  ? widget.palette.activeText
-                                                  : widget.palette.text,
+                                        if (i == 1 &&
+                                            widget.onDashboard != null)
+                                          SizedBox(
+                                            width: width < 280 ? 16 : 22,
+                                            height: 36,
+                                            child: IconButton(
+                                              key: const Key(
+                                                'dashboard-menu-toggle',
+                                              ),
+                                              tooltip: SiteContentService.text(
+                                                'navigation.organizer.choose',
+                                                'Choose a dashboard',
+                                              ),
+                                              padding: EdgeInsets.zero,
+                                              iconSize: width < 280 ? 13 : 17,
+                                              onPressed: () => _choose(1),
+                                              icon: AnimatedRotation(
+                                                turns: _open ? .5 : 0,
+                                                duration: const Duration(
+                                                  milliseconds: 250,
+                                                ),
+                                                child: Icon(
+                                                  Icons.keyboard_arrow_down,
+                                                  color: widget.activeTab == 1
+                                                      ? widget
+                                                            .palette
+                                                            .activeText
+                                                      : widget.palette.text,
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -255,8 +326,28 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
       ),
     ),
   );
+  Widget _entrance(Widget child) => IgnorePointer(
+    ignoring: !_open,
+    child: Opacity(
+      opacity: _menuCurve.value,
+      child: Transform.translate(
+        offset: Offset(0, -12 * (1 - _menuCurve.value)),
+        child: Transform.scale(
+          scale: .97 + .03 * _menuCurve.value,
+          alignment: Alignment.topCenter,
+          child: child,
+        ),
+      ),
+    ),
+  );
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _menuMotion,
+    builder: (context, _) => _buildOrganizer(context),
+  );
+
+  Widget _buildOrganizer(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
     final safeTop = MediaQuery.paddingOf(context).top;
     final reserveActions =
@@ -264,13 +355,17 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
     return SizedBox.expand(
       child: Stack(
         children: [
-          if (_open) ...[
+          if (_open || _menuMotion.value > 0) ...[
             Positioned.fill(
               child: GestureDetector(
                 key: const Key('organizer-dismiss'),
                 behavior: HitTestBehavior.opaque,
                 onTap: close,
-                child: const ColoredBox(color: Color(0x08000000)),
+                child: ColoredBox(
+                  color: PactBrand.navy.withValues(
+                    alpha: .06 * _menuCurve.value,
+                  ),
+                ),
               ),
             ),
             Positioned(
@@ -279,49 +374,51 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
               right: 16,
               child: Align(
                 alignment: Alignment.topCenter,
-                child: Focus(
-                  focusNode: _panelFocus,
-                  onKeyEvent: (_, event) {
-                    if (event is KeyDownEvent &&
-                        event.logicalKey == LogicalKeyboardKey.escape) {
-                      close();
-                      _dashboardFocus.requestFocus();
-                      return KeyEventResult.handled;
-                    }
-                    return KeyEventResult.ignored;
-                  },
-                  child: Material(
-                    key: const Key('dashboard-navigation-panel'),
-                    color: const Color(0xFFFCFCFA),
-                    elevation: 12,
-                    shadowColor: const Color(0x250A2113),
-                    borderRadius: BorderRadius.circular(30),
-                    clipBehavior: Clip.antiAlias,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: 1000,
-                        maxHeight: screen.height - safeTop - 100,
-                      ),
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.all(screen.width < 700 ? 16 : 32),
-                        child: LayoutBuilder(
-                          builder: (context, box) {
-                            final columns = box.maxWidth >= 760
-                                ? 4
-                                : box.maxWidth >= 440
-                                ? 2
-                                : 1;
-                            final width =
-                                (box.maxWidth - (columns - 1) * 14) / columns;
-                            return Wrap(
-                              spacing: 14,
-                              runSpacing: 14,
-                              children: [
-                                for (final item in widget.dashboards)
-                                  SizedBox(width: width, child: item),
-                              ],
-                            );
-                          },
+                child: _entrance(
+                  Focus(
+                    focusNode: _panelFocus,
+                    onKeyEvent: (_, event) {
+                      if (event is KeyDownEvent &&
+                          event.logicalKey == LogicalKeyboardKey.escape) {
+                        close();
+                        _dashboardFocus.requestFocus();
+                        return KeyEventResult.handled;
+                      }
+                      return KeyEventResult.ignored;
+                    },
+                    child: Material(
+                      key: const Key('dashboard-navigation-panel'),
+                      color: PactBrand.white,
+                      elevation: 8,
+                      shadowColor: const Color(0x1A0D85A1),
+                      borderRadius: BorderRadius.circular(30),
+                      clipBehavior: Clip.antiAlias,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: 1000,
+                          maxHeight: screen.height - safeTop - 100,
+                        ),
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.all(screen.width < 700 ? 16 : 32),
+                          child: LayoutBuilder(
+                            builder: (context, box) {
+                              final columns = box.maxWidth >= 760
+                                  ? 4
+                                  : box.maxWidth >= 440
+                                  ? 2
+                                  : 1;
+                              final width =
+                                  (box.maxWidth - (columns - 1) * 14) / columns;
+                              return Wrap(
+                                spacing: 14,
+                                runSpacing: 14,
+                                children: [
+                                  for (final item in widget.dashboards)
+                                    SizedBox(width: width, child: item),
+                                ],
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),
