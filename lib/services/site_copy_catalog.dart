@@ -27,6 +27,22 @@ const siteCopyCatalog = <String, String>{
   'consulting.booking.intro':
       'You don’t need to have it all figured out. Set aside 30 minutes with Daniela to share your questions, explore your options and find a clearer way forward. Choose a time that works for you below.',
   'consulting.booking.action': 'Find a time with Daniela',
+  'consulting.booking.allowance':
+      'One complimentary 30-minute introduction per client. Sign in with a verified email to book.',
+  'consulting.booking.sign_in': 'Sign in to find a time',
+  'consulting.booking.confirm': 'Confirm my introduction',
+  'consulting.booking.reserved':
+      'Your introduction is reserved. A second free session cannot be booked.',
+  'consulting.booking.manage':
+      'Use your Cal.com confirmation email to cancel or reschedule. If your booking is still being checked, please contact us before trying again.',
+  'consulting.booking.review':
+      'Your consultation record needs a quick review. Please contact us before booking.',
+  'consulting.booking.completed':
+      'Your introduction is complete. Continue the conversation with a one-hour follow-up when paid appointments open.',
+  'consulting.follow_up.title': 'A little more time, when you need it.',
+  'consulting.follow_up.details':
+      'Follow-up consultations · 60 minutes · CAD\nPricing will be announced before paid bookings open.',
+  'consulting.follow_up.pending': 'Follow-ups coming soon',
   'consulting.booking.handoff': 'Opens our booking calendar in a new tab.',
   'consulting.booking.pending':
       'Online appointments will be available here soon.',

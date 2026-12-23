@@ -29,71 +29,38 @@ void main() {
       expect(CalBookingConfig.parse(value), isNull, reason: value);
     }
   });
-  testWidgets(
-    'does not offer a false booking action when no account is configured',
-    (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: CalBookingPanel(bookingUrl: '')),
-        ),
-      );
-      expect(find.byKey(const ValueKey('open-cal-booking')), findsNothing);
-      expect(
-        find.text('Online appointments will be available here soon.'),
-        findsOneWidget,
-      );
-    },
-  );
-  testWidgets(
-    'opens the configured calendar without claiming a confirmed booking',
-    (tester) async {
-      Uri? opened;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: CalBookingPanel(
-              openBooking: (url) async {
-                opened = url;
-                return true;
-              },
+  for (final width in [390.0, 1440.0]) {
+    testWidgets(
+      'booking requires sign-in and paid follow-ups stay inactive at $width',
+      (tester) async {
+        tester.view.physicalSize = Size(width, 1100);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(child: CalBookingPanel()),
             ),
           ),
-        ),
-      );
-      await tester.tap(find.byKey(const ValueKey('open-cal-booking')));
-      await tester.pumpAndSettle();
-      expect(
-        opened?.toString(),
-        'https://cal.com/daniela-fischer-f8pv1d/30min',
-      );
-      expect(find.text('Booking confirmed'), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
-  testWidgets('failed calendar opening shows an error and allows retry', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: CalBookingPanel(
-            bookingUrl: 'https://cal.com/pact/30min',
-            openBooking: (_) async => false,
-          ),
-        ),
-      ),
+        );
+        expect(
+          find.byKey(const ValueKey('consultation-sign-in')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const ValueKey('open-cal-booking')), findsNothing);
+        final followUp = find.widgetWithText(
+          OutlinedButton,
+          'Follow-ups coming soon',
+        );
+        expect(tester.widget<OutlinedButton>(followUp).onPressed, isNull);
+        expect(find.textContaining('60 minutes · CAD'), findsOneWidget);
+        expect(
+          find.textContaining('Pricing will be announced'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
     );
-    await tester.tap(find.byKey(const ValueKey('open-cal-booking')));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('The calendar could not open. Please try again.'),
-      findsOneWidget,
-    );
-    expect(
-      tester
-          .widget<FilledButton>(find.byKey(const ValueKey('open-cal-booking')))
-          .onPressed,
-      isNotNull,
-    );
-  });
+  }
 }

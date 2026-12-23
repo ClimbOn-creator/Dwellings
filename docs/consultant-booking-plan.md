@@ -1,53 +1,53 @@
-# Consultant booking and free-introduction tracking
+# Consultation booking and private entitlement tracking
 
-Selected starting setup: Cal.com Free for the single consultant, using a hosted event-link handoff from the public consulting page. The website entry is implemented but stays inactive until the real Cal.com event URL is configured. Calendar setup, availability and notification settings belong to the consultant’s Cal.com account. Stripe can be connected there later for paid event types.
+## Current implementation
 
-The private Pact booking ledger and once-only introduction enforcement described below are proposed follow-up work, not implemented by the booking-link handoff. Opening the calendar does not count as booking, attendance or use of a free session.
+The public consulting page ends with a welcoming booking panel. Booking now requires a verified Pact account and a server-side free-session reservation; the former unrestricted calendar handoff is removed. The permanent `consulting.booking.cal_url` content slot remains intact as an editable calendar reference, and existing published copy and images retain priority.
 
-Activation: create the free Cal.com account, connect the consultant’s calendar, set availability and buffers, create a free 30-minute event, test confirmation/cancel/reschedule emails, then publish its `https://cal.com/username/event` URL in the page editor’s `consulting.booking.cal_url` slot. The public `CAL_CONSULTATION_URL` build define is an alternative default; a saved override always wins.
+Follow-ups are **60 minutes in CAD**. The owner has deferred both the price and Stripe setup until the bank account is ready. `follow_up.price` is null and `payments_enabled` is false; there is no checkout endpoint or payment collection. The public page labels follow-ups as coming soon rather than offering a fake checkout. Once the free introduction has been marked completed, the account is eligible for the future paid flow, but payment remains disabled.
 
-## Provider comparison
+The private ledger lives in `pact_private.consultation_clients`, `consultation_sessions` and append-only `consultation_audit`. No client information is stored in `site_content`. RLS is enabled; public and signed-in browser roles have no table or mutation-RPC privileges. Only server handlers using the service role can access the ledger. Server handlers verify the Supabase user and confirmed email for every request. Staff permission comes only from server-controlled `app_metadata.consultation_staff`, never editable user metadata.
 
-| Option | Fit for 1–5 consultants | Main tradeoff |
-| --- | --- | --- |
-| Cal.com | Individual plan supports one user and payments; Teams supports shared availability, round robin, routing, analytics and APIs. Teams lists $12/user/month billed yearly or $16 monthly. Five annual-plan seats total $60/month, before payment-processing fees. | Best fit when booking needs to connect to Pact accounts and a custom free-introduction entitlement. |
-| Calendly | Standard lists $10/seat/month annually with payments; Teams lists $16 with round robin. Five Teams seats total $80/month annually, before payment-processing fees. | Strong hosted scheduling alternative, but the free-consult entitlement still needs Pact-side enforcement. |
-| Acuity | Standard supports six calendars; supports integrated payments, intake forms and client appointment history. | Worth considering for a predominantly standalone scheduling practice. A once-per-email coupon is convenient but does not establish one free consultation per Pact client. |
+## Launch requirements — free booking remains inactive until configured
 
-## Client experience
+This code does not change the consultant's Cal.com account settings or install Cloudflare secrets. Until the following setup and a real test appointment are complete, do not advertise the one-time rule as live on the existing external Cal.com URL.
 
-1. Sign in to Pact for the free introduction. Verify the email address.
-2. Select a consultant, or choose the next available consultant through a shared team event.
-3. Offer a 30-minute introduction if the account has an available entitlement. Present paid follow-up sessions otherwise.
-4. Let the scheduler handle availability, time zones, calendar conflicts, confirmation messages and rescheduling. Collect paid-session payments with Stripe at booking.
-5. Keep upcoming appointments and consultation history available privately to the client and authorized staff.
+1. In Daniela's Cal.com event, keep the duration at **30 minutes** and the price free. Require host confirmation **always**. API v2 must return `confirmationPolicy.type = "always"` and `disabled = false`. This requirement prevents requests made directly through the old public URL from becoming automatically confirmed appointments. Hiding an event or issuing private links alone does not revoke its ordinary URL. Never manually confirm an outside request without checking its Pact reservation. Prefer removing the old event from the public profile as well.
+2. Because Pact verifies email before creating the booking, turn off Cal's separate booker email-verification challenge for this API flow. Verify the event's video location and notification settings. The hosted Cal calendar and confirmation emails remain responsible for meeting details, cancellation and rescheduling.
+3. Configure Cloudflare Pages **server-side secrets/variables**, never Flutter defines: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CAL_API_KEY` (Daniela's account), and `CAL_INTRO_EVENT_TYPE_ID` (the numeric ID for the free event).
+4. Give the intended consultant/staff account the server-controlled auth app-metadata flag `consultation_staff: true`. Merge with existing app metadata; do not replace existing authorization flags. Sign in again to refresh the account UI. Under the booking panel, staff see **Consultation management** with private totals, attendance controls and an existing-booking importer.
+5. Import all earlier accepted free introductions using their Cal.com booking UIDs before allowing new free bookings. Imported entries are matched by provider attendee email, not a typed client identity. Mark attended past meetings completed. A verified Pact user with the same email is linked to an imported record when they check their status. Email/account conflicts go to review rather than issuing another free session.
+6. Only after these checks, set `CONSULTATION_BOOKING_ENABLED=true`. Readiness is checked against the live Cal event before showing slots and again before creating bookings; incorrect duration or missing mandatory approval disables booking. Perform the live acceptance checks below before opening access broadly.
 
-## The free 30 minutes
+## Booking behavior
 
-Use one entitlement across the entire team, not one per consultant. Store `available`, `reserved` and `consumed` states against the authenticated Pact client ID, with a verified-email reference for review of possible duplicate accounts.
+`GET /api/consultations/status` returns only the signed-in client's private state. `GET /slots` returns Cal availability within a bounded date range. `POST /book` ignores browser-supplied attendee identity, duration, price and event IDs; those values come from the verified account and server config.
 
-Reserve the entitlement atomically on the server when accepting a free booking. Allow only one active reservation per client. A public free-booking link or shareable coupon alone cannot enforce the entitlement. Use a gated server booking flow; do not expose an unrestricted free event as the only control.
+Before contacting Cal, `pact_reserve_introduction` locks the client's row and reserves their credit atomically. A unique index permits only one non-cancelled introduction. Both account ID and normalized verified email protect against repeated reservations; this is not proof of one physical person across unrelated email accounts. Client-local storage is not used for entitlement decisions.
 
-A reschedule keeps the same reservation. An eligible cancellation releases it. A consultant explicitly marks the session completed before the entitlement becomes consumed: a calendar end time or meeting-ended webhook alone does not prove attendance. Keep no-shows separate until the owner chooses a policy. Authorized administrators can restore a credit with an audit reason.
+The server creates the appointment using Cal API v2, records its provider UID, and confirms that specific reservation. Other requests made directly through Cal remain unconfirmed and require staff review. Staff must not approve them outside the ledger. A browser success screen or elapsed meeting time never consumes the credit.
 
-Process authenticated provider webhooks idempotently, using unique provider event and booking IDs. Confirm payments from verified provider notifications; never trust a browser success screen alone. Reconcile delayed or missing notifications. Keep refunds and attendance separate.
+Refreshing consultation status reconciles cancellation or rescheduling directly from authenticated Cal API responses. Cancellation releases a reserved credit; rescheduling keeps the same Pact session and follows Cal's successor UIDs, without creating another free credit. Terminal completed and no-show records cannot be reset by stale provider responses. No-shows remain blocked pending an explicit owner policy; they do not unlock follow-ups. No attendance is inferred from meeting end time.
 
-## Private records and totals
+Staff explicitly mark an ended confirmed session **completed** or **no-show**. The server checks Cal's actual booking state and end time and records an audit event. Completion consumes the credit. Totals count completed sessions and distinct completed clients, not clicks, reservations or cancelled bookings.
 
-Keep client identity, assigned consultant, appointment time/duration, booking status, attendance, payment/refund state, provider IDs and free-entitlement state in private application tables. Apply client ownership and staff authorization. Never place this information in `public.site_content` or public page copy.
+## Failures and recovery
 
-An admin view should show unique clients consulted, completed sessions, free introductions completed, free reservations outstanding, paid sessions, cancellations, no-shows and payment/refund totals. Count completed sessions rather than every booking-created event, so cancellations, retries and reschedules do not inflate the figures. Keep an audit history for manual changes.
+Any uncertain failure after reserving a credit stays reserved. The server does not retry creation or automatically expire reservations, as Cal could have created a real appointment before a response was lost. Staff can import the accepted Cal UID: if its provider metadata and attendee email match the pending Pact reservation, the importer recovers that existing session instead of creating another one. For a failed attempt with demonstrably no provider booking, a privileged operator must investigate the provider history before releasing the reservation; no blind public reset or automatic timeout release exists. Reconciliation is request-driven, not a webhook worker or scheduled attendance detector.
 
-## Decisions before implementation
+## Live acceptance checks still required
 
-Confirm the provider account, consultant calendars, session lengths, prices and currency, payment recipient, cancellation/refund/no-show rules, whether clients choose a consultant or use round robin, and whether “free 30 minutes” means one 30-minute session or an accumulated time balance. Recommended starting rule: one completed 30-minute introductory session per client, shared across all consultants.
+The automated suite mocks Cal; it cannot prove the consultant account configuration or deliver actual emails. With the gate configured, verify: signed-out and unverified users cannot create appointments; two concurrent requests create only one provider booking; repeat bookings through the original Cal URL stay unconfirmed; a real booking sends its confirmation and cancel/reschedule emails; a cancellation restores the credit; a reschedule preserves it and follows the new UID; staff attendance consumes it; an imported historical appointment blocks a duplicate; no paid session or checkout can be booked while Stripe and pricing are unset.
 
-## Official sources
+## Later Stripe activation
 
-- [Cal.com pricing](https://cal.com/pricing)
-- [Cal.com webhooks](https://site.cal.com/features/webhooks)
-- [Calendly pricing](https://calendly.com/pricing/)
-- [Calendly Stripe integration](https://calendly.com/integration/stripe)
-- [Acuity pricing](https://acuityscheduling.com/pricing)
-- [Acuity coupon limits](https://help.acuityscheduling.com/hc/en-us/articles/16676933307789-Creating-coupons-for-appointments-and-packages-in-Acuity-Scheduling)
-- [Acuity client appointment history](https://help.acuityscheduling.com/hc/en-us/articles/16676934966157-Using-an-Acuity-Scheduling-client-account)
+Create a separate 60-minute paid event in Cal, connect the company's Stripe account and bank details, set an explicit CAD price, then choose **Collect payment on booking**. Do not enable a paid link merely because a Stripe account exists. The future server flow must require the completed introduction, verify payment from trusted provider records/notifications, and keep payment/refund status distinct from attendance. Review cancellation, refund, tax and no-show policies before accepting live payments. No Stripe credentials are required or requested for the currently deferred phase.
+
+## Official references
+
+- [Cal.com API: create a booking](https://cal.com/docs/api-reference/v2/bookings/create-a-booking)
+- [Cal.com API: available slots](https://cal.com/docs/api-reference/v2/slots/get-available-time-slots-for-an-event-type)
+- [Cal.com API: get event type](https://cal.com/docs/api-reference/v2/event-types/get-an-event-type)
+- [Cal.com API: confirm booking](https://cal.com/docs/api-reference/v2/bookings/confirm-a-booking)
+- [Cal.com payment setup](https://cal.com/docs/features/event-type-pricing-and-add-ons)
+- [Supabase row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security)
