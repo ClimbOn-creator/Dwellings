@@ -1,0 +1,8 @@
+Reference,Value / requirement,Footprint,Selection status
+U1,DWM3001C,SkiTracker:DWM3001C_QorvoGeometry,Candidate module; firmware support to verify
+J1,REGULATED_3V3_INPUT,SkiTracker:WirePads_2.54mm,Two plated wire holes; external regulated pack only
+J2,SWD_CUSTOM_1X5,SkiTracker:SWD_WirePads_2mm,Custom pinout; not a standard ARM/SWD cable connector
+C1,100nF_X7R_10V,SkiTracker:C_0603,Nominal 0603 decoupling land pattern; MPN not selected
+C2,10uF_X7R_10V,SkiTracker:C_0805,Nominal 0805 bulk capacitor; effective capacitance to review
+R1,1k_1pct,SkiTracker:R_0603,Nominal 0603 resistor; limits optional status LED current
+D1,GREEN_LED_0603,SkiTracker:LED_0603,Nominal 0603 LED; polarity/MPN require review

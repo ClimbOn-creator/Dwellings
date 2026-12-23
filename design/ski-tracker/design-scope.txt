@@ -1,0 +1,47 @@
+SKI / POLE EQUIPMENT TRACKER — CONCEPT A
+
+Accepted direction:
+- Custom iPhone app, initially tested on iPhone 15.
+- Bluetooth baseline for other supported modern iPhones.
+- UWB nearby finding enabled only where phone and accessory support it.
+- Replaceable battery pack on the ski; compact PCB intended near/in a
+  manufacturer-compatible binding enclosure. Binding model not yet selected.
+- Pole-grip tracking remains part of the overall product, with its own
+  mechanical/battery packaging to be developed.
+- Independent of avalanche transceiver rescue signals.
+
+placement-concept.svg is a functional placement study, not an electrical
+schematic or routed PCB. All blocks remain unselected. No dimensions or
+footprints are validated. Orange paths illustrate power flow; they do not
+specify copper geometry or electrical connectivity. Not for fabrication.
+
+Compatibility:
+iPhone 15 supports UWB. Some recent iPhones omit it. The application must check
+Nearby Interaction capabilities at runtime; Bluetooth fallback must not
+present signal strength as precise metres or direction. OS permissions and
+background behavior require device testing. No universal alert guarantee.
+
+Finding scope:
+Last-contact position is recorded by the phone and is not a measured ski
+position. No GNSS, cellular, or remote tracking is selected in this concept.
+Those remain open requirements if locating equipment outside radio range
+is required. Apple Find My network support is not implied by this design.
+
+Separation detection:
+Phone link loss is distinguishable from a local boot-release event. The
+boot/glove sensor requirement remains unresolved. Motion sensing alone
+does not confirm release. Any release detection must observe the binding
+without controlling or changing its safety function.
+
+Before physical routing:
+Select Apple-compatible radio modules and obtain reference layouts and
+validated footprints; set antenna-clearance requirements; select the battery
+for operating temperature, peak current and runtime; select its connector
+and input protection; define enclosure dimensions and nearby metal; capture
+the schematic and power budget; then place and route using actual constraints.
+Small dimensions alone do not establish binding clearance or RF performance.
+
+Sources:
+https://support.apple.com/en-us/109512
+https://developer.apple.com/nearby-interaction/
+https://developer.apple.com/documentation/nearbyinteraction/initiating-and-maintaining-a-session
