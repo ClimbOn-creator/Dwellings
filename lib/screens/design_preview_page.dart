@@ -160,7 +160,20 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                     _hero(margin, mobile),
                     Container(
                       key: _intro,
-                      color: Colors.white,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            PactBrand.blueWash,
+                            Color.lerp(
+                              PactBrand.blueWash,
+                              _sectionTints.first,
+                              .5,
+                            )!,
+                          ],
+                        ),
+                      ),
                       padding: EdgeInsets.symmetric(
                         horizontal: margin,
                         vertical: mobile ? 88 : 140,
@@ -202,28 +215,25 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                         ],
                       ),
                     ),
-                    Padding(
+                    Column(
                       key: _gallery,
-                      padding: EdgeInsets.fromLTRB(
-                        margin,
-                        mobile ? 88 : 140,
-                        margin,
-                        mobile ? 88 : 160,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: List.generate(
-                          designPreviewImages.length,
-                          (i) => _project(i, mobile),
-                        ),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: List.generate(
+                        designPreviewImages.length,
+                        (i) => _project(i, mobile, margin),
                       ),
                     ),
                     Container(
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
                           colors: [
+                            Color.lerp(
+                              _sectionTints.last,
+                              PactBrand.lilac,
+                              .5,
+                            )!,
                             PactBrand.lilac,
                             PactBrand.blueWash,
                             PactBrand.mint,
@@ -259,7 +269,14 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                         ],
                       ),
                     ),
-                    Padding(
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [PactBrand.mint, PactBrand.white],
+                        ),
+                      ),
                       padding: EdgeInsets.fromLTRB(margin, 64, margin, 48),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,8 +383,8 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                     colors: [
                       PactBrand.white,
                       PactBrand.lilac.withValues(alpha: .75),
@@ -401,24 +418,6 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _reveal(
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: PactBrand.lilac,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: _copy(
-                        'preview.eyebrow',
-                        size: mobile ? 15 : 18,
-                        weight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: mobile ? 48 : 64),
                   _reveal(
                     _copy(
                       'preview.hero.first',
@@ -543,7 +542,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     },
   );
 
-  Widget _project(int i, bool mobile) {
+  Widget _project(int i, bool mobile, double margin) {
     final photo = KeyedSubtree(
       key: ValueKey('about-section-$i-media'),
       child: i == 2
@@ -598,11 +597,30 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     );
     return Container(
       key: _projects[i],
-      margin: EdgeInsets.only(bottom: mobile ? 56 : 88),
-      padding: EdgeInsets.all(mobile ? 24 : 40),
+      padding: EdgeInsets.symmetric(
+        horizontal: margin,
+        vertical: mobile ? 64 : 112,
+      ),
       decoration: BoxDecoration(
-        color: _sectionTints[i % _sectionTints.length],
-        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(
+              i == 0 ? PactBrand.blueWash : _sectionTints[i - 1],
+              _sectionTints[i],
+              .5,
+            )!,
+            _sectionTints[i],
+            Color.lerp(
+              _sectionTints[i],
+              i == _sectionTints.length - 1
+                  ? PactBrand.lilac
+                  : _sectionTints[i + 1],
+              .5,
+            )!,
+          ],
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, bounds) {
