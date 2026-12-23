@@ -77,7 +77,6 @@ List<AppNavigationDestination> destinationsForTunnel(AppTunnel tunnel) =>
       ],
       AppTunnel.learning => [
         AppNavigationDestination.learningDashboard,
-        AppNavigationDestination.learningSeminars,
         AppNavigationDestination.learningMap,
         AppNavigationDestination.transactionRoom,
         AppNavigationDestination.profile,
@@ -373,7 +372,6 @@ class _AppNavigationMenuState extends State<AppNavigationMenu> {
                 AppNavigationDestination.memberMarketing,
               ],
               AppNavigationDestination.learningDashboard => [
-                AppNavigationDestination.learningSeminars,
                 AppNavigationDestination.learningMap,
               ],
               _ => <AppNavigationDestination>[],

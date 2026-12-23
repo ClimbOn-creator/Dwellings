@@ -51,30 +51,6 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     designPreviewImages.length,
     (_) => GlobalKey(),
   );
-  int _activeProject = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_trackProject);
-  }
-
-  void _trackProject() {
-    var active = 0;
-    for (var i = 0; i < _projects.length; i++) {
-      final box = _projects[i].currentContext?.findRenderObject();
-      if (box is RenderBox &&
-          box.hasSize &&
-          box.localToGlobal(Offset.zero).dy <
-              View.of(context).physicalSize.height /
-                  View.of(context).devicePixelRatio *
-                  .5) {
-        active = i;
-      }
-    }
-    if (active != _activeProject) setState(() => _activeProject = active);
-  }
-
   void _jump(GlobalKey key) {
     final target = key.currentContext;
     if (target == null) return;
@@ -165,10 +141,8 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       backgroundColor: Colors.white,
       body: LayoutBuilder(
         builder: (context, bounds) {
-          final wide = bounds.maxWidth >= 1000;
           final mobile = bounds.maxWidth < 600;
           final margin = mobile ? 24.0 : bounds.maxWidth * .09;
-          final contentWidth = bounds.maxWidth - margin * 2;
           return Stack(
             children: [
               SingleChildScrollView(
@@ -229,19 +203,13 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                         margin,
                         mobile ? 88 : 160,
                       ),
-                      child: wide
-                          ? _desktopGallery(contentWidth)
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _galleryIndex(false),
-                                const SizedBox(height: 80),
-                                ...List.generate(
-                                  designPreviewImages.length,
-                                  (i) => _project(i, mobile),
-                                ),
-                              ],
-                            ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: List.generate(
+                          designPreviewImages.length,
+                          (i) => _project(i, mobile),
+                        ),
+                      ),
                     ),
                     Container(
                       color: const Color(0xFFBFD9DD),
@@ -422,80 +390,6 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     );
   }
 
-  Widget _galleryIndex(bool vertical) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _reveal(
-        _copy(
-          'preview.gallery.title',
-          size: 32,
-          color: _forest,
-          weight: FontWeight.w500,
-          height: 1.12,
-        ),
-      ),
-      const SizedBox(height: 24),
-      _copy('preview.gallery.note', size: 12, color: _muted),
-      const SizedBox(height: 48),
-      if (vertical)
-        ...List.generate(
-          designPreviewImages.length,
-          (i) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _IndexLink(
-              index: i,
-              selected: _activeProject == i,
-              onTap: () => _jump(_projects[i]),
-            ),
-          ),
-        )
-      else
-        Wrap(
-          spacing: 28,
-          runSpacing: 12,
-          children: List.generate(
-            designPreviewImages.length,
-            (i) => _IndexLink(
-              index: i,
-              selected: _activeProject == i,
-              onTap: () => _jump(_projects[i]),
-            ),
-          ),
-        ),
-    ],
-  );
-
-  Widget _desktopGallery(double width) => LayoutBuilder(
-    builder: (context, _) => Stack(
-      children: [
-        Padding(
-          padding: EdgeInsets.only(right: width * .34),
-          child: Column(
-            children: List.generate(
-              designPreviewImages.length,
-              (i) => _project(i, false),
-            ),
-          ),
-        ),
-        // Paint-time positioning follows the native scroll after layout.
-        Positioned(
-          top: 0,
-          bottom: 0,
-          right: 0,
-          width: width * .27,
-          child: Flow(
-            delegate: _StickyIndexFlow(
-              _scroll,
-              _gallery,
-              MediaQuery.disableAnimationsOf(context),
-            ),
-            children: [_galleryIndex(true)],
-          ),
-        ),
-      ],
-    ),
-  );
-
   Widget _approachDetails() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -578,17 +472,17 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     },
   );
 
-  Widget _project(int i, bool mobile) => Padding(
-    key: _projects[i],
-    padding: EdgeInsets.only(bottom: mobile ? 90 : 140),
-    child: Column(
+  Widget _project(int i, bool mobile) {
+    final photo = KeyedSubtree(
+      key: ValueKey('about-section-$i-media'),
+      child: i == 2
+          ? _teamPortraits()
+          : _reveal(_HoverPhoto(scroll: _scroll, index: i)),
+    );
+    final words = Column(
+      key: ValueKey('about-section-$i-copy'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (i == 2)
-          _teamPortraits()
-        else
-          _reveal(_HoverPhoto(scroll: _scroll, index: i)),
-        const SizedBox(height: 30),
         _reveal(
           Container(height: 4, width: 72, color: _accents[i % _accents.length]),
         ),
@@ -627,8 +521,30 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
         else if (i == 6)
           _ArrowButton(label: 'preview.project.action', onTap: _dashboards),
       ],
-    ),
-  );
+    );
+    return Padding(
+      key: _projects[i],
+      padding: EdgeInsets.only(bottom: mobile ? 90 : 140),
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          if (bounds.maxWidth < 760) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [photo, const SizedBox(height: 32), words],
+            );
+          }
+          final media = Expanded(flex: 6, child: photo);
+          final copy = Expanded(flex: 5, child: words);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: i.isEven
+                ? [media, const SizedBox(width: 64), copy]
+                : [copy, const SizedBox(width: 64), media],
+          );
+        },
+      ),
+    );
+  }
 }
 
 /// Viewport-triggered entrances, with final content immediately available to
@@ -762,59 +678,6 @@ class _HoverPhotoState extends State<_HoverPhoto> {
   );
 }
 
-class _IndexLink extends StatefulWidget {
-  const _IndexLink({
-    required this.index,
-    required this.selected,
-    required this.onTap,
-  });
-  final int index;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  State<_IndexLink> createState() => _IndexLinkState();
-}
-
-class _IndexLinkState extends State<_IndexLink> {
-  bool _hover = false;
-  @override
-  Widget build(BuildContext context) => MouseRegion(
-    onEnter: (_) => setState(() => _hover = true),
-    onExit: (_) => setState(() => _hover = false),
-    child: TextButton(
-      onPressed: widget.onTap,
-      style: TextButton.styleFrom(
-        foregroundColor: widget.selected || _hover ? _forest : _forest,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        alignment: Alignment.centerLeft,
-      ),
-      child: _PreviewMotion(
-        offset: _hover && !MediaQuery.disableAnimationsOf(context)
-            ? const Offset(8, 0)
-            : Offset.zero,
-        duration: const Duration(milliseconds: 250),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '0${widget.index + 1}',
-              style: const TextStyle(fontSize: 10, color: _forest),
-            ),
-            const SizedBox(width: 14),
-            Flexible(
-              child: SiteCopyText(
-                'preview.project.${widget.index}.title',
-                designPreviewCopy['preview.project.${widget.index}.title']!,
-                style: const TextStyle(fontSize: 17),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 class _ArrowButton extends StatefulWidget {
   const _ArrowButton({
     required this.label,
@@ -925,46 +788,6 @@ class _ChevronPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ChevronPainter oldDelegate) =>
       oldDelegate.offset != offset;
-}
-
-class _StickyIndexFlow extends FlowDelegate {
-  _StickyIndexFlow(this.scroll, this.gallery, this.reduced)
-    : super(repaint: Listenable.merge([scroll, SiteContentService.editing]));
-  final ScrollController scroll;
-  final GlobalKey gallery;
-  final bool reduced;
-
-  @override
-  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
-      BoxConstraints(maxWidth: constraints.maxWidth);
-
-  @override
-  void paintChildren(FlowPaintingContext context) {
-    var travel = 0.0;
-    final box = gallery.currentContext?.findRenderObject();
-    if (!reduced &&
-        !SiteContentService.editing.value &&
-        box is RenderBox &&
-        box.hasSize) {
-      // Convert viewport coordinates into the gallery's local space so the
-      // shared AppDisplayScale does not shrink the sticky travel distance.
-      final localAnchor = box.globalToLocal(const Offset(0, 110)).dy - 140;
-      travel = localAnchor.clamp(
-        0.0,
-        math.max(
-          0.0,
-          context.size.height - (context.getChildSize(0)?.height ?? 0),
-        ),
-      );
-    }
-    context.paintChild(0, transform: Matrix4.translationValues(0, travel, 0));
-  }
-
-  @override
-  bool shouldRepaint(_StickyIndexFlow oldDelegate) =>
-      oldDelegate.reduced != reduced ||
-      oldDelegate.gallery != gallery ||
-      oldDelegate.scroll != scroll;
 }
 
 /// Preserve full durations even when the platform advertises reduced motion;

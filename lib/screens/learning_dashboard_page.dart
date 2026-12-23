@@ -96,7 +96,7 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
   }
 
   static final _tabs = LearningView.values.where(
-    (view) => view != LearningView.quiz,
+    (view) => view != LearningView.quiz && view != LearningView.seminars,
   );
   static final _cabinetFiles = [
     for (final tab in LearningView.values)
@@ -190,7 +190,11 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
   @override
   void initState() {
     super.initState();
-    view = widget.initialView;
+    // Retired Seminars links return to Home; event data remains available
+    // to the First steps calendar.
+    view = widget.initialView == LearningView.seminars
+        ? LearningView.home
+        : widget.initialView;
     _restoreTrack();
     refresh();
     auth = BackendService.authChanges?.listen((_) {
@@ -337,6 +341,7 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
   };
 
   void show(LearningView next) {
+    if (next == LearningView.seminars) next = LearningView.home;
     if (view == next) return;
     setState(() => view = next);
   }

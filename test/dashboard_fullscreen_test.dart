@@ -120,40 +120,39 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     });
-    testWidgets(
-      'seminar map fills the dashboard without a meeting list at $width',
-      (tester) async {
-        tester.view.physicalSize = Size(width, 1000);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        await tester.pumpWidget(
-          MaterialApp(
-            home: LearningDashboardPage(
-              initialView: LearningView.seminars,
-              loadSeminars: () async => [],
-              loadPermissions: () async => const LearningPermissions(),
-            ),
+    testWidgets('retired seminar links open Learning Home at $width', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LearningDashboardPage(
+            initialView: LearningView.seminars,
+            loadSeminars: () async => [],
+            loadPermissions: () async => const LearningPermissions(),
           ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(MembershipFooter), findsNothing);
-        final map = tester.getSize(find.byType(CanadaEventMap));
-        expect(map.height, greaterThan(800));
-        expect(map.width, greaterThan(width - (width >= 900 ? 250 : 25)));
-        expect(find.text('Learning dash'), findsOneWidget);
-        expect(
-          tester
-              .widget<AppNavigationMenu>(find.byType(AppNavigationMenu))
-              .showPrivateUpdates,
-          isFalse,
-        );
-        expect(find.text('Example event'), findsNothing);
-        expect(find.byType(TextField), findsNothing);
-        expect(find.text('Reserve my place'), findsNothing);
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-      },
-    );
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(MembershipFooter), findsNothing);
+      expect(find.byType(CanadaEventMap), findsNothing);
+      expect(find.text('What do you want to learn?'), findsOneWidget);
+      expect(find.text('Seminars'), findsNothing);
+      expect(find.text('Learning dash'), findsOneWidget);
+      expect(
+        tester
+            .widget<AppNavigationMenu>(find.byType(AppNavigationMenu))
+            .showPrivateUpdates,
+        isFalse,
+      );
+      expect(find.text('Example event'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Reserve my place'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
   }
 }

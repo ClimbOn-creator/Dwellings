@@ -123,7 +123,28 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('What’s next'), findsNWidgets(2));
+      expect(find.text('What’s next'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is SiteCopyText && w.contentKey == 'preview.gallery.title',
+        ),
+        findsNothing,
+      );
+      for (var i = 0; i < 7; i++) {
+        final media = find.byKey(ValueKey('about-section-$i-media'));
+        final copy = find.byKey(ValueKey('about-section-$i-copy'));
+        if (width >= 1440) {
+          expect(
+            tester.getTopLeft(media).dx < tester.getTopLeft(copy).dx,
+            i.isEven,
+          );
+        } else if (width == 390) {
+          expect(
+            tester.getBottomLeft(media).dy,
+            lessThan(tester.getTopLeft(copy).dy),
+          );
+        }
+      }
       final scroll = tester
           .widget<SingleChildScrollView>(
             find.byType(SingleChildScrollView).first,
@@ -139,7 +160,10 @@ void main() {
         expect(tester.takeException(), isNull);
       }
       if (width == 1441) {
-        scroll.jumpTo(scroll.position.maxScrollExtent * .65);
+        await Scrollable.ensureVisible(
+          tester.element(find.text('What’s next')),
+          alignment: .3,
+        );
         await tester.pumpAndSettle();
         expect(find.text('What’s next').last.hitTestable(), findsOneWidget);
       }

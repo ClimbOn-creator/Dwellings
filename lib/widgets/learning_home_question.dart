@@ -28,9 +28,10 @@ class LearningHomeQuestion extends StatelessWidget {
     builder: (context, editing, _) {
       final still = editing || MediaQuery.disableAnimationsOf(context);
       return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SizedBox(height: 32),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: still ? 1 : 0, end: 1),
             duration: still ? Duration.zero : const Duration(milliseconds: 700),
@@ -46,7 +47,7 @@ class LearningHomeQuestion extends StatelessWidget {
               ),
             ),
             child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
+              padding: EdgeInsets.only(top: 12, bottom: 80),
               child: SiteCopyText(
                 'learning.home.question',
                 'What do you want to learn?',
@@ -68,46 +69,50 @@ class LearningHomeQuestion extends StatelessWidget {
                   for (var i = 0; i < _topics.length; i++) ...[
                     if (i > 0) SizedBox(width: compact ? 8 : 24),
                     Expanded(
-                      child: Material(
-                        color: const Color(0xFFFCFCFA),
-                        elevation: 2,
-                        shadowColor: const Color(0x160F2418),
-                        borderRadius: BorderRadius.circular(40),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: TextButton(
-                            key: ValueKey(
-                              'learning-home-topic-${_topics[i].$1}',
-                            ),
-                            onPressed: () =>
-                                onSelected(LearningTrack.values[i]),
-                            isSemanticButton: true,
-                            style: TextButton.styleFrom(
-                              backgroundColor:
-                                  selected == LearningTrack.values[i]
-                                  ? _palette.active
-                                  : Colors.transparent,
-                              foregroundColor:
-                                  selected == LearningTrack.values[i]
-                                  ? _palette.activeText
-                                  : _palette.text,
-                              overlayColor: _palette.hover,
-                              minimumSize: const Size(0, 52),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 12,
+                      child: _TopicPress(
+                        still: still,
+                        builder: (states) => Material(
+                          color: const Color(0xFFFCFCFA),
+                          elevation: 2,
+                          shadowColor: const Color(0x160F2418),
+                          borderRadius: BorderRadius.circular(40),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: TextButton(
+                              statesController: states,
+                              key: ValueKey(
+                                'learning-home-topic-${_topics[i].$1}',
                               ),
-                              shape: const StadiumBorder(),
-                            ),
-                            child: Semantics(
-                              selected: selected == LearningTrack.values[i],
-                              child: SiteCopyText(
-                                'learning.home.topic.${_topics[i].$1}',
-                                _topics[i].$2,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: compact ? 14 : 16,
-                                  fontWeight: FontWeight.w600,
+                              onPressed: () =>
+                                  onSelected(LearningTrack.values[i]),
+                              isSemanticButton: true,
+                              style: TextButton.styleFrom(
+                                backgroundColor:
+                                    selected == LearningTrack.values[i]
+                                    ? _palette.active
+                                    : Colors.transparent,
+                                foregroundColor:
+                                    selected == LearningTrack.values[i]
+                                    ? _palette.activeText
+                                    : _palette.text,
+                                overlayColor: _palette.hover,
+                                minimumSize: const Size(0, 52),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 12,
+                                ),
+                                shape: const StadiumBorder(),
+                              ),
+                              child: Semantics(
+                                selected: selected == LearningTrack.values[i],
+                                child: SiteCopyText(
+                                  'learning.home.topic.${_topics[i].$1}',
+                                  _topics[i].$2,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: compact ? 14 : 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ),
@@ -124,4 +129,41 @@ class LearningHomeQuestion extends StatelessWidget {
       );
     },
   );
+}
+
+/// Shares the button's pressed state across pointer, touch and keyboard input.
+class _TopicPress extends StatefulWidget {
+  const _TopicPress({required this.still, required this.builder});
+  final bool still;
+  final Widget Function(WidgetStatesController) builder;
+
+  @override
+  State<_TopicPress> createState() => _TopicPressState();
+}
+
+class _TopicPressState extends State<_TopicPress> {
+  final _states = WidgetStatesController();
+
+  @override
+  void dispose() {
+    _states.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder<Set<WidgetState>>(
+        valueListenable: _states,
+        child: widget.builder(_states),
+        builder: (context, states, child) => AnimatedScale(
+          scale: !widget.still && states.contains(WidgetState.pressed)
+              ? .94
+              : 1,
+          duration: widget.still
+              ? Duration.zero
+              : const Duration(milliseconds: 110),
+          curve: Curves.easeOutCubic,
+          child: child,
+        ),
+      );
 }
