@@ -25,14 +25,15 @@ const _accents = [
   PactBrand.blue,
   PactBrand.coral,
 ];
+// The hero and introduction start blue → green, then this cycle continues.
 const _sectionTints = [
-  PactBrand.mint,
+  PactBrand.coral,
   PactBrand.lilac,
   PactBrand.blueWash,
-  PactBrand.blueWash,
-  PactBrand.white,
-  PactBrand.coral,
   PactBrand.mint,
+  PactBrand.coral,
+  PactBrand.lilac,
+  PactBrand.blueWash,
 ];
 
 /// About Pact, retaining the approved animation design and published slot IDs.
@@ -166,8 +167,9 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                           end: Alignment.bottomCenter,
                           colors: [
                             PactBrand.blueWash,
+                            PactBrand.mint,
                             Color.lerp(
-                              PactBrand.blueWash,
+                              PactBrand.mint,
                               _sectionTints.first,
                               .5,
                             )!,
@@ -229,14 +231,11 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Color.lerp(
-                              _sectionTints.last,
-                              PactBrand.lilac,
-                              .5,
-                            )!,
+                            Color.lerp(_sectionTints.last, PactBrand.mint, .5)!,
+                            PactBrand.mint,
+                            PactBrand.coral,
                             PactBrand.lilac,
                             PactBrand.blueWash,
-                            PactBrand.mint,
                           ],
                         ),
                       ),
@@ -274,7 +273,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [PactBrand.mint, PactBrand.white],
+                          colors: [PactBrand.blueWash, PactBrand.white],
                         ),
                       ),
                       padding: EdgeInsets.fromLTRB(margin, 64, margin, 48),
@@ -361,12 +360,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      PactBrand.white,
-                      PactBrand.lilac.withValues(alpha: .75),
-                      PactBrand.blueWash,
-                    ],
-                    stops: const [0, .68, 1],
+                    colors: const [PactBrand.white, PactBrand.blueWash],
                   ),
                 ),
               ),
@@ -583,7 +577,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
           end: Alignment.bottomCenter,
           colors: [
             Color.lerp(
-              i == 0 ? PactBrand.blueWash : _sectionTints[i - 1],
+              i == 0 ? PactBrand.mint : _sectionTints[i - 1],
               _sectionTints[i],
               .5,
             )!,
@@ -591,7 +585,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
             Color.lerp(
               _sectionTints[i],
               i == _sectionTints.length - 1
-                  ? PactBrand.lilac
+                  ? PactBrand.mint
                   : _sectionTints[i + 1],
               .5,
             )!,
