@@ -21,6 +21,16 @@ const learningRoadmapPlaceholder =
 // These IDs are permanent. Rewrite the fallback VALUE while retaining its ID.
 // Never regenerate or renumber this registry during a redesign.
 const siteCopyCatalog = <String, String>{
+  'consulting.booking.cal_url': '',
+  'consulting.booking.title': 'Book a consultation',
+  'consulting.booking.intro':
+      'Choose an available time in our Cal.com calendar. Your confirmation email will include the details and links to cancel or reschedule.',
+  'consulting.booking.action': 'Choose a time',
+  'consulting.booking.handoff': 'Opens our booking calendar in a new tab.',
+  'consulting.booking.pending':
+      'Online appointments will be available here soon.',
+  'consulting.booking.open_error':
+      'The calendar could not open. Please try again.',
   ...consultingCopy,
   'navigation.organizer.help': 'Help',
   'navigation.help.consultant': 'Consultant',

@@ -1,6 +1,10 @@
 # Consultant booking and free-introduction tracking
 
-Recommendation: Cal.com + Stripe, with a private Pact booking ledger. This is a proposed integration; the public consulting page does not yet take bookings or payments.
+Selected starting setup: Cal.com Free for the single consultant, using a hosted event-link handoff from the public consulting page. The website entry is implemented but stays inactive until the real Cal.com event URL is configured. Calendar setup, availability and notification settings belong to the consultant’s Cal.com account. Stripe can be connected there later for paid event types.
+
+The private Pact booking ledger and once-only introduction enforcement described below are proposed follow-up work, not implemented by the booking-link handoff. Opening the calendar does not count as booking, attendance or use of a free session.
+
+Activation: create the free Cal.com account, connect the consultant’s calendar, set availability and buffers, create a free 30-minute event, test confirmation/cancel/reschedule emails, then publish its `https://cal.com/username/event` URL in the page editor’s `consulting.booking.cal_url` slot. The public `CAL_CONSULTATION_URL` build define is an alternative default; a saved override always wins.
 
 ## Provider comparison
 

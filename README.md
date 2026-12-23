@@ -256,3 +256,15 @@ X2 has been removed from public navigation and routing. Its permanent `x2.*`, `n
 ## Learning Home
 
 The Learning workspace opens on **Home**, before **First steps**. Home fills the workspace with an animated question and Buying a Business, Succession and Transfer pill choices. Choosing a track opens its Roadmap and changes all nine content sections through FAQ. The chosen track survives navigation and is remembered on the same browser. Each track and section has independent permanent `learning.track.<track>.<section>.*` published copy slots. The retired welcome card’s content IDs remain reserved. Pika is disabled throughout Learning under the shared visibility policy; Buyer, Seller and Member availability is unchanged.
+
+## Cal.com Free — one-consultant booking
+
+The public Consultant page includes a Cal.com booking entry. Set the public `CAL_CONSULTATION_URL` build define to a real individual event URL, for example `https://cal.com/your-consultant/30min`. Alternatively an authorized content editor can enable **Edit this page**, select the Cal.com event-link field in the booking section, and publish the URL under the permanent `consulting.booking.cal_url` key. A published value takes precedence over the build default; publishing an empty value disables booking. No Cal.com API key belongs in the Flutter configuration.
+
+Until a valid event URL is configured, visitors see an availability-soon message and no booking button. With a valid URL, **Choose a time** opens the actual Cal.com booking page in a new tab. Cal.com handles availability, time zones, booking confirmations, cancellation and rescheduling links. No visitor details are prefilled or transmitted by Pact when opening the link. The website never treats opening a link as a confirmed appointment or a consumed free session.
+
+Before activation, the consultant must create their free account, connect their calendar, set working hours and buffers, create a 30-minute event, confirm its price is free, and test a booking, confirmation email, reschedule and cancellation. Then configure the real event link. Stripe can be connected inside Cal.com later for paid event types.
+
+This hosted-link integration does **not** implement the private consultation ledger or enforce one free session per client. That requires the authenticated booking/entitlement and verified webhook work described in `docs/consultant-booking-plan.md`. A public free-event link can be booked repeatedly; do not advertise a technically enforced once-only limit until that flow exists.
+
+Cal.com documentation: https://cal.com/help/embedding/adding-embed and https://cal.com/faq.
