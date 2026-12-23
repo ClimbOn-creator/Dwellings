@@ -281,18 +281,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(8),
-                              ),
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.all(8),
-                              child: HomeBrandButton(size: 44, dark: false),
-                            ),
-                          ),
+                          const HomeBrandButton(size: 44, dark: false),
                           const SizedBox(height: 36),
                           _copy('preview.footer.note', size: 14, color: _muted),
                           const SizedBox(height: 18),
@@ -336,21 +325,8 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
               ),
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 20,
-                left: mobile ? 16 : 36,
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: HomeBrandButton(
-                      size: 38,
-                      showWordmark: !mobile,
-                      dark: false,
-                    ),
-                  ),
-                ),
+                left: mobile ? 12 : 36,
+                child: const HomeBrandButton(size: 38, dark: false),
               ),
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 20,

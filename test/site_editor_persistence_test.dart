@@ -4,6 +4,7 @@ import 'package:dwelling_iq/models/learning_track_content.dart';
 import 'package:dwelling_iq/widgets/site_section.dart';
 import 'package:dwelling_iq/widgets/site_image.dart';
 import 'dart:convert';
+import 'package:dwelling_iq/services/requested_logo_update.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -390,6 +391,44 @@ void main() {
       expect(find.text('DOWNLOAD EDITABLE TEMPLATE'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
+    },
+    skip: !BackendService.configured,
+  );
+  test(
+    'requested logo replacement preserves conflicts, other edits and later restorations',
+    () async {
+      await Supabase.instance.client.auth.signInWithPassword(
+        email: 'rw0882308@gmail.com',
+        password: 'fixture',
+      );
+      published.addAll(RequestedLogoUpdate.previous);
+      published.remove(RequestedLogoUpdate.marker);
+      published['owner.unrelated.copy'] = 'Keep this';
+      await SiteContentService.initialize();
+      rejectWrites = true;
+      await RequestedLogoUpdate.publishIfNeeded();
+      expect(
+        published['image.brand_logo.m1'],
+        RequestedLogoUpdate.previous['image.brand_logo.m1'],
+      );
+      expect(published.containsKey(RequestedLogoUpdate.marker), false);
+      rejectWrites = false;
+      await RequestedLogoUpdate.publishIfNeeded();
+      final replacement = published[RequestedLogoUpdate.marker];
+      expect(replacement, contains(RequestedLogoUpdate.filePrefix));
+      expect(published['image.brand_logo.m1'], replacement);
+      expect(published['image.brand_logo.m2'], replacement);
+      expect(published['owner.unrelated.copy'], 'Keep this');
+      published['image.brand_logo.m1'] =
+          RequestedLogoUpdate.previous['image.brand_logo.m1']!;
+      await SiteContentService.initialize();
+      final before = uploads;
+      await RequestedLogoUpdate.publishIfNeeded();
+      expect(uploads, before);
+      expect(
+        published['image.brand_logo.m1'],
+        RequestedLogoUpdate.previous['image.brand_logo.m1'],
+      );
     },
     skip: !BackendService.configured,
   );

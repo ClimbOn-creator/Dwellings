@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../services/backend_service.dart';
+import '../services/requested_logo_update.dart';
 import '../services/site_content_service.dart';
 
 /// Private workspaces can hide the public-copy editor without changing saved
@@ -57,6 +58,7 @@ class _SiteEditorShellState extends State<SiteEditorShell> {
     if (!mounted || request != _request) return;
     if (!allowed) SiteContentService.editing.value = false;
     setState(() => _allowed = allowed);
+    if (allowed) unawaited(RequestedLogoUpdate.publishIfNeeded());
   }
 
   @override

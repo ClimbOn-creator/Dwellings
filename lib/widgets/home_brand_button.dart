@@ -11,12 +11,12 @@ class HomeBrandButton extends StatelessWidget {
     super.key,
     this.size = 44,
     this.showWordmark = true,
-    this.dark = true,
+    this.dark,
   });
 
   final double size;
   final bool showWordmark;
-  final bool dark;
+  final bool? dark;
 
   static void open(BuildContext context) {
     NovaTrainingController.instance.currentPage = 'landing';
