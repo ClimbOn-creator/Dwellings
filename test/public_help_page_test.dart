@@ -1,3 +1,6 @@
+import 'package:dwelling_iq/widgets/consulting_story.dart';
+import 'package:dwelling_iq/services/site_content_service.dart';
+import 'package:dwelling_iq/models/consulting_content.dart';
 import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,57 +11,117 @@ import 'package:dwelling_iq/theme/pact_brand.dart';
 
 void main() {
   for (final width in [390.0, 1440.0]) {
-    testWidgets('Help opens separate empty gradient pages at $width', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues({});
-      tester.view.physicalSize = Size(width, 1000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        const MaterialApp(home: AcquisitionSupportPage()),
-      );
-      await tester.pumpAndSettle();
-      final mouse = width > 700
-          ? await tester.createGesture(kind: PointerDeviceKind.mouse)
-          : null;
-      if (mouse != null) {
-        await mouse.addPointer(location: Offset.zero);
-        await mouse.moveTo(tester.getCenter(find.text('Help')));
-      } else {
-        await tester.tap(find.text('Help'));
-      }
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('help-navigation-panel')), findsOneWidget);
-      for (final topic in PublicHelpTopic.values) {
-        await tester.tap(find.byKey(ValueKey('help-${topic.name}')));
+    testWidgets(
+      'Help opens consulting content and webinar foundation at $width',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        tester.view.physicalSize = Size(width, 1000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            ),
+            home: const AcquisitionSupportPage(),
+          ),
+        );
         await tester.pumpAndSettle();
-        expect(
-          tester.widget<PublicHelpPage>(find.byType(PublicHelpPage)).topic,
-          topic,
-        );
-        final background = tester.widget<Container>(
-          find.byKey(ValueKey('public-help-${topic.name}-background')),
-        );
-        final gradient =
-            (background.decoration! as BoxDecoration).gradient!
-                as LinearGradient;
-        expect(
-          gradient.colors.first,
-          topic == PublicHelpTopic.consultant
-              ? PactBrand.coral
-              : PactBrand.mint,
-        );
-        expect(find.byKey(const Key('pebble_page_help')), findsNothing);
-        expect(tester.takeException(), isNull);
-        if (topic == PublicHelpTopic.consultant) {
+        final mouse = width > 700
+            ? await tester.createGesture(kind: PointerDeviceKind.mouse)
+            : null;
+        if (mouse != null) {
+          await mouse.addPointer(location: Offset.zero);
+          await mouse.moveTo(tester.getCenter(find.text('Help')));
+        } else {
           await tester.tap(find.text('Help'));
-          await tester.pumpAndSettle();
         }
-      }
-      await mouse?.removePointer();
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('help-navigation-panel')), findsOneWidget);
+        for (final topic in PublicHelpTopic.values) {
+          await tester.tap(find.byKey(ValueKey('help-${topic.name}')));
+          await tester.pumpAndSettle();
+          expect(
+            tester.widget<PublicHelpPage>(find.byType(PublicHelpPage)).topic,
+            topic,
+          );
+          final background = tester.widget<Container>(
+            find.byKey(ValueKey('public-help-${topic.name}-background')),
+          );
+          final gradient =
+              (background.decoration! as BoxDecoration).gradient!
+                  as LinearGradient;
+          expect(
+            gradient.colors.first,
+            topic == PublicHelpTopic.consultant
+                ? PactBrand.coral
+                : PactBrand.mint,
+          );
+          if (topic == PublicHelpTopic.consultant) {
+            final bodies = [
+              for (var i = 0; i < 2; i++)
+                consultingCopy['consulting.public.section.$i.body']!,
+            ];
+            final wordCount = bodies.join(' ').split(RegExp(r'\s+')).length;
+            expect(wordCount, inInclusiveRange(700, 800));
+            for (var i = 0; i < 2; i++) {
+              final photo = find.byKey(ValueKey('consulting-photo-$i'));
+              final copy = find.byKey(ValueKey('consulting-copy-$i'));
+              expect(photo, findsOneWidget);
+              if (width > 800) {
+                expect(
+                  tester.getTopLeft(photo).dx,
+                  lessThan(tester.getTopLeft(copy).dx),
+                );
+              } else {
+                expect(
+                  tester.getBottomLeft(photo).dy,
+                  lessThan(tester.getTopLeft(copy).dy),
+                );
+              }
+            }
+          }
+          expect(find.byKey(const Key('pebble_page_help')), findsNothing);
+          expect(tester.takeException(), isNull);
+          if (topic == PublicHelpTopic.consultant) {
+            await tester.tap(find.text('Help'));
+            await tester.pumpAndSettle();
+          }
+        }
+        await mouse?.removePointer();
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
   }
+  testWidgets(
+    'consulting gradient drifts without changing its colours and pauses for editing',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      addTearDown(() => SiteContentService.editing.value = false);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: PublicHelpPage(topic: PublicHelpTopic.consultant),
+        ),
+      );
+      final moving = find.descendant(
+        of: find.byType(DriftingConsultingGradient),
+        matching: find.byType(DecoratedBox),
+      );
+      LinearGradient gradient() =>
+          (tester.widget<DecoratedBox>(moving).decoration as BoxDecoration)
+                  .gradient!
+              as LinearGradient;
+      final initial = gradient();
+      await tester.pump(const Duration(seconds: 3));
+      expect(gradient().begin, isNot(initial.begin));
+      expect(gradient().colors, initial.colors);
+      SiteContentService.editing.value = true;
+      await tester.pumpAndSettle();
+      expect(moving, findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 }

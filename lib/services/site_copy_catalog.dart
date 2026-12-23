@@ -1,3 +1,4 @@
+import '../models/consulting_content.dart';
 import '../models/x2_landing_content.dart';
 import '../models/learning_track_content.dart';
 import '../models/design_preview_content.dart';
@@ -20,6 +21,7 @@ const learningRoadmapPlaceholder =
 // These IDs are permanent. Rewrite the fallback VALUE while retaining its ID.
 // Never regenerate or renumber this registry during a redesign.
 const siteCopyCatalog = <String, String>{
+  ...consultingCopy,
   'navigation.organizer.help': 'Help',
   'navigation.help.consultant': 'Consultant',
   'navigation.help.webinars': 'Webinars',

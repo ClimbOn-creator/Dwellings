@@ -276,12 +276,27 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
       for (final topic in PublicHelpTopic.values)
         ListTile(
           key: ValueKey('help-${topic.name}'),
+          leading: Icon(
+            topic == PublicHelpTopic.consultant
+                ? Icons.support_agent_outlined
+                : Icons.video_camera_front_outlined,
+            size: 25,
+            color: PactBrand.blue,
+          ),
           title: SiteCopyText(
             'navigation.help.${topic.name}',
             topic == PublicHelpTopic.consultant ? 'Consultant' : 'Webinars',
-            style: const TextStyle(color: PactBrand.navy),
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: PactBrand.navy,
+            ),
           ),
-          trailing: const Icon(Icons.north_east, color: PactBrand.blue),
+          trailing: const Icon(
+            Icons.arrow_forward_rounded,
+            size: 19,
+            color: PactBrand.blue,
+          ),
           onTap: () {
             _organizerKey.currentState?.close();
             NovaTrainingController.instance.pause();

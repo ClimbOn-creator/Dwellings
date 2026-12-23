@@ -1,14 +1,28 @@
 import 'package:flutter/material.dart';
 import '../theme/pact_brand.dart';
+import '../widgets/consulting_story.dart';
 import '../widgets/app_navigation_menu.dart';
 import '../widgets/home_brand_button.dart';
 
 enum PublicHelpTopic { consultant, webinars }
 
 /// Public page foundations; content will be supplied separately by the owner.
-class PublicHelpPage extends StatelessWidget {
+class PublicHelpPage extends StatefulWidget {
   const PublicHelpPage({super.key, required this.topic});
   final PublicHelpTopic topic;
+  @override
+  State<PublicHelpPage> createState() => _PublicHelpPageState();
+}
+
+class _PublicHelpPageState extends State<PublicHelpPage> {
+  final _scroll = ScrollController();
+  PublicHelpTopic get topic => widget.topic;
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final colours = topic == PublicHelpTopic.consultant
@@ -30,9 +44,12 @@ class PublicHelpPage extends StatelessWidget {
       body: Stack(
         children: [
           SingleChildScrollView(
+            controller: _scroll,
             child: Container(
               key: ValueKey('public-help-${topic.name}-background'),
-              height: MediaQuery.sizeOf(context).height * 2,
+              height: topic == PublicHelpTopic.webinars
+                  ? MediaQuery.sizeOf(context).height * 2
+                  : null,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
@@ -40,6 +57,18 @@ class PublicHelpPage extends StatelessWidget {
                   colors: colours,
                 ),
               ),
+              child: topic == PublicHelpTopic.consultant
+                  ? Stack(
+                      children: [
+                        Positioned.fill(
+                          child: RepaintBoundary(
+                            child: DriftingConsultingGradient(colours: colours),
+                          ),
+                        ),
+                        ConsultingStory(controller: _scroll),
+                      ],
+                    )
+                  : null,
             ),
           ),
           Positioned(
