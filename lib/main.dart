@@ -1,3 +1,4 @@
+import 'screens/public_help_page.dart';
 import 'screens/design_preview_page.dart';
 import 'widgets/dashboard_coming_soon.dart';
 import 'widgets/workspace_destination.dart';
@@ -177,6 +178,12 @@ class AffinityApp extends StatelessWidget {
       'network' => const AcquisitionSupportPage(),
       'resources' => const BuyerResourcesPage(),
       'seller-posts' => const SellerPostsPage(),
+      'consultant' || 'public-consultant' => const PublicHelpPage(
+        topic: PublicHelpTopic.consultant,
+      ),
+      'webinars' || 'public-webinars' => const PublicHelpPage(
+        topic: PublicHelpTopic.webinars,
+      ),
       'about-us' || 'design-preview' => const DesignPreviewPage(),
       'dashboards' || 'dashboard' => const DashboardShowcasePage(),
       'member-pricing' => const MemberPricingPage(),

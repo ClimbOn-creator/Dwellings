@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../services/site_content_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -36,6 +37,7 @@ class NavigationOrganizer extends StatefulWidget {
     this.initiallyOpen = false,
     this.compactTrailingSpace = 0,
     required this.dashboards,
+    this.help = const [],
   });
   final NavigationOrganizerPalette palette;
   final String previewLabel, previewContentKey;
@@ -45,6 +47,7 @@ class NavigationOrganizer extends StatefulWidget {
   final VoidCallback onHome, onAbout;
   final VoidCallback? onDashboard, onPreview;
   final List<Widget> dashboards;
+  final List<Widget> help;
   @override
   State<NavigationOrganizer> createState() => NavigationOrganizerState();
 }
@@ -62,7 +65,11 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
     reverseCurve: Curves.easeInCubic,
   );
   int? _pressed;
-  int get _selectedTab => _open ? 1 : widget.activeTab;
+  int _menuTab = 1;
+  bool _openedByHover = false;
+  Timer? _hoverClose;
+  final _helpFocus = FocusNode();
+  int get _selectedTab => _open ? _menuTab : widget.activeTab;
   late bool _open;
   @override
   void initState() {
@@ -81,7 +88,10 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
   final _panelFocus = FocusNode();
   void close() {
     if (_open && mounted) {
-      setState(() => _open = false);
+      setState(() {
+        _open = false;
+        _openedByHover = false;
+      });
       if (MediaQuery.disableAnimationsOf(context) ||
           SiteContentService.editing.value) {
         _menuMotion.value = 0;
@@ -93,6 +103,8 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
 
   @override
   void dispose() {
+    _hoverClose?.cancel();
+    _helpFocus.dispose();
     _menuCurve.dispose();
     _menuMotion.dispose();
     _dashboardFocus.dispose();
@@ -101,6 +113,10 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
   }
 
   void _choose(int tab) {
+    if (tab == 2 && widget.help.isNotEmpty) {
+      toggleMenu(2);
+      return;
+    }
     if (tab == 2) {
       close();
       widget.onPreview?.call();
@@ -118,8 +134,18 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
     }
   }
 
-  void toggleMenu() {
-    setState(() => _open = !_open);
+  void toggleMenu([int tab = 1]) {
+    _hoverClose?.cancel();
+    if (_open && _menuTab == tab && _openedByHover) {
+      _openedByHover = false;
+      _panelFocus.requestFocus();
+      return;
+    }
+    setState(() {
+      _openedByHover = false;
+      _open = !_open || _menuTab != tab;
+      _menuTab = tab;
+    });
     if (MediaQuery.disableAnimationsOf(context) ||
         SiteContentService.editing.value) {
       _menuMotion.value = _open ? 1 : 0;
@@ -132,6 +158,24 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
       });
   }
 
+  void _hoverOpen(int tab) {
+    _hoverClose?.cancel();
+    if (tab != 1 && !(tab == 2 && widget.help.isNotEmpty)) return;
+    if (_open && _menuTab == tab) return;
+    setState(() {
+      _open = true;
+      _openedByHover = true;
+      _menuTab = tab;
+    });
+    _menuMotion.forward();
+  }
+
+  void _scheduleClose() {
+    _hoverClose?.cancel();
+    if (!_openedByHover) return;
+    _hoverClose = Timer(const Duration(milliseconds: 220), close);
+  }
+
   Widget _bar(double width) => Material(
     color: PactBrand.white,
     elevation: 2,
@@ -142,12 +186,16 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
       width: width,
       height: 52,
       child: MouseRegion(
-        onExit: (_) => setState(() => _hovered = null),
+        onEnter: (_) => _hoverClose?.cancel(),
+        onExit: (_) {
+          setState(() => _hovered = null);
+          _scheduleClose();
+        },
         child: Padding(
           padding: const EdgeInsets.all(5),
           child: LayoutBuilder(
             builder: (context, box) {
-              final weights = widget.onPreview == null
+              final weights = widget.onPreview == null && widget.help.isEmpty
                   ? [.85, 1.35]
                   : [.7, 1.15, 1.15];
               final unit =
@@ -210,14 +258,24 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                         SizedBox(
                           width: widths[i],
                           child: MouseRegion(
-                            onEnter: (_) => setState(() => _hovered = i),
+                            onEnter: (_) {
+                              setState(() => _hovered = i);
+                              _hoverOpen(i);
+                            },
                             child: Semantics(
                               button: true,
                               selected: _selectedTab == i,
-                              expanded: i == 1 ? _open : null,
+                              expanded:
+                                  i == 1 || (i == 2 && widget.help.isNotEmpty)
+                                  ? _open && _menuTab == i
+                                  : null,
                               child: InkWell(
                                 key: ValueKey('organizer-tab-$i'),
-                                focusNode: i == 1 ? _dashboardFocus : null,
+                                focusNode: i == 1
+                                    ? _dashboardFocus
+                                    : i == 2
+                                    ? _helpFocus
+                                    : null,
                                 onFocusChange: (focused) {
                                   if (focused) setState(() => _hovered = i);
                                 },
@@ -258,12 +316,16 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                                               [
                                                 'navigation.home',
                                                 'navigation.organizer.dashboard',
-                                                widget.previewContentKey,
+                                                widget.help.isNotEmpty
+                                                    ? 'navigation.organizer.help'
+                                                    : widget.previewContentKey,
                                               ][i],
                                               [
                                                 'Home',
                                                 'Dashboard',
-                                                widget.previewLabel,
+                                                widget.help.isNotEmpty
+                                                    ? 'Help'
+                                                    : widget.previewLabel,
                                               ][i],
                                               maxLines: 1,
                                               style: TextStyle(
@@ -276,24 +338,33 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                                             ),
                                           ),
                                         ),
-                                        if (i == 1 &&
-                                            widget.onDashboard != null)
+                                        if ((i == 1 &&
+                                                widget.onDashboard != null) ||
+                                            (i == 2 && widget.help.isNotEmpty))
                                           SizedBox(
                                             width: width < 280 ? 16 : 22,
                                             height: 36,
                                             child: IconButton(
-                                              key: const Key(
-                                                'dashboard-menu-toggle',
+                                              key: Key(
+                                                i == 1
+                                                    ? 'dashboard-menu-toggle'
+                                                    : 'help-menu-toggle',
                                               ),
                                               tooltip: SiteContentService.text(
-                                                'navigation.organizer.choose',
-                                                'Choose a dashboard',
+                                                i == 1
+                                                    ? 'navigation.organizer.choose'
+                                                    : 'navigation.organizer.help',
+                                                i == 1
+                                                    ? 'Choose a dashboard'
+                                                    : 'Help',
                                               ),
                                               padding: EdgeInsets.zero,
                                               iconSize: width < 280 ? 13 : 17,
-                                              onPressed: () => _choose(1),
+                                              onPressed: () => _choose(i),
                                               icon: AnimatedRotation(
-                                                turns: _open ? .5 : 0,
+                                                turns: _open && _menuTab == i
+                                                    ? .5
+                                                    : 0,
                                                 duration: const Duration(
                                                   milliseconds: 250,
                                                 ),
@@ -374,50 +445,67 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
               right: 16,
               child: Align(
                 alignment: Alignment.topCenter,
-                child: _entrance(
-                  Focus(
-                    focusNode: _panelFocus,
-                    onKeyEvent: (_, event) {
-                      if (event is KeyDownEvent &&
-                          event.logicalKey == LogicalKeyboardKey.escape) {
-                        close();
-                        _dashboardFocus.requestFocus();
-                        return KeyEventResult.handled;
-                      }
-                      return KeyEventResult.ignored;
-                    },
-                    child: Material(
-                      key: const Key('dashboard-navigation-panel'),
-                      color: PactBrand.white,
-                      elevation: 8,
-                      shadowColor: const Color(0x1A0D85A1),
-                      borderRadius: BorderRadius.circular(30),
-                      clipBehavior: Clip.antiAlias,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: 1000,
-                          maxHeight: screen.height - safeTop - 100,
+                child: MouseRegion(
+                  onEnter: (_) => _hoverClose?.cancel(),
+                  onExit: (_) => _scheduleClose(),
+                  child: _entrance(
+                    Focus(
+                      focusNode: _panelFocus,
+                      onKeyEvent: (_, event) {
+                        if (event is KeyDownEvent &&
+                            event.logicalKey == LogicalKeyboardKey.escape) {
+                          close();
+                          (_menuTab == 2 ? _helpFocus : _dashboardFocus)
+                              .requestFocus();
+                          return KeyEventResult.handled;
+                        }
+                        return KeyEventResult.ignored;
+                      },
+                      child: Material(
+                        key: Key(
+                          _menuTab == 2
+                              ? 'help-navigation-panel'
+                              : 'dashboard-navigation-panel',
                         ),
-                        child: SingleChildScrollView(
-                          padding: EdgeInsets.all(screen.width < 700 ? 16 : 32),
-                          child: LayoutBuilder(
-                            builder: (context, box) {
-                              final columns = box.maxWidth >= 760
-                                  ? 4
-                                  : box.maxWidth >= 440
-                                  ? 2
-                                  : 1;
-                              final width =
-                                  (box.maxWidth - (columns - 1) * 14) / columns;
-                              return Wrap(
-                                spacing: 14,
-                                runSpacing: 14,
-                                children: [
-                                  for (final item in widget.dashboards)
-                                    SizedBox(width: width, child: item),
-                                ],
-                              );
-                            },
+                        color: PactBrand.white,
+                        elevation: 8,
+                        shadowColor: const Color(0x1A0D85A1),
+                        borderRadius: BorderRadius.circular(30),
+                        clipBehavior: Clip.antiAlias,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: _menuTab == 2 ? 420 : 1000,
+                            maxHeight: screen.height - safeTop - 100,
+                          ),
+                          child: SingleChildScrollView(
+                            padding: EdgeInsets.all(
+                              screen.width < 700 ? 16 : 32,
+                            ),
+                            child: LayoutBuilder(
+                              builder: (context, box) {
+                                final columns = _menuTab == 2
+                                    ? 1
+                                    : box.maxWidth >= 760
+                                    ? 4
+                                    : box.maxWidth >= 440
+                                    ? 2
+                                    : 1;
+                                final width =
+                                    (box.maxWidth - (columns - 1) * 14) /
+                                    columns;
+                                return Wrap(
+                                  spacing: 14,
+                                  runSpacing: 14,
+                                  children: [
+                                    for (final item
+                                        in (_menuTab == 2
+                                            ? widget.help
+                                            : widget.dashboards))
+                                      SizedBox(width: width, child: item),
+                                  ],
+                                );
+                              },
+                            ),
                           ),
                         ),
                       ),
@@ -428,6 +516,7 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
             ),
           ],
           Positioned(
+            key: const ValueKey('organizer-bar-position'),
             top: safeTop + 14,
             left: reserveActions ? 76 : 0,
             right: reserveActions ? widget.compactTrailingSpace : 0,

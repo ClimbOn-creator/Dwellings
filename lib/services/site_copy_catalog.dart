@@ -20,6 +20,9 @@ const learningRoadmapPlaceholder =
 // These IDs are permanent. Rewrite the fallback VALUE while retaining its ID.
 // Never regenerate or renumber this registry during a redesign.
 const siteCopyCatalog = <String, String>{
+  'navigation.organizer.help': 'Help',
+  'navigation.help.consultant': 'Consultant',
+  'navigation.help.webinars': 'Webinars',
   ...x2LandingCopy,
   ...learningTrackCopy,
   ...designPreviewCopy,

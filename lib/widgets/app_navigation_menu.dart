@@ -1,5 +1,6 @@
 import 'dashboard_coming_soon.dart';
 import 'navigation_organizer.dart';
+import '../screens/public_help_page.dart';
 import '../theme/pact_brand.dart';
 import 'home_brand_button.dart';
 import '../screens/company_data_page.dart';
@@ -265,10 +266,36 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
           'dashboards',
         }.contains(_guidePage())
         ? 0
+        : _guidePage().startsWith('public-')
+        ? 2
         : 1,
     onDashboard: openDashboardMenu,
     onHome: () => HomeBrandButton.open(context),
     onAbout: () => HomeBrandButton.open(context),
+    help: [
+      for (final topic in PublicHelpTopic.values)
+        ListTile(
+          key: ValueKey('help-${topic.name}'),
+          title: SiteCopyText(
+            'navigation.help.${topic.name}',
+            topic == PublicHelpTopic.consultant ? 'Consultant' : 'Webinars',
+            style: const TextStyle(color: PactBrand.navy),
+          ),
+          trailing: const Icon(Icons.north_east, color: PactBrand.blue),
+          onTap: () {
+            _organizerKey.currentState?.close();
+            NovaTrainingController.instance.pause();
+            CalculatorHelpController.instance.close();
+            AppTunnelController.select(AppTunnel.landing);
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                settings: RouteSettings(name: 'public-${topic.name}'),
+                builder: (_) => PublicHelpPage(topic: topic),
+              ),
+            );
+          },
+        ),
+    ],
     dashboards: [
       for (final (destination, icon, description) in const [
         (
