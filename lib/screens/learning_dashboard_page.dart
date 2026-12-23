@@ -569,10 +569,12 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
                         horizontal: compact ? 20 : 56,
                         vertical: 40,
                       ),
-                      child: SizedBox(
-                        height: (bounds.maxHeight - 80).clamp(
-                          380,
-                          double.infinity,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: (bounds.maxHeight - 80).clamp(
+                            440,
+                            double.infinity,
+                          ),
                         ),
                         child: LearningHomeQuestion(
                           selected: _track,

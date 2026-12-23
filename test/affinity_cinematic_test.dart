@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dwelling_iq/screens/acquisition_support_page.dart';
+import 'package:dwelling_iq/screens/design_preview_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dwelling_iq/widgets/affinity_cinematic.dart';
 import 'package:dwelling_iq/services/site_content_service.dart';
@@ -23,13 +24,13 @@ void main() {
     await tester.pumpWidget(page());
     await tester.pumpAndSettle();
     expect(find.text('Enable motion'), findsNothing);
-    expect(find.byType(AffinityCinemaHero), findsOneWidget);
+    expect(find.byType(DesignPreviewPage), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(page());
     await tester.pumpAndSettle();
     expect(find.text('Motion on'), findsNothing);
-    expect(find.byType(AffinityCinemaHero), findsOneWidget);
+    expect(find.byType(DesignPreviewPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets(

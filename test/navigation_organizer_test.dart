@@ -5,14 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dwelling_iq/widgets/app_navigation_menu.dart';
-import 'package:dwelling_iq/widgets/affinity_cinematic.dart';
 import 'package:dwelling_iq/screens/acquisition_support_page.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   for (final width in [390.0, 1440.0, 2560.0]) {
     testWidgets(
-      'organizer stays centred over the edge-to-edge landing photo at $width',
+      'organizer stays centred over the company story landing page at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1000);
         tester.view.devicePixelRatio = 1;
@@ -28,18 +27,13 @@ void main() {
         expect(bar.center.dx, closeTo(width / 2, .5));
         expect(bar.width, lessThanOrEqualTo(420));
         expect(find.byType(SliverAppBar), findsNothing);
-        final photo = tester.getRect(find.byType(AffinityCinemaHero));
-        expect(photo.left, 0);
-        expect(photo.top, 0);
-        expect(photo.width, width);
-        expect(photo.height, 1000);
         expect(find.text('Home'), findsOneWidget);
         expect(find.text('Dashboard'), findsOneWidget);
         expect(
           tester.getSize(find.text('Dashboard')).height,
           lessThan(width < 700 ? 20 : 26),
         );
-        expect(find.text('About us'), findsOneWidget);
+        expect(find.text('About us'), findsNothing);
         expect(find.byType(AppNavigationPill), findsNothing);
         await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
         await tester.pumpAndSettle();
@@ -99,7 +93,7 @@ void main() {
     },
   );
 
-  testWidgets('About us opens the company introduction', (tester) async {
+  testWidgets('Home opens the merged company introduction', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -108,7 +102,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('About us'));
+    await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(find.byType(DesignPreviewPage), findsOneWidget);
     expect(tester.takeException(), isNull);

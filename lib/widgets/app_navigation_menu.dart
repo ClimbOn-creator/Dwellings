@@ -1,9 +1,5 @@
-import '../screens/design_preview_page.dart';
 import 'dashboard_coming_soon.dart';
-import '../screens/dashboard_showcase_page.dart';
 import 'navigation_organizer.dart';
-import '../models/footer_page_content.dart';
-import '../screens/footer_information_page.dart';
 import 'home_brand_button.dart';
 import '../screens/company_data_page.dart';
 import 'company_data_access.dart';
@@ -118,10 +114,10 @@ class AppNavigationMenu extends StatefulWidget {
   final ValueChanged<PlatformSide>? onSideChanged;
 
   @override
-  State<AppNavigationMenu> createState() => _AppNavigationMenuState();
+  State<AppNavigationMenu> createState() => AppNavigationMenuState();
 }
 
-class _AppNavigationMenuState extends State<AppNavigationMenu> {
+class AppNavigationMenuState extends State<AppNavigationMenu> {
   final _organizerPortal = OverlayPortalController();
   final _organizerKey = GlobalKey<NavigationOrganizerState>();
   @override
@@ -253,43 +249,25 @@ class _AppNavigationMenuState extends State<AppNavigationMenu> {
       (destination == AppNavigationDestination.buyerDashboard ||
           destination == AppNavigationDestination.sellerDashboard);
 
+  void openDashboardMenu() => _organizerKey.currentState?.toggleMenu();
+
   Widget _organizer() => NavigationOrganizer(
     key: _organizerKey,
     palette: widget.organizerPalette,
     initiallyOpen: widget.openDashboardMenu,
     compactTrailingSpace: widget.beforeProfile == null ? 0 : 112,
-    activeTab: _guidePage() == 'landing'
+    activeTab:
+        const {
+          'landing',
+          'about-us',
+          'design-preview',
+          'dashboards',
+        }.contains(_guidePage())
         ? 0
-        : const {'about-us', 'design-preview'}.contains(_guidePage())
-        ? 2
         : 1,
-    onDashboard: () {
-      if (_guidePage() == 'dashboards') {
-        _organizerKey.currentState?.toggleMenu();
-        return;
-      }
-      NovaTrainingController.instance.currentPage = 'dashboards';
-      AppTunnelController.select(AppTunnel.landing);
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          settings: const RouteSettings(name: 'dashboards'),
-          builder: (_) => const DashboardShowcasePage(openDashboardMenu: true),
-        ),
-      );
-    },
+    onDashboard: openDashboardMenu,
     onHome: () => HomeBrandButton.open(context),
-    onAbout: () {
-      if (_guidePage() == 'about-us') return;
-      NovaTrainingController.instance.pause();
-      AppTunnelController.select(AppTunnel.landing);
-      NovaTrainingController.instance.currentPage = 'about-us';
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          settings: const RouteSettings(name: 'about-us'),
-          builder: (_) => const DesignPreviewPage(),
-        ),
-      );
-    },
+    onAbout: () => HomeBrandButton.open(context),
     dashboards: [
       for (final (destination, icon, description) in const [
         (

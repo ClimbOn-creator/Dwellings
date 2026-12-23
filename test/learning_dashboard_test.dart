@@ -129,7 +129,7 @@ void main() {
       expect(
         tester.getTopLeft(topicButtons[0]).dy -
             tester.getBottomLeft(find.text('What do you want to learn?')).dy,
-        greaterThanOrEqualTo(70),
+        greaterThanOrEqualTo(110),
       );
       for (final button in topicButtons) {
         final gesture = await tester.startGesture(tester.getCenter(button));

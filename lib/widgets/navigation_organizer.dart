@@ -76,7 +76,7 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
   }
 
   void _choose(int tab) {
-    if (tab == 3) {
+    if (tab == 2) {
       close();
       widget.onPreview?.call();
       return;
@@ -121,8 +121,8 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
           child: LayoutBuilder(
             builder: (context, box) {
               final weights = widget.onPreview == null
-                  ? [.8, 1.4, 1.0]
-                  : [.7, 1.15, .9, 1.15];
+                  ? [.85, 1.35]
+                  : [.7, 1.15, 1.15];
               final unit =
                   box.maxWidth / weights.fold<double>(0, (a, b) => a + b);
               final widths = weights.map((weight) => unit * weight).toList();
@@ -138,8 +138,12 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
                     curve: Curves.easeOutCubic,
                     top: 0,
                     bottom: 0,
-                    left: starts[_hovered ?? widget.activeTab],
-                    width: widths[_hovered ?? widget.activeTab],
+                    left:
+                        starts[_hovered ??
+                            widget.activeTab.clamp(0, widths.length - 1)],
+                    width:
+                        widths[_hovered ??
+                            widget.activeTab.clamp(0, widths.length - 1)],
                     child: AnimatedOpacity(
                       duration: const Duration(milliseconds: 120),
                       opacity: _hovered == null ? 0 : 1,
@@ -191,13 +195,11 @@ class NavigationOrganizerState extends State<NavigationOrganizer> {
                                             [
                                               'navigation.home',
                                               'navigation.organizer.dashboard',
-                                              'navigation.organizer.about',
                                               widget.previewContentKey,
                                             ][i],
                                             [
                                               'Home',
                                               'Dashboard',
-                                              'About us',
                                               widget.previewLabel,
                                             ][i],
                                             maxLines: 1,

@@ -11,19 +11,40 @@ import '../widgets/home_brand_button.dart';
 import '../widgets/navigation_organizer.dart';
 import '../widgets/site_copy_text.dart';
 import '../widgets/site_parallax_image.dart';
-import 'dashboard_showcase_page.dart';
+import '../widgets/site_image.dart';
+import '../widgets/site_text.dart';
+import 'footer_information_page.dart';
 
-const _forest = Color(0xFF173A27);
-const _green = Color(0xFFA7C975);
-const _paper = Color(0xFFBFD9DD);
-const _lavender = Color(0xFFBBA0DC);
-const _coral = Color(0xFFE9AB87);
-const _muted = Color(0xFF56625D);
-const _accents = [_green, _lavender, _paper, Color(0xFF80BAD4), _coral, _green];
+const _forest = Color(0xFF202020);
+const _muted = Color(0xFF70706C);
+const _accents = [Color(0xFF262626)];
+const _monochrome = ColorFilter.matrix([
+  .2126,
+  .7152,
+  .0722,
+  0,
+  0,
+  .2126,
+  .7152,
+  .0722,
+  0,
+  0,
+  .2126,
+  .7152,
+  .0722,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+]);
 
 /// About Pact, retaining the approved animation design and published slot IDs.
 class DesignPreviewPage extends StatelessWidget {
-  const DesignPreviewPage({super.key});
+  const DesignPreviewPage({super.key, this.openDashboardMenu = false});
+  final bool openDashboardMenu;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
@@ -32,19 +53,21 @@ class DesignPreviewPage extends StatelessWidget {
       // The owner requires always-on motion for this preview. Keep the
       // override local; inline editing still holds content steady for selection.
       data: MediaQuery.of(context).copyWith(disableAnimations: editing),
-      child: const _DesignPreviewBody(),
+      child: _DesignPreviewBody(openDashboardMenu: openDashboardMenu),
     ),
   );
 }
 
 class _DesignPreviewBody extends StatefulWidget {
-  const _DesignPreviewBody();
+  const _DesignPreviewBody({required this.openDashboardMenu});
+  final bool openDashboardMenu;
   @override
   State<_DesignPreviewBody> createState() => _DesignPreviewBodyState();
 }
 
 class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
   final _scroll = ScrollController();
+  final _navigation = GlobalKey<AppNavigationMenuState>();
   final _intro = GlobalKey();
   final _gallery = GlobalKey();
   final _projects = List.generate(
@@ -64,17 +87,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     );
   }
 
-  void _dashboards() => Navigator.of(context).push(
-    PageRouteBuilder<void>(
-      settings: const RouteSettings(name: 'dashboards'),
-      pageBuilder: (_, _, _) => const DashboardShowcasePage(),
-      transitionDuration: const Duration(milliseconds: 550),
-      transitionsBuilder: (_, animation, _, child) => FadeTransition(
-        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-        child: child,
-      ),
-    ),
-  );
+  void _dashboards() => _navigation.currentState?.openDashboardMenu();
 
   void _backToTop() {
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -129,8 +142,8 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     ),
   );
 
-  Widget _reveal(Widget child, {int delay = 0}) =>
-      _Reveal(scroll: _scroll, delay: delay, child: child);
+  Widget _reveal(Widget child, {int delay = 0, double fromX = 0}) =>
+      _Reveal(scroll: _scroll, delay: delay, fromX: fromX, child: child);
 
   @override
   Widget build(BuildContext context) => Theme(
@@ -179,7 +192,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                               child: _copy(
                                 'footer.page.approach.intro',
                                 size: mobile ? 18 : 22,
-                                color: const Color(0xFF56625D),
+                                color: _muted,
                               ),
                             ),
                             delay: 100,
@@ -212,7 +225,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       ),
                     ),
                     Container(
-                      color: const Color(0xFFBFD9DD),
+                      color: const Color(0xFFF3F2EF),
                       padding: EdgeInsets.fromLTRB(margin, 100, margin, 100),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,6 +274,37 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                           ),
                           const SizedBox(height: 36),
                           _copy('preview.footer.note', size: 14, color: _muted),
+                          const SizedBox(height: 18),
+                          Wrap(
+                            spacing: 24,
+                            children: [
+                              for (final topic in [
+                                FooterTopic.contact,
+                                FooterTopic.privacy,
+                                FooterTopic.terms,
+                              ])
+                                TextButton(
+                                  key: Key('footer-link-${topic.slug}'),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: _muted,
+                                    padding: EdgeInsets.zero,
+                                  ),
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => footerDestination(topic),
+                                    ),
+                                  ),
+                                  child: SiteText(
+                                    topic.content.label,
+                                    contentKey: 'copy.membership_footer.m4',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: _muted,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                           const SizedBox(height: 28),
                           _ArrowButton(label: 'preview.top', onTap: _backToTop),
                         ],
@@ -290,13 +334,15 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 20,
                 right: mobile ? 12 : 30,
-                child: const AppNavigationMenu(
-                  guidePage: 'about-us',
+                child: AppNavigationMenu(
+                  key: _navigation,
+                  openDashboardMenu: widget.openDashboardMenu,
+                  guidePage: 'landing',
                   organizerPalette: NavigationOrganizerPalette(
                     active: _forest,
-                    activeText: Color(0xFFBDD89D),
+                    activeText: Colors.white,
                     text: _forest,
-                    hover: Color(0xFFE8EBE5),
+                    hover: Color(0xFFEAE9E6),
                   ),
                   showPrivateUpdates: false,
                 ),
@@ -310,7 +356,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
 
   Widget _hero(double margin, bool mobile) {
     final viewport = MediaQuery.sizeOf(context);
-    final height = math.max(mobile ? 780.0 : 980.0, viewport.height * 1.2);
+    final height = math.max(mobile ? 680.0 : 740.0, viewport.height * .92);
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: height),
       child: ClipRect(
@@ -320,7 +366,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
               child: AnimatedBuilder(
                 animation: _scroll,
                 builder: (context, _) => CustomPaint(
-                  painter: _ChevronPainter(
+                  painter: _LandingRulePainter(
                     offset: MediaQuery.disableAnimationsOf(context)
                         ? 0
                         : (_scroll.hasClients ? _scroll.offset * .13 : 0),
@@ -331,7 +377,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
             Padding(
               padding: EdgeInsets.fromLTRB(
                 margin,
-                mobile ? 290 : 370,
+                mobile ? 190 : 210,
                 margin,
                 70,
               ),
@@ -347,7 +393,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       weight: FontWeight.w500,
                     ),
                   ),
-                  SizedBox(height: mobile ? 60 : 100),
+                  SizedBox(height: mobile ? 48 : 64),
                   _reveal(
                     _copy(
                       'preview.hero.first',
@@ -372,7 +418,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                     ),
                     delay: 260,
                   ),
-                  SizedBox(height: mobile ? 90 : 120),
+                  SizedBox(height: mobile ? 72 : 86),
                   _reveal(
                     _ArrowButton(
                       label: 'preview.scroll',
@@ -446,11 +492,14 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       borderRadius: BorderRadius.circular(6),
                       child: AspectRatio(
                         aspectRatio: .8,
-                        child: SiteParallaxImage(
-                          controller: _scroll,
-                          contentKey: 'image.about.team.$i',
-                          asset: 'assets/images/pact-team-$i.png',
-                          child: const SizedBox.expand(),
+                        child: ColorFiltered(
+                          colorFilter: _monochrome,
+                          child: SiteParallaxImage(
+                            controller: _scroll,
+                            contentKey: 'image.about.team.$i',
+                            asset: 'assets/images/pact-team-$i.png',
+                            child: const SizedBox.expand(),
+                          ),
                         ),
                       ),
                     ),
@@ -477,7 +526,10 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       key: ValueKey('about-section-$i-media'),
       child: i == 2
           ? _teamPortraits()
-          : _reveal(_HoverPhoto(scroll: _scroll, index: i)),
+          : _reveal(
+              _HoverPhoto(scroll: _scroll, index: i),
+              fromX: i.isEven ? -48 : 48,
+            ),
     );
     final words = Column(
       key: ValueKey('about-section-$i-copy'),
@@ -550,10 +602,16 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
 /// Viewport-triggered entrances, with final content immediately available to
 /// editors. Public preview motion is always enabled by the owner.
 class _Reveal extends StatefulWidget {
-  const _Reveal({required this.scroll, required this.child, this.delay = 0});
+  const _Reveal({
+    required this.scroll,
+    required this.child,
+    this.delay = 0,
+    this.fromX = 0,
+  });
   final ScrollController scroll;
   final Widget child;
   final int delay;
+  final double fromX;
   @override
   State<_Reveal> createState() => _RevealState();
 }
@@ -587,10 +645,18 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
       _motion.value = 1;
       return;
     }
-    if (_shown) return;
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
-    if (box.localToGlobal(Offset.zero).dy <
+    final top = box.localToGlobal(Offset.zero).dy;
+    if (top + box.size.height < 0 || top > MediaQuery.sizeOf(context).height) {
+      if (_shown) {
+        _shown = false;
+        _motion.value = 0;
+      }
+      return;
+    }
+    if (_shown) return;
+    if (top <
         View.of(context).physicalSize.height /
             View.of(context).devicePixelRatio *
             .92) {
@@ -620,8 +686,8 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
       return Opacity(
         opacity: value,
         child: Transform.translate(
-          offset: Offset(0, (1 - value) * 46),
-          child: child,
+          offset: Offset(widget.fromX * (1 - value), (1 - value) * 46),
+          child: Transform.scale(scale: .975 + value * .025, child: child),
         ),
       );
     },
@@ -638,39 +704,104 @@ class _HoverPhoto extends StatefulWidget {
 
 class _HoverPhotoState extends State<_HoverPhoto> {
   bool _hover = false;
+  String get _slot => switch (widget.index) {
+    1 => 'image.about.workshop',
+    3 => 'image.about.river',
+    6 => 'image.about.watershed',
+    _ => 'image.design-preview.project.${widget.index}',
+  };
+  String get _asset => switch (widget.index) {
+    1 => 'assets/images/pact-workshop.jpg',
+    3 => 'assets/images/pact-river.jpg',
+    _ => designPreviewImages[widget.index],
+  };
+
+  void _expand() => showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Close image',
+    barrierColor: const Color(0xF5F8F7F4),
+    transitionDuration: const Duration(milliseconds: 420),
+    transitionBuilder: (context, animation, _, child) => FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        scale: Tween(begin: .94, end: 1.0).animate(
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+        ),
+        child: child,
+      ),
+    ),
+    pageBuilder: (context, _, _) => SafeArea(
+      child: Material(
+        color: Colors.transparent,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.all(40),
+                child: InteractiveViewer(
+                  child: ColorFiltered(
+                    colorFilter: _monochrome,
+                    child: SiteImage(
+                      contentKey: _slot,
+                      original: Image.asset(_asset, fit: BoxFit.contain),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              right: 16,
+              child: IconButton(
+                key: const ValueKey('landing-close-image'),
+                tooltip: 'Close image',
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => MouseRegion(
     onEnter: (_) => setState(() => _hover = true),
     onExit: (_) => setState(() => _hover = false),
-    child: AspectRatio(
-      aspectRatio: 1.25,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: _PreviewMotion(
-          scale:
-              _hover &&
-                  !MediaQuery.disableAnimationsOf(context) &&
-                  !SiteContentService.editing.value
-              ? 1.035
-              : 1,
-          duration: const Duration(milliseconds: 750),
-          child: SiteParallaxImage(
-            controller: widget.scroll,
-            contentKey: widget.index == 3
-                ? 'image.about.river'
-                : widget.index == 1
-                ? 'image.about.workshop'
-                : widget.index == 6
-                ? 'image.about.watershed'
-                : 'image.design-preview.project.${widget.index}',
-            asset: widget.index == 3
-                ? 'assets/images/pact-river.jpg'
-                : widget.index == 1
-                ? 'assets/images/pact-workshop.jpg'
-                : designPreviewImages[widget.index],
-            maxTravel: 34,
-            scrollFactor: .09,
-            child: const SizedBox.expand(),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: ValueKey('landing-photo-${widget.index}'),
+        onTap: SiteContentService.editing.value ? null : _expand,
+        child: Semantics(
+          label: 'View image',
+          child: AspectRatio(
+            aspectRatio: 1.25,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: _PreviewMotion(
+                scale:
+                    _hover &&
+                        !MediaQuery.disableAnimationsOf(context) &&
+                        !SiteContentService.editing.value
+                    ? 1.045
+                    : 1,
+                duration: const Duration(milliseconds: 750),
+                child: ColorFiltered(
+                  colorFilter: _monochrome,
+                  child: SiteParallaxImage(
+                    controller: widget.scroll,
+                    contentKey: _slot,
+                    asset: _asset,
+                    maxTravel: 70,
+                    scrollFactor: .16,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -695,11 +826,27 @@ class _ArrowButton extends StatefulWidget {
 
 class _ArrowButtonState extends State<_ArrowButton> {
   bool _hover = false;
+  final _states = WidgetStatesController();
+  @override
+  void initState() {
+    super.initState();
+    _states.addListener(_changed);
+  }
+
+  void _changed() => setState(() {});
+  @override
+  void dispose() {
+    _states.removeListener(_changed);
+    _states.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => MouseRegion(
     onEnter: (_) => setState(() => _hover = true),
     onExit: (_) => setState(() => _hover = false),
     child: TextButton(
+      statesController: _states,
       onPressed: widget.onTap,
       style: TextButton.styleFrom(
         foregroundColor: _forest,
@@ -707,86 +854,73 @@ class _ArrowButtonState extends State<_ArrowButton> {
         minimumSize: const Size(48, 48),
         alignment: Alignment.centerLeft,
       ),
-      child: Semantics(
-        label: widget.iconOnly ? designPreviewCopy[widget.label] : null,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!widget.iconOnly) ...[
-              Flexible(
-                child: SiteCopyText(
-                  widget.label,
-                  designPreviewCopy[widget.label]!,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w500,
+      child: _PreviewMotion(
+        scale: _states.value.contains(WidgetState.pressed) ? .94 : 1,
+        duration: const Duration(milliseconds: 120),
+        child: Semantics(
+          label: widget.iconOnly ? designPreviewCopy[widget.label] : null,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!widget.iconOnly) ...[
+                Flexible(
+                  child: SiteCopyText(
+                    widget.label,
+                    designPreviewCopy[widget.label]!,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 20),
+              ],
+              _PreviewMotion(
+                offset: _hover && !MediaQuery.disableAnimationsOf(context)
+                    ? (widget.down ? const Offset(0, 6) : const Offset(6, 0))
+                    : Offset.zero,
+                duration: const Duration(milliseconds: 250),
+                child: Icon(
+                  widget.down ? Icons.south : Icons.north_east,
+                  size: widget.iconOnly ? 30 : 20,
+                ),
               ),
-              const SizedBox(width: 20),
             ],
-            _PreviewMotion(
-              offset: _hover && !MediaQuery.disableAnimationsOf(context)
-                  ? (widget.down ? const Offset(0, 6) : const Offset(6, 0))
-                  : Offset.zero,
-              duration: const Duration(milliseconds: 250),
-              child: Icon(
-                widget.down ? Icons.south : Icons.north_east,
-                size: widget.iconOnly ? 30 : 20,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     ),
   );
 }
 
-class _ChevronPainter extends CustomPainter {
-  const _ChevronPainter({required this.offset});
+class _LandingRulePainter extends CustomPainter {
+  const _LandingRulePainter({required this.offset});
   final double offset;
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFE8EBE5)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    // Quiet architectural herringbone; the generous upper field stays empty.
-    canvas.save();
-    canvas.clipRect(
-      Rect.fromLTWH(0, size.height * .65, size.width, size.height * .35),
-    );
-    for (double x = -160; x < size.width + 160; x += 160) {
-      for (
-        double y = size.height * .55 - 180 + offset % 16;
-        y < size.height + 160;
-        y += 16
-      ) {
-        canvas.drawPath(
-          Path()
-            ..moveTo(x, y)
-            ..lineTo(x + 80, y + 80)
-            ..lineTo(x + 160, y),
-          paint,
-        );
-      }
-    }
-    canvas.restore();
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
+    final left = size.width < 600 ? 24.0 : size.width * .09;
+    final right = size.width - left;
+    final y = size.height - 48;
+    canvas.drawLine(
+      Offset(left, y),
+      Offset(right, y),
       Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
-          stops: [0, .52, 1],
-        ).createShader(rect),
+        ..color = const Color(0xFFE9E8E5)
+        ..strokeWidth = 1,
+    );
+    final length = (right - left) * .12;
+    final start = left + offset.clamp(0.0, right - left - length);
+    canvas.drawLine(
+      Offset(start, y),
+      Offset(start + length, y),
+      Paint()
+        ..color = const Color(0xFF30302E)
+        ..strokeWidth = 1,
     );
   }
 
   @override
-  bool shouldRepaint(_ChevronPainter oldDelegate) =>
+  bool shouldRepaint(_LandingRulePainter oldDelegate) =>
       oldDelegate.offset != offset;
 }
 

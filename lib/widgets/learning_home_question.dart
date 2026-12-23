@@ -31,7 +31,7 @@ class LearningHomeQuestion extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 32),
+          const SizedBox(height: 100),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: still ? 1 : 0, end: 1),
             duration: still ? Duration.zero : const Duration(milliseconds: 700),
@@ -47,7 +47,7 @@ class LearningHomeQuestion extends StatelessWidget {
               ),
             ),
             child: const Padding(
-              padding: EdgeInsets.only(top: 12, bottom: 80),
+              padding: EdgeInsets.only(top: 12, bottom: 120),
               child: SiteCopyText(
                 'learning.home.question',
                 'What do you want to learn?',

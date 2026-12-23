@@ -6,9 +6,6 @@ import 'package:dwelling_iq/screens/auth_page.dart';
 import 'package:dwelling_iq/widgets/app_navigation_menu.dart';
 import 'package:dwelling_iq/widgets/dashboard_greeting.dart';
 import 'package:dwelling_iq/widgets/buyer_greeting.dart';
-import 'package:dwelling_iq/widgets/membership_footer.dart';
-import 'package:dwelling_iq/widgets/pika_introduction.dart';
-import 'package:dwelling_iq/widgets/home_brand_button.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -49,7 +46,7 @@ void main() {
   });
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'Dashboard tab opens the public showcase and Member entry still requires sign-in at $width',
+      'Dashboard pill opens workspaces directly without a public showcase at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1000);
         tester.view.devicePixelRatio = 1;
@@ -63,21 +60,9 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Dashboard'));
         await tester.pumpAndSettle();
-        expect(find.byType(DashboardShowcasePage), findsOneWidget);
+        expect(find.byType(DashboardShowcasePage), findsNothing);
         expect(
           find.byKey(const Key('dashboard-navigation-panel')),
-          findsOneWidget,
-        );
-        await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
-        await tester.pumpAndSettle();
-        expect(
-          find.byKey(const Key('dashboard-navigation-panel')),
-          findsOneWidget,
-        );
-        expect(
-          find.byType(DashboardShowcasePage, skipOffstage: false),
           findsOneWidget,
         );
         await tester.tap(find.text('Dashboard'));
@@ -86,28 +71,10 @@ void main() {
           find.byKey(const Key('dashboard-navigation-panel')),
           findsNothing,
         );
-        if (width < 700) {
-          final logo = tester.getRect(find.byType(HomeBrandButton));
-          final bar = tester.getRect(
-            find.byKey(const Key('affinity-navigation-bar')),
-          );
-          expect(logo.right, lessThan(bar.left));
-        }
-        expect(find.byType(MembershipFooter), findsNothing);
-        expect(find.byType(PikaIntroduction), findsNothing);
-        expect(
-          find.text('Big decisions.\nA clearer way forward.'),
-          findsOneWidget,
-        );
-        await tester.ensureVisible(
-          find.byKey(const ValueKey('showcase-tab-preview-1')),
-        );
-        await tester.tap(find.byKey(const ValueKey('showcase-tab-preview-1')));
+        await tester.tap(find.text('Dashboard'));
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        final member = find.text('Open Member dashboard').first;
-        await Scrollable.ensureVisible(tester.element(member), alignment: .3);
-        await tester.pumpAndSettle();
+        final member = find.byKey(const ValueKey('navigation-memberStudio'));
+        await tester.ensureVisible(member);
         await tester.tap(member);
         await tester.pumpAndSettle();
         expect(find.byType(AuthPage), findsOneWidget);

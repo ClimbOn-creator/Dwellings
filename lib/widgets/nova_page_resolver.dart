@@ -12,8 +12,8 @@ String novaGuidePageFor(BuildContext context) {
   });
   return const {
         'AcquisitionSupportPage': 'landing',
-        'DesignPreviewPage': 'about-us',
-        'DashboardShowcasePage': 'dashboards',
+        'DesignPreviewPage': 'landing',
+        'DashboardShowcasePage': 'landing',
         'AcquisitionBlueprintPage': 'blueprint',
         'BuyerReadinessPage': 'readiness',
         'BuyerResourcesPage': 'resources',

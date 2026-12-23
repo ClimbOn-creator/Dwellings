@@ -14,37 +14,38 @@ void main() {
     AppTunnelController.select(AppTunnel.landing);
   });
 
-  testWidgets('landing preview tab opens an independent public page', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const MaterialApp(home: AcquisitionSupportPage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('organizer-tab-2')));
-    await tester.pumpAndSettle();
-    expect(find.byType(DesignPreviewPage), findsOneWidget);
-    expect(find.text('A shared purpose.'), findsOneWidget);
-    for (final key in [
-      'about.story.purpose.body',
-      'about.story.pledge.body',
-      'about.story.team.0.name',
-      'footer.page.approach.intro',
-    ]) {
-      expect(
-        find.byWidgetPredicate((w) => w is SiteCopyText && w.contentKey == key),
-        findsOneWidget,
+  testWidgets(
+    'Home includes the complete company story without separate public pages',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: AcquisitionSupportPage()),
       );
-    }
-    expect(find.text('Moose'), findsOneWidget);
-    expect(find.text('Karl'), findsOneWidget);
-    expect(find.text('Potato'), findsOneWidget);
-    expect(pikaAllowedOnPage('design-preview'), isFalse);
-    expect(find.byKey(const Key('pebble_page_help')), findsNothing);
-    Navigator.of(tester.element(find.byType(DesignPreviewPage))).pop();
-    await tester.pumpAndSettle();
-    expect(find.byType(AcquisitionSupportPage), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      await tester.pumpAndSettle();
+      expect(find.byType(DesignPreviewPage), findsOneWidget);
+      expect(find.text('A shared purpose.'), findsOneWidget);
+      for (final key in [
+        'about.story.purpose.body',
+        'about.story.pledge.body',
+        'about.story.team.0.name',
+        'footer.page.approach.intro',
+      ]) {
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is SiteCopyText && w.contentKey == key,
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('Moose'), findsOneWidget);
+      expect(find.text('Karl'), findsOneWidget);
+      expect(find.text('Potato'), findsOneWidget);
+      expect(pikaAllowedOnPage('design-preview'), isFalse);
+      expect(find.byKey(const Key('pebble_page_help')), findsNothing);
+      expect(find.byType(AcquisitionSupportPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
     'preview motion is always on despite the platform motion flag, with no controls',
@@ -102,6 +103,35 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets('landing photo expands and workspace CTA opens the pill picker', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(home: AcquisitionSupportPage()));
+    await tester.pumpAndSettle();
+    final photo = find.byKey(const ValueKey('landing-photo-0'));
+    await Scrollable.ensureVisible(tester.element(photo), alignment: .3);
+    await tester.pumpAndSettle();
+    await tester.tap(photo);
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('landing-close-image')));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsNothing);
+    final action = find.text('Find your workspace');
+    await Scrollable.ensureVisible(tester.element(action), alignment: .4);
+    await tester.pumpAndSettle();
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dashboard-navigation-panel')), findsOneWidget);
+    expect(find.byType(DesignPreviewPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   for (final width in [390.0, 851.0, 1440.0, 1441.0]) {
     testWidgets('preview scrolls through gallery without overflow at $width', (
