@@ -91,20 +91,37 @@ void main() {
       await tester.pumpAndSettle();
       for (final tab in [
         'Home',
-        'First steps',
-        'Roadmap',
         'Discover',
-        'Search',
+        'Prepare',
+        'Search and screen',
         'Evaluate',
-        'Financial',
-        'Documents',
-        'Deal Structure',
-        'Transition',
-        'FAQ',
+        'Validate',
+        'Acquire',
+        'Manage and grow',
         'Resources',
       ]) {
         expect(find.text(tab), findsOneWidget);
       }
+      final renderedTabs = width < 600
+          ? tester
+                .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+                .map((chip) => (chip.label as Text).data)
+                .toList()
+          : tester
+                .widgetList<ListTile>(find.byType(ListTile))
+                .map((tile) => (tile.title as Text).data)
+                .toList();
+      expect(renderedTabs, [
+        'Home',
+        'Discover',
+        'Prepare',
+        'Search and screen',
+        'Evaluate',
+        'Validate',
+        'Acquire',
+        'Manage and grow',
+        'Resources',
+      ]);
       expect(find.byKey(const Key('affinity-navigation-bar')), findsNothing);
       expect(find.text('Welcome to your Learning workspace'), findsNothing);
       expect(find.text('Start learning'), findsNothing);
@@ -129,7 +146,7 @@ void main() {
       expect(
         tester.getTopLeft(topicButtons[0]).dy -
             tester.getBottomLeft(find.text('What do you want to learn?')).dy,
-        greaterThanOrEqualTo(110),
+        greaterThanOrEqualTo(240),
       );
       for (final button in topicButtons) {
         final gesture = await tester.startGesture(tester.getCenter(button));
@@ -145,12 +162,20 @@ void main() {
       }
       await tester.tap(topicButtons[1]);
       await tester.pumpAndSettle();
-      expect(find.text('Your path to business succession'), findsNWidgets(2));
+      expect(find.text('Discover your succession goals'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('First steps'));
-      await tester.tap(find.text('First steps'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('discover-office')), findsOneWidget);
+      expect(find.byKey(const ValueKey('discover-office')), findsNothing);
+      for (final retired in [
+        'First steps',
+        'Roadmap',
+        'Financial',
+        'Documents',
+        'Deal Structure',
+        'Transition',
+        'FAQ',
+      ]) {
+        expect(find.text(retired), findsNothing);
+      }
       expect(find.text('Learning feed'), findsNothing);
       expect(find.text('Pact examples'), findsNothing);
       expect(find.byKey(const Key('learning-create-post')), findsNothing);
@@ -160,22 +185,22 @@ void main() {
         tester.getRect(quiz).right,
         lessThanOrEqualTo(tester.getRect(find.byTooltip('Sign in')).left),
       );
-      await tester.ensureVisible(find.text('Roadmap'));
+      await tester.ensureVisible(find.text('Prepare'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Roadmap'));
+      await tester.tap(find.text('Prepare'));
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('learning-workspace-roadmap-')),
+        find.byKey(const ValueKey('learning-workspace-prepare-')),
         findsOneWidget,
       );
       await tester.tap(quiz);
       await tester.pumpAndSettle();
-      expect(find.text('Roadmap'), findsNothing);
+      expect(find.text('Prepare'), findsNothing);
       expect(find.text('Sign in to start'), findsOneWidget);
       await tester.tap(find.byTooltip('Back to Learning dashboard'));
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('learning-workspace-roadmap-')),
+        find.byKey(const ValueKey('learning-workspace-prepare-')),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

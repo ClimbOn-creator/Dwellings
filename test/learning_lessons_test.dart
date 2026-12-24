@@ -10,7 +10,7 @@ void main() {
 
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'Roadmap through FAQ show track lessons in alternating panes at $width',
+      'New teaching stages show track lessons in alternating panes at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1000);
         tester.view.devicePixelRatio = 1;
@@ -18,18 +18,12 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(
           const MaterialApp(
-            home: LearningDashboardPage(initialView: LearningView.roadmap),
+            home: LearningDashboardPage(initialView: LearningView.discover),
           ),
         );
         await tester.pumpAndSettle();
-        final pages = LearningView.values
-            .where(
-              (view) =>
-                  view.index >= LearningView.roadmap.index &&
-                  view.index <= LearningView.faq.index,
-            )
-            .toList();
-        expect(pages.length, 9);
+        const pages = LearningView.teaching;
+        expect(pages.length, 7);
         for (var i = 0; i < pages.length; i++) {
           if (i > 0) {
             final tab = find.text(pages[i].label);
@@ -88,11 +82,7 @@ void main() {
         find.byKey(ValueKey('learning-home-topic-${track.name}')),
       );
       await tester.pumpAndSettle();
-      for (final section in LearningView.values.where(
-        (v) =>
-            v.index >= LearningView.roadmap.index &&
-            v.index <= LearningView.faq.index,
-      )) {
+      for (final section in LearningView.teaching) {
         await open(section);
         expect(
           tester
@@ -112,7 +102,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(
       const MaterialApp(
-        home: LearningDashboardPage(initialView: LearningView.roadmap),
+        home: LearningDashboardPage(initialView: LearningView.discover),
       ),
     );
     await tester.pumpAndSettle();

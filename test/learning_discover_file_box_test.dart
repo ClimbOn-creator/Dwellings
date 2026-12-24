@@ -27,7 +27,24 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(
           cabinet
-              ? MaterialApp(home: LearningDashboardPage(initialView: view))
+              ? const MaterialApp(
+                  home: Scaffold(
+                    body: LearningDiscoverFileBox(
+                      cabinet: true,
+                      fileNames: [
+                        'Roadmap',
+                        'Discover',
+                        'Search',
+                        'Evaluate',
+                        'Financial',
+                        'Documents',
+                        'Deal Structure',
+                        'Transition',
+                        'FAQ',
+                      ],
+                    ),
+                  ),
+                )
               : const MaterialApp(
                   home: Scaffold(body: LearningDiscoverFileBox()),
                 ),

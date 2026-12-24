@@ -166,7 +166,7 @@ class AffinityApp extends StatelessWidget {
         initialView: LearningView.quiz,
       ),
       'acquisition-journey' || 'learning-map' => const LearningDashboardPage(
-        initialView: LearningView.roadmap,
+        initialView: LearningView.discover,
       ),
       'business' => const AcquisitionSupportPage(),
       'property' => const AcquisitionSupportPage(),

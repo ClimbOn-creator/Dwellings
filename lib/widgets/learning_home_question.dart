@@ -47,7 +47,7 @@ class LearningHomeQuestion extends StatelessWidget {
               ),
             ),
             child: const Padding(
-              padding: EdgeInsets.only(top: 12, bottom: 120),
+              padding: EdgeInsets.only(top: 12, bottom: 240),
               child: SiteCopyText(
                 'learning.home.question',
                 'What do you want to learn?',

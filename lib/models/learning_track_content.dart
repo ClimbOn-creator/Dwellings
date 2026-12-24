@@ -96,5 +96,44 @@ const learningTrackCopy = <String, String>{
   'learning.track.transfer.faq.title': 'Transfer: questions',
   'learning.track.transfer.faq.body':
       'What should I define first? Start with Discover to explore the scope and goals. Where can I organize the information involved? Explore Evaluate and Documents. How do I think about the handover? Move between Deal Structure and Transition.',
+  'learning.track.buying.prepare.title': 'Prepare for your buying journey',
+  'learning.track.buying.prepare.body':
+      'Organize your goals, available time and the questions you want to explore before beginning your search.',
+  'learning.track.buying.validate.title': 'Validate what you have learned',
+  'learning.track.buying.validate.body':
+      'Bring together the information you have gathered. Identify what is supported by evidence and what still needs a closer look.',
+  'learning.track.buying.acquire.title': 'Understand the acquisition stage',
+  'learning.track.buying.acquire.body':
+      'Explore the people, decisions and handover activities involved in moving from an opportunity to ownership.',
+  'learning.track.buying.manageAndGrow.title': 'Manage and grow your business',
+  'learning.track.buying.manageAndGrow.body':
+      'Explore your first priorities as an owner, the routines that support the team and the opportunities you want to understand next.',
+  'learning.track.succession.prepare.title': 'Prepare for succession',
+  'learning.track.succession.prepare.body':
+      'Organize the goals, responsibilities and learning needs that will shape the next chapter of the business.',
+  'learning.track.succession.validate.title': 'Validate succession readiness',
+  'learning.track.succession.validate.body':
+      'Review what the current owner and successor have learned together. Identify the evidence, experience and open questions that need attention.',
+  'learning.track.succession.acquire.title':
+      'Put the succession plan into action',
+  'learning.track.succession.acquire.body':
+      'Explore the decisions and responsibilities involved as leadership and ownership move to the next generation.',
+  'learning.track.succession.manageAndGrow.title':
+      'Manage and grow after succession',
+  'learning.track.succession.manageAndGrow.body':
+      'Explore how a new leader can support continuity, learn from the team and develop the next chapter of the business.',
+  'learning.track.transfer.prepare.title': 'Prepare for a business transfer',
+  'learning.track.transfer.prepare.body':
+      'Organize the scope, people, information and learning needs involved in the transfer.',
+  'learning.track.transfer.validate.title': 'Validate transfer readiness',
+  'learning.track.transfer.validate.body':
+      'Review the information gathered by both parties and identify the evidence and open questions that need attention before the handover.',
+  'learning.track.transfer.acquire.title': 'Carry out the business transfer',
+  'learning.track.transfer.acquire.body':
+      'Explore the responsibilities, decisions and practical activities involved as the business changes hands.',
+  'learning.track.transfer.manageAndGrow.title':
+      'Manage and grow after the transfer',
+  'learning.track.transfer.manageAndGrow.body':
+      'Explore the new owner’s first priorities, the routines that support the business and the next opportunities to learn.',
   'learning.track.video.pending': 'Video lesson coming soon',
 };

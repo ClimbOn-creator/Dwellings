@@ -155,7 +155,7 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
     AppNavigationDestination.memberMarketing => 'Marketing',
     AppNavigationDestination.learningDashboard => 'Learning dashboard',
     AppNavigationDestination.learningSeminars => 'Seminars',
-    AppNavigationDestination.learningMap => 'Roadmap',
+    AppNavigationDestination.learningMap => 'Discover',
     AppNavigationDestination.profile => 'My profile',
   };
 
@@ -170,7 +170,7 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
       initialView: LearningView.seminars,
     ),
     AppNavigationDestination.learningMap => const LearningDashboardPage(
-      initialView: LearningView.roadmap,
+      initialView: LearningView.discover,
     ),
     AppNavigationDestination.consulting => const PersonalizedConsultingPage(),
     AppNavigationDestination.resources => const BuyerResourcesPage(),

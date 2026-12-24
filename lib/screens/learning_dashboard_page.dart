@@ -5,11 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/learning_home_question.dart';
 import '../widgets/transaction_room_panel.dart';
 import '../widgets/home_brand_button.dart';
-import '../widgets/learning_discover_file_box.dart';
 import '../widgets/dashboard_header.dart';
 import 'deal_comparison_page.dart';
 import 'buyer_resources_page.dart';
-import 'pact_web_messages.dart';
 import 'dart:async';
 import '../widgets/canada_event_map.dart';
 import '../widgets/learning_example_cover.dart';
@@ -37,8 +35,12 @@ enum LearningView {
   firstSteps('First steps', Icons.flag_outlined),
   roadmap('Roadmap', Icons.route_outlined),
   discover('Discover', Icons.explore_outlined),
-  search('Search', Icons.search),
+  prepare('Prepare', Icons.checklist_outlined),
+  search('Search and screen', Icons.search),
   evaluate('Evaluate', Icons.fact_check_outlined),
+  validate('Validate', Icons.verified_outlined),
+  acquire('Acquire', Icons.handshake_outlined),
+  manageAndGrow('Manage and grow', Icons.trending_up),
   financial('Financial', Icons.calculate_outlined),
   room('Documents', Icons.folder_open_outlined),
   dealStructure('Deal Structure', Icons.account_tree_outlined),
@@ -52,6 +54,30 @@ enum LearningView {
 
   final String label;
   final IconData icon;
+
+  static const teaching = [
+    discover,
+    prepare,
+    search,
+    evaluate,
+    validate,
+    acquire,
+    manageAndGrow,
+  ];
+  static const navigation = [home, ...teaching, resources];
+
+  // Keep retired IDs for compatibility without exposing their old pages.
+  LearningView get destination => switch (this) {
+    roadmap => discover,
+    firstSteps ||
+    financial ||
+    room ||
+    dealStructure ||
+    transition ||
+    faq ||
+    seminars => home,
+    _ => this,
+  };
 }
 
 class LearningDashboardPage extends StatefulWidget {
@@ -89,21 +115,13 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
     _trackRevision++;
     setState(() {
       _track = track;
-      view = LearningView.roadmap;
+      view = LearningView.discover;
     });
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('learning.selectedTrack', track.name);
   }
 
-  static final _tabs = LearningView.values.where(
-    (view) => view != LearningView.quiz && view != LearningView.seminars,
-  );
-  static final _cabinetFiles = [
-    for (final tab in LearningView.values)
-      if (tab.index >= LearningView.roadmap.index &&
-          tab.index <= LearningView.faq.index)
-        tab.label,
-  ];
+  static const _tabs = LearningView.navigation;
 
   Future<List<LearningSeminar>>? _seminarsFuture;
   SeminarMapRegion? _region;
@@ -190,11 +208,7 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
   @override
   void initState() {
     super.initState();
-    // Retired Seminars links return to Home; event data remains available
-    // to the First steps calendar.
-    view = widget.initialView == LearningView.seminars
-        ? LearningView.home
-        : widget.initialView;
+    view = widget.initialView.destination;
     _restoreTrack();
     refresh();
     auth = BackendService.authChanges?.listen((_) {
@@ -341,7 +355,7 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
   };
 
   void show(LearningView next) {
-    if (next == LearningView.seminars) next = LearningView.home;
+    next = next.destination;
     if (view == next) return;
     setState(() => view = next);
   }
@@ -585,42 +599,12 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
                   ),
                 ),
               )
-            : view == LearningView.firstSteps
-            ? LearningDiscoverFileBox(
-                key: const ValueKey(LearningView.firstSteps),
-                cabinet: true,
-                fileNames: _cabinetFiles,
-                buyerDashboard: (_) => Scaffold(
-                  appBar: AppBar(
-                    title: const SiteCopyText(
-                      'learning.desk.buyer.title',
-                      'Buyer dash',
-                    ),
-                  ),
-                  body: const Center(
-                    child: SiteCopyText(
-                      'learning.desk.buyer.comingSoon',
-                      'Coming soon',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                messenger: (_) =>
-                    const PactWebMessagesPage(workspace: 'learning'),
-                loadEvents: widget.loadSeminars ?? LearningService.seminars,
-                openEvent: _openSeminar,
-                locate: widget.locate,
-              )
-            : view.index >= LearningView.roadmap.index &&
-                  view.index <= LearningView.faq.index
+            : LearningView.teaching.contains(view)
             ? LearningTrackLesson(
                 key: ValueKey('learning-workspace-${view.name}-'),
                 track: _track ?? LearningTrack.buying,
                 section: view.name,
-                videoOnLeft: (view.index - LearningView.roadmap.index).isOdd,
+                videoOnLeft: LearningView.teaching.indexOf(view).isOdd,
               )
             : view == LearningView.seminars
             ? Padding(

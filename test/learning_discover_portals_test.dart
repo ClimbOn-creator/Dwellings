@@ -1,4 +1,4 @@
-import 'package:dwelling_iq/screens/learning_dashboard_page.dart';
+import 'package:dwelling_iq/widgets/learning_discover_file_box.dart';
 import 'package:dwelling_iq/services/learning_service.dart';
 import 'package:dwelling_iq/widgets/learning_discover_calendar.dart';
 import 'package:dwelling_iq/widgets/canada_event_map.dart';
@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets(
-    'First steps lamp, atlas, calendar and Buyer workspace work from the desk',
+    'Retained office component lamp, atlas, calendar and Buyer portal work independently',
     (tester) async {
       final semantics = tester.ensureSemantics();
       SharedPreferences.setMockInitialValues({});
@@ -21,22 +21,31 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         MaterialApp(
-          home: LearningDashboardPage(
-            initialView: LearningView.firstSteps,
-            loadSeminars: () async => [
-              LearningSeminar(
-                id: 'halifax',
-                hostId: 'host',
-                title: 'Halifax meetup',
-                description: '',
-                startsAt: DateTime.now().add(const Duration(days: 1)),
-                duration: 45,
-                joinUrl: '',
-                latitude: 44.65,
-                longitude: -63.57,
+          home: Scaffold(
+            body: LearningDiscoverFileBox(
+              cabinet: true,
+              buyerDashboard: (_) => Scaffold(
+                appBar: AppBar(title: const Text('Buyer dash')),
+                body: const Center(child: Text('Coming soon')),
               ),
-            ],
-            locate: () async => (latitude: 43.6532, longitude: -79.3832),
+              messenger: (_) =>
+                  const PactWebMessagesPage(workspace: 'learning'),
+              openEvent: (_) {},
+              loadEvents: () async => [
+                LearningSeminar(
+                  id: 'halifax',
+                  hostId: 'host',
+                  title: 'Halifax meetup',
+                  description: '',
+                  startsAt: DateTime.now().add(const Duration(days: 1)),
+                  duration: 45,
+                  joinUrl: '',
+                  latitude: 44.65,
+                  longitude: -63.57,
+                ),
+              ],
+              locate: () async => (latitude: 43.6532, longitude: -79.3832),
+            ),
           ),
         ),
       );
