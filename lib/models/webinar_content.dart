@@ -1,0 +1,45 @@
+// Permanent public-copy IDs. Contact details belong in private signup records.
+const webinarCopy = <String, String>{
+  'webinars.public.eyebrow': 'PACT LIVE',
+  'webinars.public.title': 'Good questions.\nBetter next steps.',
+  'webinars.public.intro':
+      'Free webinars for people exploring business ownership. Make sense of the concepts, bring your questions and discover how Pact consulting can help you move forward.',
+  'webinars.public.frequency': 'Six webinars. Every year.',
+  'webinars.public.format': 'Free to attend · Live online',
+  'webinars.public.action': 'Keep me updated',
+  'webinars.public.consulting.action': 'Explore consulting',
+  'webinars.public.next.eyebrow': 'THE NEXT CONVERSATION',
+  'webinars.public.next.title': 'Our next date is on its way.',
+  'webinars.public.next.body':
+      'Join the updates list and we’ll let you know when the next webinar is announced. Dates, topics and session details will be shared before registration opens.',
+  'webinars.public.benefits.title':
+      'A clearer picture, one conversation at a time.',
+  'webinars.public.benefit.0.title': 'Understand the ideas',
+  'webinars.public.benefit.0.body':
+      'Explore the business ownership concepts introduced in the Learning dashboard, with room to make sense of what they mean.',
+  'webinars.public.benefit.1.title': 'Bring your questions',
+  'webinars.public.benefit.1.body':
+      'Hear different perspectives and ask about the topics you want to understand more clearly.',
+  'webinars.public.benefit.2.title': 'Find your next step',
+  'webinars.public.benefit.2.body':
+      'Learn where a conversation with a Pact consultant could help you work through your own goals and questions.',
+  'webinars.public.signup.title': 'Be part of the next conversation.',
+  'webinars.public.signup.body':
+      'Leave your details for webinar announcements. This is an updates list, not a reservation for a dated event.',
+  'webinars.public.signup.name': 'Name',
+  'webinars.public.signup.email': 'Email',
+  'webinars.public.signup.phone': 'Phone · optional',
+  'webinars.public.signup.consent':
+      'Email me about Pact webinars. I can unsubscribe at any time.',
+  'webinars.public.signup.privacy':
+      'Your contact details stay private. Joining this list does not book a consultation or sign you up for other marketing.',
+  'webinars.public.signup.submit': 'Send me webinar updates',
+  'webinars.public.signup.success':
+      'Check your inbox to confirm your email. If you’re already confirmed, your signup stays in place.',
+  'webinars.public.signup.unavailable':
+      'Online signup is being prepared. Please check back soon. You can explore consulting in the meantime.',
+  'webinars.public.consulting.title':
+      'Want to talk about your own next chapter?',
+  'webinars.public.consulting.body':
+      'A webinar starts the conversation. Consulting gives you space to focus on your own questions, circumstances and next steps.',
+};

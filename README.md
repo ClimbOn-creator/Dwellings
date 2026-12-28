@@ -266,3 +266,9 @@ Follow-ups are **one hour in CAD**, with the **price unset and Stripe/payment co
 Apply `supabase/migrations/20261223210148_consultation_entitlements.sql` and configure the Cal.com approval settings and server variables in [the booking setup guide](docs/consultant-booking-plan.md). **Live gated booking remains inactive until Cal's mandatory confirmation setting, server credentials and enable flag are configured and tested.** The old public calendar handoff is removed from the app; retaining its editable URL reference does not authorize bypassing the gate. A direct Cal booking request must remain unconfirmed unless its Pact entitlement has been checked.
 
 Run server tests with `node --test test/consultation_api_test.mjs`. Run `test/sql/consultation_entitlements_test.sql` inside a transaction after the migration and roll it back; it verifies duplicate blocking, repeated-email protection, cancellations, staff completion, terminal-state protection, historical imports, reschedules and no-shows without retaining fixture data. The guide records the remaining real-account acceptance checks and later Stripe activation steps.
+
+## Public webinars
+
+Help > Webinars presents the six-times-a-year **free** webinar series and leads into consulting. With dates still to be announced, the form is explicitly an updates list, not a seat reservation. It supports private name/email/optional-phone capture, email confirmation, unsubscribe and request limits. The paid multi-day programme and Stripe checkout are not included on this free page.
+
+See [webinar setup](docs/webinar-setup.md) for the private migration, server email configuration, live acceptance checks and later dated-event registration work. Signup remains inactive until its server configuration is ready; editable public copy stays under permanent `webinars.public.*` IDs and contact information never enters the copy store.

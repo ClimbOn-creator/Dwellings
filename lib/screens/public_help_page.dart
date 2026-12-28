@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/pact_brand.dart';
 import '../widgets/consulting_story.dart';
+import '../widgets/webinar_story.dart';
 import '../widgets/app_navigation_menu.dart';
 import '../widgets/home_brand_button.dart';
 
@@ -47,9 +48,6 @@ class _PublicHelpPageState extends State<PublicHelpPage> {
             controller: _scroll,
             child: Container(
               key: ValueKey('public-help-${topic.name}-background'),
-              height: topic == PublicHelpTopic.webinars
-                  ? MediaQuery.sizeOf(context).height * 2
-                  : null,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
@@ -57,18 +55,28 @@ class _PublicHelpPageState extends State<PublicHelpPage> {
                   colors: colours,
                 ),
               ),
-              child: topic == PublicHelpTopic.consultant
-                  ? Stack(
-                      children: [
-                        Positioned.fill(
-                          child: RepaintBoundary(
-                            child: DriftingConsultingGradient(colours: colours),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: RepaintBoundary(
+                      child: DriftingConsultingGradient(colours: colours),
+                    ),
+                  ),
+                  if (topic == PublicHelpTopic.consultant)
+                    ConsultingStory(controller: _scroll)
+                  else
+                    WebinarStory(
+                      controller: _scroll,
+                      onConsulting: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const PublicHelpPage(
+                            topic: PublicHelpTopic.consultant,
                           ),
                         ),
-                        ConsultingStory(controller: _scroll),
-                      ],
-                    )
-                  : null,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           Positioned(

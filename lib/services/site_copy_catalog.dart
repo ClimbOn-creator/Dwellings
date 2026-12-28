@@ -1,4 +1,5 @@
 import '../models/consulting_content.dart';
+import '../models/webinar_content.dart';
 import 'cal_booking_config.dart';
 import '../models/x2_landing_content.dart';
 import '../models/learning_track_content.dart';
@@ -49,6 +50,7 @@ const siteCopyCatalog = <String, String>{
   'consulting.booking.open_error':
       'The calendar could not open. Please try again.',
   ...consultingCopy,
+  ...webinarCopy,
   'navigation.organizer.help': 'Help',
   'navigation.help.consultant': 'Consultant',
   'navigation.help.webinars': 'Webinars',
