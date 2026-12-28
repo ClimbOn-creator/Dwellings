@@ -128,7 +128,7 @@ class PactAuthSurface extends StatelessWidget {
                                     const SizedBox(width: 6),
                                   ],
                                   const Text(
-                                    'PACT',
+                                    'PACTUS',
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 28,

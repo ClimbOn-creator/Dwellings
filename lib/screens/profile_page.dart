@@ -849,7 +849,7 @@ class _ProfilePageState extends State<_LegacyProfilePage> {
   );
 
   String _publicIdentity(AccountProfile? profile) {
-    if (profile == null) return 'Pact member';
+    if (profile == null) return 'Pactus member';
     final parts = [
       profile.jobTitle,
       profile.companyName,

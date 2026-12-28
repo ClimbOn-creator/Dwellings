@@ -242,7 +242,7 @@ class _MemberFriendsPageState extends State<MemberFriendsPage>
                     const SizedBox(height: 8),
                     Text(
                       _scope == 'friends'
-                          ? 'Find another Pact member and send a friend request.'
+                          ? 'Find another Pactus member and send a friend request.'
                           : 'Try a different name or check back later.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(

@@ -1,13 +1,21 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dwelling_iq/theme/pact_brand.dart';
 import 'package:dwelling_iq/widgets/brand_logo.dart';
 
 void main() {
+  setUpAll(() async {
+    await (FontLoader('RevioInterTight')..addFont(
+          File(
+            'assets/fonts/InterTight.ttf',
+          ).readAsBytes().then(ByteData.sublistView),
+        ))
+        .load();
+  });
   test('logo ink stays readable on light, dark and brand surfaces', () {
     expect(pactLogoInkOn(Colors.black), Colors.white);
     expect(pactLogoInkOn(Colors.white), PactBrand.navy);

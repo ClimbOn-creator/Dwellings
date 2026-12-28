@@ -17,7 +17,7 @@ class MemberFriend {
   final bool incoming;
   factory MemberFriend.fromJson(Map<String, dynamic> row) => MemberFriend(
     userId: row['user_id'] as String,
-    name: row['name'] as String? ?? 'Pact member',
+    name: row['name'] as String? ?? 'Pactus member',
     jobTitle: row['job_title'] as String? ?? '',
     company: row['company_name'] as String? ?? '',
     photoUrl: row['photo_url'] as String? ?? '',

@@ -177,7 +177,7 @@ void main() {
         expect(find.text(retired), findsNothing);
       }
       expect(find.text('Learning feed'), findsNothing);
-      expect(find.text('Pact examples'), findsNothing);
+      expect(find.text('Pactus examples'), findsNothing);
       expect(find.byKey(const Key('learning-create-post')), findsNothing);
       expect(find.text('Deal comparison quiz'), findsNothing);
       final quiz = find.byTooltip('Deal comparison quiz');
@@ -221,7 +221,7 @@ void main() {
     final field = find.byKey(const Key('learning-first-steps-search'));
     await tester.ensureVisible(field);
     expect(find.byType(TextField), findsOneWidget);
-    final welcome = find.text('Welcome to Pact.');
+    final welcome = find.text('Welcome to Pactus.');
     expect(welcome, findsOneWidget);
     expect(
       tester.getBottomLeft(welcome).dy,
@@ -235,7 +235,7 @@ void main() {
     }
 
     await search('no matching content qwerty');
-    expect(find.textContaining('No matches in Pact Learning'), findsOneWidget);
+    expect(find.textContaining('No matches in Pactus Learning'), findsOneWidget);
 
     await search('working capital');
     final document = find.widgetWithText(

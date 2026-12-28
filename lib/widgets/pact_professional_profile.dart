@@ -196,7 +196,7 @@ class PactProfessionalHeader extends StatelessWidget {
                         ),
                         SizedBox(width: 6),
                         Text(
-                          'Pact profile verified',
+                          'Pactus profile verified',
                           style: TextStyle(
                             color: pactProfilePurple,
                             fontSize: 12,
@@ -320,7 +320,7 @@ class _PactProfessionalExperienceState
           '${row['title'] ?? ''}',
           '${row['issuer'] ?? ''} · ${row['jurisdiction'] ?? ''}',
           verified
-              ? 'Credential verified by Pact${'${row['expires_on'] ?? ''}'.isEmpty ? '' : ' · expires ${row['expires_on']}'}'
+              ? 'Credential verified by Pactus${'${row['expires_on'] ?? ''}'.isEmpty ? '' : ' · expires ${row['expires_on']}'}'
               : 'Self-reported · current verification not confirmed',
         ),
         FutureBuilder<bool>(

@@ -188,7 +188,7 @@ class _PactProfessionalMatchesPageState
   @override
   Widget build(BuildContext context) => BackendService.user?.id != _owner
       ? Scaffold(
-          appBar: AppBar(title: const Text('Pact')),
+          appBar: AppBar(title: const Text('Pactus')),
           body: const Center(
             child: Text(
               'Your account changed. Return to your dashboard and sign in again.',

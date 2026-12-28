@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// PACT brand palette with the owner’s no-yellow preference.
+/// PACTUS brand palette with the owner’s no-yellow preference.
 abstract final class PactBrand {
   static const blue = Color(0xFF0D85A1);
   static const navy = Color(0xFF102332);

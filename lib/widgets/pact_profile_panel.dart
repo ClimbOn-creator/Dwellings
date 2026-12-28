@@ -158,7 +158,7 @@ class _PactProfilePanelState extends State<PactProfilePanel>
     final p = _profile, professional = _professional;
     final name = p?.fullName.isNotEmpty == true
         ? p!.fullName
-        : 'Your Pact profile';
+        : 'Your Pactus profile';
     final description = professional?.personalExperience ?? p?.bio ?? '';
     return LayoutBuilder(
       builder: (context, c) =>
@@ -392,7 +392,7 @@ class _PactProfilePanelState extends State<PactProfilePanel>
                             p?.jobTitle ?? '',
                             p?.companyName ?? '',
                           ].where((v) => v.isNotEmpty).join(' · ').isEmpty
-                          ? 'Your Pact workspace'
+                          ? 'Your Pactus workspace'
                           : [
                               p?.jobTitle ?? '',
                               p?.companyName ?? '',
@@ -764,7 +764,7 @@ class _PactProfileEditorPageState extends State<PactProfileEditorPage> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Your profile stays up to date across Pact on phone, iPad and web.',
+                'Your profile stays up to date across Pactus on phone, iPad and web.',
                 style: TextStyle(height: 1.5, color: Colors.grey),
               ),
               const SizedBox(height: 28),

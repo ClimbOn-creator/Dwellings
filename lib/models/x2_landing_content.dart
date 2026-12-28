@@ -6,7 +6,7 @@ const x2LandingCopy = <String, String>{
   'x2.hero.title': 'Business ownership.\nA clearer way forward.',
   'x2.hero.primary': 'Find your workspace',
   'x2.hero.secondary': 'Explore the possibilities',
-  'x2.hero.caption': 'An illustrative look inside Pact',
+  'x2.hero.caption': 'An illustrative look inside Pactus',
   'x2.features.title':
       'Learn, explore and move forward\nwith more perspective.',
   'x2.feature.0.title': 'A thoughtful starting point',
@@ -102,7 +102,7 @@ const x2LandingCopy = <String, String>{
   'x2.resource.action': 'Explore the resource',
   'x2.close.title': 'Ready for a\nnew perspective?',
   'x2.close.body':
-      'Bring your ambition, your questions and your next chapter. Start with Pact.',
+      'Bring your ambition, your questions and your next chapter. Start with Pactus.',
   'x2.footer.body': 'Your path to business ownership.',
   'x2.footer.about': 'About us',
   'x2.footer.home': 'Home',

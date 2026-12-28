@@ -33,7 +33,7 @@ class HomeBrandButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Pact home',
+      label: 'Pactus home',
       child: InkWell(
         onTap: () => open(context),
         borderRadius: BorderRadius.circular(14),

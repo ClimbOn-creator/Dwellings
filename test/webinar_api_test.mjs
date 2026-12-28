@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {onRequestGet as status,onRequestPost as signup} from '../functions/api/webinar-signup.js';
 import {onRequestGet as confirmGet,onRequestPost as confirm} from '../functions/api/webinar/confirm.js';
 import {onRequestGet as unsubscribeGet,onRequestPost as unsubscribe} from '../functions/api/webinar/unsubscribe.js';
-const env={WEBINAR_SIGNUP_ENABLED:'true',SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'server',RESEND_API_KEY:'email-secret',WEBINAR_FROM_EMAIL:'Pact <events@pact.test>',WEBINAR_TOKEN_SECRET:'x'.repeat(40),WEBINAR_PUBLIC_ORIGIN:'https://pact.test'};
+const env={WEBINAR_SIGNUP_ENABLED:'true',SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'server',RESEND_API_KEY:'email-secret',WEBINAR_FROM_EMAIL:'Pactus <events@pact.test>',WEBINAR_TOKEN_SECRET:'x'.repeat(40),WEBINAR_PUBLIC_ORIGIN:'https://pact.test'};
 const body={name:'Alex',email:'alex@example.test',phone:'',consent:true};
 const request=(data=body,origin='https://pact.test')=>new Request('https://pact.test/api/webinar-signup',{method:'POST',headers:{'content-type':'application/json',origin,'cf-connecting-ip':'192.0.2.1'},body:JSON.stringify(data)});
 const action=token=>new Request('https://pact.test/api/webinar/confirm',{method:'POST',headers:{origin:'https://pact.test'},body:new URLSearchParams({token})});
@@ -42,4 +42,9 @@ test('duplicate confirmation does not notify the owner again',async()=>{
 });
 test('unsubscribe remains usable when new signups are switched off',async()=>{
  let changed=false;await mocked(async()=>{changed=true;return j(null);},async()=>assert.equal((await unsubscribe({request:action('a'.repeat(64)),env:{...env,WEBINAR_SIGNUP_ENABLED:'false',RESEND_API_KEY:''}})).status,200));assert(changed);
+});
+
+test('Pactus sends use the configured sender and optional reply inbox',async()=>{
+ const {send}=await import('../functions/_lib/webinar.js');
+ await mocked(async(url,opts)=>{const mail=JSON.parse(opts.body);assert.equal(mail.from,'Pactus <webinars@pactus.ca>');assert.equal(mail.reply_to,'team@example.test');assert.equal(mail.subject,'Pactus webinar');return j({id:'fixture'});},async()=>{await send({...env,WEBINAR_FROM_EMAIL:'Pactus <webinars@pactus.ca>',WEBINAR_REPLY_TO:'team@example.test'},{to:['attendee@example.test'],subject:'Pactus webinar',text:'Fixture message'},'fixture');});
 });

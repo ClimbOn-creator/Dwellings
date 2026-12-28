@@ -347,7 +347,7 @@ class _PactMessengerPageState extends State<PactMessengerPage>
                 TextField(
                   controller: username,
                   decoration: const InputDecoration(
-                    labelText: 'Exact Pact username',
+                    labelText: 'Exact Pactus username',
                   ),
                 ),
                 TextButton(
@@ -539,7 +539,7 @@ class _PactMessengerPageState extends State<PactMessengerPage>
                     child: Text(
                       _requests
                           ? 'No requests right now.'
-                          : 'Your conversations start here. Tap the compose button to connect with someone on Pact.',
+                          : 'Your conversations start here. Tap the compose button to connect with someone on Pactus.',
                     ),
                   ),
                 ...rows.map(
@@ -1090,12 +1090,12 @@ class _PactMessengerPageState extends State<PactMessengerPage>
                               FilledButton(
                                 onPressed: _busy ? null : _login,
                                 child: Text(
-                                  _busy ? 'Signing in…' : 'Sign in to Pact',
+                                  _busy ? 'Signing in…' : 'Sign in to Pactus',
                                 ),
                               ),
                               const SizedBox(height: 12),
                               const Text(
-                                'Use the same account as the Pact website.',
+                                'Use the same account as the Pactus website.',
                               ),
                             ],
                           ),
@@ -1248,7 +1248,7 @@ class _MobileMemberPickerState extends State<_MobileMemberPicker> {
             const Padding(
               padding: EdgeInsets.all(22),
               child: Text(
-                'Connect with a Pact member',
+                'Connect with a Pactus member',
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
               ),
             ),
@@ -1290,7 +1290,7 @@ class _MobileMemberPickerState extends State<_MobileMemberPicker> {
                       leading: const CircleAvatar(
                         child: Icon(Icons.person_outline),
                       ),
-                      title: Text('${row['full_name'] ?? 'Pact member'}'),
+                      title: Text('${row['full_name'] ?? 'Pactus member'}'),
                       subtitle: Text('${row['company_name'] ?? ''}'),
                       trailing: const Icon(Icons.north_east),
                       onTap: () {

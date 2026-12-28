@@ -70,16 +70,14 @@ class _PactLogo extends StatelessWidget {
         resolve: resolve,
         child: _PactArtwork(width: width, height: height),
       );
-      final published =
-          url == null ||
-              RequestedLogoUpdate.usesRequestedArtwork(contentKey, url)
+      final published = url == null
           ? null
           : Image.network(
               url,
               width: width,
               height: height,
               fit: BoxFit.contain,
-              semanticLabel: 'Pact Financial',
+              semanticLabel: 'Pactus',
               errorBuilder: (_, _, _) => artwork,
             );
       return SiteEditTarget(
@@ -140,43 +138,35 @@ Color _logoSurface(BuildContext context) {
   return surface ?? Theme.of(context).scaffoldBackgroundColor;
 }
 
-/// Alpha cutout of the owner's supplied PACT FINANCIAL artwork.
-/// Crop only empty margins in layout; preserve the source PNG and editor IDs.
+/// Text wordmark fallback for the new brand. Uploaded owner logos still win.
+/// Historical image slot IDs and original artwork remain recoverable.
 class _PactArtwork extends StatelessWidget {
   const _PactArtwork({required this.width, required this.height});
   final double width, height;
 
   @override
-  Widget build(BuildContext context) {
-    const frame = Rect.fromLTRB(167, 11, 1945, 694);
-    final scale = math.min(width / frame.width, height / frame.height);
-    return Semantics(
-      image: true,
-      label: 'Pact Financial',
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: ClipRect(
-          child: Stack(
-            children: [
-              Positioned(
-                left: (width - frame.width * scale) / 2 - frame.left * scale,
-                top: (height - frame.height * scale) / 2 - frame.top * scale,
-                width: 2098 * scale,
-                height: 749 * scale,
-                child: Image.asset(
-                  'assets/brand/pact-financial.png',
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.high,
-                  excludeFromSemantics: true,
-                ),
-              ),
-            ],
+  Widget build(BuildContext context) => Semantics(
+    image: true,
+    label: 'Pactus',
+    child: SizedBox(
+      width: width,
+      height: height,
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: Text(
+          'PACTUS',
+          style: const TextStyle(
+            fontFamily: 'RevioInterTight',
+            fontSize: 100,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -3,
+            height: 1,
+            color: Colors.black,
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Resolve during paint so an animated surface can change without rebuilding

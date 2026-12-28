@@ -207,7 +207,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Could not open Pact. Please try again.'),
+            content: Text('Could not open Pactus. Please try again.'),
           ),
         );
       }
@@ -472,13 +472,13 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
         ),
         if (_role == PactMobileRole.member)
           _empty(
-            'Your return on Pact',
+            'Your return on Pactus',
             'See profile views, qualified inquiries and your recorded outcomes.',
             action: 'Open ROI dashboard',
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => Scaffold(
-                  appBar: AppBar(title: const Text('Return on Pact')),
+                  appBar: AppBar(title: const Text('Return on Pactus')),
                   body: const SingleChildScrollView(
                     padding: EdgeInsets.all(22),
                     child: MemberRoiDashboard(),
@@ -497,7 +497,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
           if (active.isEmpty)
             _empty(
               'Room for your next deal',
-              'Transactions you create on Pact will appear here.',
+              'Transactions you create on Pactus will appear here.',
             ),
           for (final room in active.take(5))
             Padding(
@@ -542,7 +542,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
         if (widget.threads.isEmpty)
           _empty(
             'A quieter inbox',
-            'Your shared Pact conversations will appear here.',
+            'Your shared Pactus conversations will appear here.',
           ),
       ],
     );
@@ -582,7 +582,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
       _title(
         'Find your next\nopportunity',
         subtitle:
-            'Businesses listed on Pact. Save them to revisit on any device.',
+            'Businesses listed on Pactus. Save them to revisit on any device.',
       ),
       TextField(
         onChanged: (v) => setState(() => _query = v.toLowerCase()),
@@ -783,7 +783,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
         if (_listings.isEmpty && !_failures.contains('Listings'))
           _empty(
             'Your listing belongs here',
-            'Publish your business on the Pact website and its listing and buyer saves will appear here.',
+            'Publish your business on the Pactus website and its listing and buyer saves will appear here.',
             action: 'Open seller workspace',
             onTap: () => _web('seller-dashboard'),
           ),
@@ -812,7 +812,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
     children: [
       _title(
         'Clients',
-        subtitle: 'People already connected to you through Pact conversations.',
+        subtitle: 'People already connected to you through Pactus conversations.',
       ),
       ...widget.threads
           .where((t) => t['status'] == 'accepted')
@@ -943,7 +943,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
       _title(
         'Leads',
         subtitle:
-            'Contact requests sent to your professional profile on the Pact website.',
+            'Contact requests sent to your professional profile on the Pactus website.',
       ),
       if (_leads.isEmpty && !_failures.contains('Leads'))
         _empty(
@@ -1004,7 +1004,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
       ),
       _empty(
         'Let interested buyers come to you',
-        'Pact keeps buyer identities private. There is no searchable directory of private buyer accounts.',
+        'Pactus keeps buyer identities private. There is no searchable directory of private buyer accounts.',
         action: 'Manage my listing',
         onTap: () => _go(1),
       ),
@@ -1013,7 +1013,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
       if (widget.threads.isEmpty)
         _empty(
           'No conversations yet',
-          'You’ll see conversations here when people connect with you through Pact.',
+          'You’ll see conversations here when people connect with you through Pactus.',
         ),
     ],
   );
@@ -1023,7 +1023,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
       _title(
         'A little help\ngoes a long way',
         subtitle:
-            'Connect with a Pact professional or pick up where you left off on the web.',
+            'Connect with a Pactus professional or pick up where you left off on the web.',
       ),
       _empty(
         'Find the right professional',
@@ -1039,7 +1039,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
       const SizedBox(height: 16),
       _empty(
         'Your full workspace',
-        'Research, calculations and detailed transaction tools are available on the Pact website.',
+        'Research, calculations and detailed transaction tools are available on the Pactus website.',
         action: 'Open buyer workspace',
         onTap: () => _web('buyer-dashboard'),
       ),
@@ -1121,7 +1121,7 @@ class _PactMobileWorkspaceState extends State<PactMobileWorkspace>
                         child: Row(
                           children: [
                             const Text(
-                              'PACT',
+                              'PACTUS',
                               style: TextStyle(
                                 fontSize: 27,
                                 fontWeight: FontWeight.w900,
@@ -1517,8 +1517,8 @@ class _MobileBusinessDetailState extends State<_MobileBusinessDetail> {
             icon: Icon(_saved ? Icons.bookmark : Icons.bookmark_border),
             label: Text(
               _saved
-                  ? 'Saved to your Pact account'
-                  : 'Save to your Pact account',
+                  ? 'Saved to your Pactus account'
+                  : 'Save to your Pactus account',
             ),
           ),
         ],

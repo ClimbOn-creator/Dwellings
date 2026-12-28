@@ -248,7 +248,7 @@ const learningLessonCopy = <String, String>{
   'learning.lesson.search.term.2': 'Working capital',
   'learning.lesson.search.definition.2':
       'Resources used to support day-to-day operations, including amounts tied up in receivables and inventory.',
-  'learning.lesson.search.findLesson': 'Find a lesson or document in Pact',
+  'learning.lesson.search.findLesson': 'Find a lesson or document in Pactus',
 };
 
 const learningRoadmapStageCopy = <String, String>{

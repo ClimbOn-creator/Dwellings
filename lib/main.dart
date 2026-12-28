@@ -87,7 +87,7 @@ class AffinityApp extends StatelessWidget {
         ),
       ),
       debugShowCheckedModeBanner: false,
-      title: 'Pact',
+      title: 'Pactus',
       theme: AffinityButtonGradients.apply(
         base.copyWith(
           pageTransitionsTheme: const PageTransitionsTheme(

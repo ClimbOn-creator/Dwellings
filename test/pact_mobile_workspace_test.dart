@@ -551,7 +551,7 @@ void main() {
     final surface = tester.getRect(find.byType(PactMobileSurface));
     expect(surface.top, 0);
     expect(surface.height, 844);
-    expect(tester.getTopLeft(find.text('PACT')).dy, greaterThan(59));
+    expect(tester.getTopLeft(find.text('PACTUS')).dy, greaterThan(59));
     await expectLater(
       find.byType(PactMobileSurface),
       matchesGoldenFile('goldens/pact_mobile_full_bleed.png'),
@@ -636,7 +636,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Pact profile verified'), findsOneWidget);
+      expect(find.text('Pactus profile verified'), findsOneWidget);
       await expectLater(
         find.byType(PactMobileSurface),
         matchesGoldenFile('goldens/pact_professional_profile_phone.png'),
@@ -650,7 +650,7 @@ void main() {
         find.text('Self-reported · current verification not confirmed'),
         findsOneWidget,
       );
-      expect(find.textContaining('Credential verified by Pact'), findsNothing);
+      expect(find.textContaining('Credential verified by Pactus'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

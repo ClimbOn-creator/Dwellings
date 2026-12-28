@@ -108,7 +108,7 @@ void main() {
         repo.changes.add(null);
         await tester.pumpAndSettle();
         expect(find.text('private@example.test'), findsNothing);
-        expect(find.text('Pact administrators only'), findsOneWidget);
+        expect(find.text('Pactus administrators only'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       },
     );

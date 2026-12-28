@@ -36,7 +36,7 @@ const _sectionTints = [
   PactBrand.blueWash,
 ];
 
-/// About Pact, retaining the approved animation design and published slot IDs.
+/// About Pactus, retaining the approved animation design and published slot IDs.
 class DesignPreviewPage extends StatelessWidget {
   const DesignPreviewPage({super.key, this.openDashboardMenu = false});
   final bool openDashboardMenu;

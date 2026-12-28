@@ -333,12 +333,12 @@ class _WebinarAdminPageState extends State<WebinarAdminPage> {
                   const Icon(Icons.lock_outline, size: 38),
                   const SizedBox(height: 20),
                   const Text(
-                    'Pact administrators only',
+                    'Pactus administrators only',
                     style: TextStyle(fontSize: 26),
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'Sign in with an account on the Pact administrator list.',
+                    'Sign in with an account on the Pactus administrator list.',
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20),

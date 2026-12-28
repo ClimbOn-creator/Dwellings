@@ -26,7 +26,7 @@ class SupabaseWebinarAdminRepository implements WebinarAdminRepository {
     String action, [
     Map<String, dynamic> data = const {},
   ]) async {
-    if (userId == null) throw StateError('Sign in with a Pact admin account.');
+    if (userId == null) throw StateError('Sign in with a Pactus admin account.');
     final result = await Supabase.instance.client
         .rpc(
           'pact_manage_webinars',

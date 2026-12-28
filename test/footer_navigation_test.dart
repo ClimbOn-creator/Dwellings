@@ -112,7 +112,7 @@ void main() {
     expect(find.text('Allow usage counts'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('only the four Pact links open dedicated pages', (tester) async {
+  testWidgets('only the four Pactus links open dedicated pages', (tester) async {
     tester.view.physicalSize = const Size(1440, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -210,7 +210,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Company email coming soon'), findsOneWidget);
-      expect(find.text('Email Pact'), findsNothing);
+      expect(find.text('Email Pactus'), findsNothing);
       await tester.drag(
         find.byType(CustomScrollView).first,
         const Offset(0, 6000),

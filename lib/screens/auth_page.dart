@@ -176,7 +176,7 @@ class _AuthPageState extends State<AuthPage> {
     title: SiteText(
       contentKey: 'copy.auth_page.m1',
       literal: false,
-      _creating ? 'Create your Pact account.' : 'Welcome back.',
+      _creating ? 'Create your Pactus account.' : 'Welcome back.',
       style: const TextStyle(
         fontSize: 38,
         fontWeight: FontWeight.w600,
@@ -461,7 +461,7 @@ class _AuthPageState extends State<AuthPage> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  _creating ? 'Already with Pact?' : 'New to Pact?',
+                  _creating ? 'Already with Pactus?' : 'New to Pactus?',
                   style: const TextStyle(
                     color: Color(0xFF777584),
                     fontSize: 13,

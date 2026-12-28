@@ -15,7 +15,7 @@ export async function rpc(env,name,body) {
  return r.status===204?null:r.json();
 }
 export async function send(env,payload,key) {
- const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:`Bearer ${env.RESEND_API_KEY}`,'content-type':'application/json','Idempotency-Key':key},body:JSON.stringify({from:env.WEBINAR_FROM_EMAIL,...payload}),signal:AbortSignal.timeout(10000)});
+ const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:`Bearer ${env.RESEND_API_KEY}`,'content-type':'application/json','Idempotency-Key':key},body:JSON.stringify({from:env.WEBINAR_FROM_EMAIL,...(env.WEBINAR_REPLY_TO?{reply_to:env.WEBINAR_REPLY_TO}:{}),...payload}),signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error('Email unavailable');
 }
 async function smallText(request) {
@@ -32,5 +32,5 @@ export function responseError(){return json({error:'Your request could not be se
 const escape = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function confirmationPage({title,text,token,action,button},status=200) {
  const form=token?`<form method="post" action="${escape(action)}"><input type="hidden" name="token" value="${escape(token)}"><button type="submit">${escape(button)}</button></form>`:'';
- return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)} | Pact</title><style>body{font:18px/1.6 system-ui;color:#102332;background:#e7f3f6;margin:0;padding:8vh 24px}main{max-width:620px;margin:auto}h1{font-size:36px;line-height:1.2}button,a{font:inherit}button{background:#102332;color:white;border:0;border-radius:28px;padding:14px 24px}a{color:#0d657a}</style><main><p>PACT FINANCIAL</p><h1>${escape(title)}</h1><p>${escape(text)}</p>${form}<p><a href="/?module=webinars">Back to webinars</a></p></main></html>`,{status,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}});
+ return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)} | Pactus</title><style>body{font:18px/1.6 system-ui;color:#102332;background:#e7f3f6;margin:0;padding:8vh 24px}main{max-width:620px;margin:auto}h1{font-size:36px;line-height:1.2}button,a{font:inherit}button{background:#102332;color:white;border:0;border-radius:28px;padding:14px 24px}a{color:#0d657a}</style><main><p>PACTUS</p><h1>${escape(title)}</h1><p>${escape(text)}</p>${form}<p><a href="/?module=webinars">Back to webinars</a></p></main></html>`,{status,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}});
 }

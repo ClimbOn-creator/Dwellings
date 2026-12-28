@@ -113,7 +113,7 @@ List<NovaStep> novaPageWalkthrough(String page) {
         'Search or filter the government and community programs on this page. Review location, eligible uses and application timing, then open the program’s official information.',
       ),
       'dashboards': (
-        'Meet the Pact workspaces',
+        'Meet the Pactus workspaces',
         'Explore the four dashboard previews, play a short product tour, or choose Buyer, Seller, Member or Learning to open that workspace. The Pika introduction lets you try common questions before you begin.',
       ),
       'landing': (
@@ -162,14 +162,14 @@ List<NovaStep> novaPageWalkthrough(String page) {
       ),
       'page:FooterInformationPage': (
         "About this page",
-        "Read this Pact information page and follow any relevant contact or app links. The footer provides access to the other Pact information pages.",
+        "Read this Pactus information page and follow any relevant contact or app links. The footer provides access to the other Pactus information pages.",
       ),
       'page:AboutPage': (
-        "About Pact",
-        "Read about Pact\u2019s approach and use the page\u2019s actions to explore the relevant service or app path.",
+        "About Pactus",
+        "Read about Pactus\u2019s approach and use the page\u2019s actions to explore the relevant service or app path.",
       ),
       'page:CapabilitiesPage': (
-        "Pact capabilities",
+        "Pactus capabilities",
         "Review the services and capabilities described here, then use the relevant page action to continue.",
       ),
       'page:PlatformHubPage': (

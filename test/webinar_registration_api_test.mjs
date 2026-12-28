@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {onRequestPost as signup} from '../functions/api/webinar-signup.js';
 import {onRequestGet as confirmGet,onRequestPost as confirm} from '../functions/api/webinar/registration-confirm.js';
 import {onRequestGet as cancelGet,onRequestPost as cancel} from '../functions/api/webinar/registration-cancel.js';
-const env={WEBINAR_SIGNUP_ENABLED:'true',SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'server',RESEND_API_KEY:'email-secret',WEBINAR_FROM_EMAIL:'Pact <events@pact.test>',WEBINAR_TOKEN_SECRET:'x'.repeat(40),WEBINAR_PUBLIC_ORIGIN:'https://pact.test',WEBINAR_ADMIN_EMAIL:'owner@pact.test'};
+const env={WEBINAR_SIGNUP_ENABLED:'true',SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'server',RESEND_API_KEY:'email-secret',WEBINAR_FROM_EMAIL:'Pactus <events@pact.test>',WEBINAR_TOKEN_SECRET:'x'.repeat(40),WEBINAR_PUBLIC_ORIGIN:'https://pact.test',WEBINAR_ADMIN_EMAIL:'owner@pact.test'};
 const token='a'.repeat(64),id='11111111-1111-4111-8111-111111111111';
 const post=body=>new Request('https://pact.test/api/webinar-signup',{method:'POST',headers:{origin:'https://pact.test','cf-connecting-ip':'192.0.2.1'},body:JSON.stringify(body)});
 const action=()=>new Request('https://pact.test/api/webinar/registration-confirm',{method:'POST',headers:{origin:'https://pact.test'},body:new URLSearchParams({token})});

@@ -1,6 +1,6 @@
 // Permanent public-copy IDs. Contact details belong in private signup records.
 const webinarCopy = <String, String>{
-  'webinars.public.eyebrow': 'PACT LIVE',
+  'webinars.public.eyebrow': 'PACTUS LIVE',
   'webinars.public.title': 'Good questions.\nBetter next steps.',
   'webinars.public.intro':
       'Free webinars for people exploring business ownership. Make sense of the concepts, bring your questions and find a clearer next step.',
@@ -24,7 +24,7 @@ const webinarCopy = <String, String>{
       'Your details stay private and are used to manage this registration. This does not sign you up for other marketing.',
   'webinars.public.explanation.title': 'What can a webinar help you do?',
   'webinars.public.explanation.body':
-      'Buying a business, planning a succession or preparing a transfer can raise questions that are hard to work through alone. Pact webinars help you understand the ideas behind those decisions and connect what you learn in the Learning dashboard to practical situations.',
+      'Buying a business, planning a succession or preparing a transfer can raise questions that are hard to work through alone. Pactus webinars help you understand the ideas behind those decisions and connect what you learn in the Learning dashboard to practical situations.',
   'webinars.public.explanation.audience':
       'Come to explore a topic, build your confidence or bring a question you have been sitting with. You can listen, learn from other perspectives and leave with clearer questions and next steps for your own ownership journey.',
   'webinars.public.frequency': 'Six webinars. Every year.',
@@ -45,7 +45,7 @@ const webinarCopy = <String, String>{
       'Hear different perspectives and ask about the topics you want to understand more clearly.',
   'webinars.public.benefit.2.title': 'Find your next step',
   'webinars.public.benefit.2.body':
-      'Learn where a conversation with a Pact consultant could help you work through your own goals and questions.',
+      'Learn where a conversation with a Pactus consultant could help you work through your own goals and questions.',
   'webinars.public.signup.title': 'Be part of the next conversation.',
   'webinars.public.signup.body':
       'Leave your details for webinar announcements. This is an updates list, not a reservation for a dated event.',
@@ -53,7 +53,7 @@ const webinarCopy = <String, String>{
   'webinars.public.signup.email': 'Email',
   'webinars.public.signup.phone': 'Phone · optional',
   'webinars.public.signup.consent':
-      'Email me about Pact webinars. I can unsubscribe at any time.',
+      'Email me about Pactus webinars. I can unsubscribe at any time.',
   'webinars.public.signup.privacy':
       'Your contact details stay private. Joining this list does not book a consultation or sign you up for other marketing.',
   'webinars.public.signup.submit': 'Send me webinar updates',

@@ -8,6 +8,12 @@ import 'package:dwelling_iq/screens/buyer_resources_page.dart';
 
 void main() {
   setUpAll(() async {
+    await (FontLoader('RevioInterTight')..addFont(
+          File(
+            'assets/fonts/InterTight.ttf',
+          ).readAsBytes().then(ByteData.sublistView),
+        ))
+        .load();
     await (FontLoader('PactInter')..addFont(
           File(
             'assets/fonts/Inter.ttf',
@@ -57,6 +63,13 @@ void main() {
       await tester.tap(resources);
       await tester.pumpAndSettle();
       expect(find.byType(BuyerResourcesPanel), findsOneWidget);
+      // Wait for the bundled provider image before comparing pixels.
+      await tester.runAsync(
+        () => precacheImage(
+          const AssetImage('assets/resource_logos/community-futures.png'),
+          tester.element(find.byType(BuyerResourcesPanel)),
+        ),
+      );
       await tester.enterText(find.byType(TextField).first, 'Community Futures');
       await tester.pumpAndSettle();
       expect(find.text('Community Futures BC'), findsOneWidget);

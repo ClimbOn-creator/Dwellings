@@ -455,7 +455,7 @@ void main() {
     skip: !BackendService.configured,
   );
   testWidgets(
-    'requested new logo is visible before editor publication without deleting saved media',
+    'Pactus fallback preserves published logos under their permanent slots',
     (tester) async {
       published.addAll(RequestedLogoUpdate.previous);
       published.remove(RequestedLogoUpdate.marker);
@@ -470,15 +470,15 @@ void main() {
         find.byWidgetPredicate(
           (widget) =>
               widget is Image &&
-              widget.image is AssetImage &&
-              (widget.image as AssetImage).assetName ==
-                  'assets/brand/pact-financial.png',
+              widget.image is NetworkImage &&
+              (widget.image as NetworkImage).url ==
+                  RequestedLogoUpdate.previous['image.brand_logo.m1'],
         ),
         findsOneWidget,
       );
       expect(
         find.byWidgetPredicate(
-          (widget) => widget is Image && widget.image is NetworkImage,
+          (widget) => widget is Image && widget.image is AssetImage,
         ),
         findsNothing,
       );

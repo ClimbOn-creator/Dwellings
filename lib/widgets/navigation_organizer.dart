@@ -11,7 +11,7 @@ double organizerWidth(double screenWidth) => screenWidth < 700
     ? 388
     : 420;
 
-/// Shared PACT palette, with optional page-specific colour overrides.
+/// Shared PACTUS palette, with optional page-specific colour overrides.
 class NavigationOrganizerPalette {
   const NavigationOrganizerPalette({
     this.active = PactBrand.lilac,

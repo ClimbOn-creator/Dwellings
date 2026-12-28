@@ -108,7 +108,7 @@ class _LearningStartSearchState extends State<LearningStartSearch> {
                 children: [
                   SiteCopyText(
                     'learning.firstSteps.welcome',
-                    'Welcome to Pact.',
+                    'Welcome to Pactus.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.displaySmall?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -125,7 +125,7 @@ class _LearningStartSearchState extends State<LearningStartSearch> {
                       if (_results != null) setState(() => _results = null);
                     },
                     decoration: InputDecoration(
-                      hintText: 'Search Pact Learning',
+                      hintText: 'Search Pactus Learning',
                       hintStyle: const TextStyle(color: Color(0xFF646464)),
                       prefixIcon: const Icon(
                         Icons.search,
@@ -169,7 +169,7 @@ class _LearningStartSearchState extends State<LearningStartSearch> {
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
-                          'No matches in Pact Learning. Try a different search.',
+                          'No matches in Pactus Learning. Try a different search.',
                         ),
                       ),
                     for (final result in results)

@@ -443,7 +443,7 @@ class _FooterInformationPageState extends State<FooterInformationPage> {
                 icon: const Icon(Icons.mail_outline, size: 18),
                 label: _copy(
                   'email.button',
-                  'Email Pact',
+                  'Email Pactus',
                   color: Colors.white,
                   size: 14,
                 ),

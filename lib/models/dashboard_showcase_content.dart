@@ -1,7 +1,7 @@
 const dashboardShowcaseCopy = <String, String>{
   'navigation.organizer.choose': 'Choose a dashboard',
   'showcase.video.close': 'Close video',
-  'showcase.hero.eyebrow': 'THE PACT PLATFORM',
+  'showcase.hero.eyebrow': 'THE PACTUS PLATFORM',
   'showcase.hero.title': 'Big decisions.\nA clearer way forward.',
   'showcase.hero.intro':
       'Buy a business. Plan a handover. Find your people. Build your understanding. Four focused workspaces, one place to move forward.',
@@ -39,7 +39,7 @@ const dashboardShowcaseCopy = <String, String>{
   'showcase.learning.features':
       'Learning feed · Interactive quiz · Live Canada map',
   'showcase.learning.action': 'Open Learning dashboard',
-  'showcase.tours.eyebrow': 'SEE PACT IN MOTION',
+  'showcase.tours.eyebrow': 'SEE PACTUS IN MOTION',
   'showcase.tours.title': 'Less explaining.\nMore showing.',
   'showcase.tours.body':
       'Take a short visual tour of each workspace, then try it for yourself. Pause, replay or go full screen whenever you like.',

@@ -1,3 +1,5 @@
+Pactus production setup: [pactus.ca launch checklist](docs/pactus-launch-setup.md). Existing project names and data identifiers remain unchanged.
+
 # DwellingIQ Flutter MVP
 
 DwellingIQ converts the Housing Moneyball workbook into an explainable, cross-platform Flutter application for homebuyers and property investors.
