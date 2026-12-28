@@ -1,0 +1,151 @@
+[
+  {
+    "domain": "pact.com",
+    "url": "https://rdap.verisign.com/com/v1/domain/pact.com",
+    "checked_utc": "2026-12-28T18:11:58.809386+00:00",
+    "http_status": 200,
+    "registered": true,
+    "status": [
+      "client delete prohibited",
+      "client renew prohibited",
+      "client transfer prohibited",
+      "client update prohibited"
+    ],
+    "events": [
+      {
+        "eventAction": "registration",
+        "eventDate": "1995-11-17T05:00:00Z"
+      },
+      {
+        "eventAction": "expiration",
+        "eventDate": "2032-11-16T05:00:00Z"
+      },
+      {
+        "eventAction": "last changed",
+        "eventDate": "2026-08-19T19:00:28Z"
+      }
+    ]
+  },
+  {
+    "domain": "pact.ca",
+    "url": "https://rdap.ca.fury.ca/rdap/domain/pact.ca",
+    "checked_utc": "2026-12-28T18:11:58.810071+00:00",
+    "http_status": 200,
+    "registered": true,
+    "status": [
+      "client transfer prohibited",
+      "client update prohibited"
+    ],
+    "events": [
+      {
+        "eventAction": "registration",
+        "eventDate": "2000-10-03T16:18:30Z"
+      },
+      {
+        "eventAction": "expiration",
+        "eventDate": "2027-12-09T05:00:00Z"
+      },
+      {
+        "eventAction": "last changed",
+        "eventDate": "2024-11-06T16:22:30Z"
+      }
+    ]
+  },
+  {
+    "domain": "pactfinancial.com",
+    "url": "https://rdap.verisign.com/com/v1/domain/pactfinancial.com",
+    "checked_utc": "2026-12-28T18:11:58.810286+00:00",
+    "http_status": 200,
+    "registered": true,
+    "status": [
+      "client delete prohibited",
+      "client renew prohibited",
+      "client transfer prohibited",
+      "client update prohibited"
+    ],
+    "events": [
+      {
+        "eventAction": "registration",
+        "eventDate": "2021-11-01T20:38:36Z"
+      },
+      {
+        "eventAction": "expiration",
+        "eventDate": "2030-11-01T20:38:36Z"
+      },
+      {
+        "eventAction": "last changed",
+        "eventDate": "2025-10-22T17:52:02Z"
+      }
+    ]
+  },
+  {
+    "domain": "pactfinancial.ca",
+    "url": "https://rdap.ca.fury.ca/rdap/domain/pactfinancial.ca",
+    "checked_utc": "2026-12-28T18:11:58.810487+00:00",
+    "http_status": 404,
+    "registered": false
+  },
+  {
+    "domain": "pactfinance.com",
+    "url": "https://rdap.verisign.com/com/v1/domain/pactfinance.com",
+    "checked_utc": "2026-12-28T18:11:58.934986+00:00",
+    "http_status": 200,
+    "registered": true,
+    "status": [
+      "client delete prohibited",
+      "client transfer prohibited"
+    ],
+    "events": [
+      {
+        "eventAction": "registration",
+        "eventDate": "2007-11-24T02:25:15Z"
+      },
+      {
+        "eventAction": "expiration",
+        "eventDate": "2027-11-24T02:25:15Z"
+      },
+      {
+        "eventAction": "last changed",
+        "eventDate": "2026-11-24T08:50:30Z"
+      }
+    ]
+  },
+  {
+    "domain": "pactfinance.ca",
+    "url": "https://rdap.ca.fury.ca/rdap/domain/pactfinance.ca",
+    "checked_utc": "2026-12-28T18:11:58.943732+00:00",
+    "http_status": 200,
+    "registered": true,
+    "status": [
+      "client transfer prohibited"
+    ],
+    "events": [
+      {
+        "eventAction": "registration",
+        "eventDate": "2026-08-16T13:48:59Z"
+      },
+      {
+        "eventAction": "expiration",
+        "eventDate": "2027-08-16T13:48:59Z"
+      },
+      {
+        "eventAction": "last changed",
+        "eventDate": "2026-10-15T13:50:42Z"
+      }
+    ]
+  },
+  {
+    "domain": "pactfinancialgroup.com",
+    "url": "https://rdap.verisign.com/com/v1/domain/pactfinancialgroup.com",
+    "checked_utc": "2026-12-28T18:11:59.001731+00:00",
+    "http_status": 404,
+    "registered": false
+  },
+  {
+    "domain": "pactfinancialgroup.ca",
+    "url": "https://rdap.ca.fury.ca/rdap/domain/pactfinancialgroup.ca",
+    "checked_utc": "2026-12-28T18:11:59.061209+00:00",
+    "http_status": 404,
+    "registered": false
+  }
+]
