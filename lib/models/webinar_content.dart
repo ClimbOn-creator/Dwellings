@@ -3,10 +3,28 @@ const webinarCopy = <String, String>{
   'webinars.public.eyebrow': 'PACT LIVE',
   'webinars.public.title': 'Good questions.\nBetter next steps.',
   'webinars.public.intro':
-      'Free webinars for people exploring business ownership. Make sense of the concepts, bring your questions and discover how Pact consulting can help you move forward.',
+      'Free webinars for people exploring business ownership. Make sense of the concepts, bring your questions and find a clearer next step.',
+  'webinars.public.stats.value': '{{value1}}',
+  'webinars.public.stats.webinars': 'Webinars offered',
+  'webinars.public.stats.people': 'People helped',
+  'webinars.public.next.event': 'Next webinar: {{value1}}',
+  'webinars.public.next.time': '{{value1}}',
+  'webinars.public.next.pending':
+      'The next webinar date will be announced soon.',
+  'webinars.public.next.loading': 'Checking the next webinar…',
+  'webinars.public.next.unavailable':
+      'The webinar schedule is temporarily unavailable.',
+  'webinars.registration.title': 'Join this webinar',
+  'webinars.registration.consent':
+      'Email me confirmation and joining details for this webinar.',
+  'webinars.registration.submit': 'Confirm my registration',
+  'webinars.registration.success':
+      'Check your inbox to confirm your registration and receive the joining details.',
+  'webinars.registration.privacy':
+      'Your details stay private and are used to manage this registration. This does not sign you up for other marketing.',
   'webinars.public.frequency': 'Six webinars. Every year.',
   'webinars.public.format': 'Free to attend · Live online',
-  'webinars.public.action': 'Keep me updated',
+  'webinars.public.action': 'Join a webinar now',
   'webinars.public.consulting.action': 'Explore consulting',
   'webinars.public.next.eyebrow': 'THE NEXT CONVERSATION',
   'webinars.public.next.title': 'Our next date is on its way.',
@@ -37,7 +55,7 @@ const webinarCopy = <String, String>{
   'webinars.public.signup.success':
       'Check your inbox to confirm your email. If you’re already confirmed, your signup stays in place.',
   'webinars.public.signup.unavailable':
-      'Online signup is being prepared. Please check back soon. You can explore consulting in the meantime.',
+      'Registration will open shortly. Please check back soon.',
   'webinars.public.consulting.title':
       'Want to talk about your own next chapter?',
   'webinars.public.consulting.body':

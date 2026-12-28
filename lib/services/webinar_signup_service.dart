@@ -1,7 +1,28 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../models/webinar_schedule.dart';
+import 'backend_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract final class WebinarSignupService {
+  static Future<WebinarSnapshot> snapshot() async {
+    if (BackendService.configured) {
+      final data = await Supabase.instance.client
+          .rpc('pact_public_webinar_snapshot')
+          .timeout(const Duration(seconds: 10));
+      return WebinarSnapshot.fromJson(Map<String, dynamic>.from(data as Map));
+    }
+    final response = await http
+        .get(Uri.base.resolve('/api/webinars'))
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode != 200) {
+      throw StateError('Webinar schedule unavailable');
+    }
+    return WebinarSnapshot.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
   static Future<bool> available() async {
     try {
       final response = await http
@@ -18,6 +39,7 @@ abstract final class WebinarSignupService {
     required String name,
     required String email,
     required String phone,
+    String? webinarId,
   }) async {
     final response = await http
         .post(
@@ -28,6 +50,7 @@ abstract final class WebinarSignupService {
             'email': email,
             'phone': phone,
             'consent': true,
+            'webinar_id': ?webinarId,
           }),
         )
         .timeout(const Duration(seconds: 25));

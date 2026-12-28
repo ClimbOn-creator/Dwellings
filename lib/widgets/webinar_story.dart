@@ -1,26 +1,62 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/webinar_content.dart';
+import '../models/webinar_schedule.dart';
 import '../services/webinar_signup_service.dart';
 import '../theme/pact_brand.dart';
 import 'marketing_motion.dart';
 import 'site_copy_text.dart';
+import 'site_text.dart';
 
 class WebinarStory extends StatefulWidget {
   const WebinarStory({
     super.key,
     required this.controller,
-    required this.onConsulting,
+    this.loadSnapshot = WebinarSignupService.snapshot,
   });
   final ScrollController controller;
-  final VoidCallback onConsulting;
+  final Future<WebinarSnapshot> Function() loadSnapshot;
   @override
   State<WebinarStory> createState() => _WebinarStoryState();
 }
 
 class _WebinarStoryState extends State<WebinarStory> {
-  final _signup = GlobalKey();
-  ScrollController get controller => widget.controller;
-  VoidCallback get onConsulting => widget.onConsulting;
+  WebinarSnapshot? _snapshot;
+  Timer? _timer;
+  bool _refreshing = false, _failed = false;
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted && TickerMode.valuesOf(context).enabled) _refresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    if (_refreshing) return;
+    _refreshing = true;
+    try {
+      final data = await widget.loadSnapshot();
+      if (mounted) {
+        setState(() {
+          _snapshot = data;
+          _failed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      _refreshing = false;
+    }
+  }
+
   Widget _copy(
     String key, {
     double size = 18,
@@ -31,32 +67,89 @@ class _WebinarStoryState extends State<WebinarStory> {
     webinarCopy[key]!,
     style: TextStyle(
       fontFamily: 'PactInter',
-      color: color,
       fontSize: size,
       fontWeight: weight,
+      color: color,
       height: size > 32 ? 1.12 : 1.6,
     ),
   );
+  Widget _live(
+    String key,
+    String value, {
+    double size = 24,
+    Color color = PactBrand.navy,
+  }) => SiteText(
+    webinarCopy[key]!,
+    contentKey: key,
+    templateValues: {'value1': value},
+    style: TextStyle(
+      fontFamily: 'PactInter',
+      fontSize: size,
+      color: color,
+      height: 1.3,
+    ),
+  );
   Widget _reveal(Widget child) =>
-      MarketingReveal(controller: controller, child: child);
-  void _showSignup(BuildContext context) {
-    final target = _signup.currentContext;
-    if (target != null) {
-      Scrollable.ensureVisible(
-        target,
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 650),
-        alignment: .08,
-        curve: Curves.easeInOutCubic,
-      );
-    }
+      MarketingReveal(controller: widget.controller, child: child);
+  Widget _stat(String label, int? value) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _live(
+        'webinars.public.stats.value',
+        value?.toString() ?? '—',
+        size: 72,
+        color: PactBrand.blue,
+      ),
+      const SizedBox(height: 8),
+      _copy(label, size: 20, weight: FontWeight.w500),
+    ],
+  );
+  Future<void> _join() async {
+    unawaited(_refresh());
+    if (!mounted) return;
+    final scheduled = _snapshot?.next;
+    final event =
+        scheduled != null && scheduled.startsAt.isAfter(DateTime.now())
+        ? scheduled
+        : null;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: PactBrand.white,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 580),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                      tooltip: 'Close registration',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                  WebinarSignupForm(webinar: event),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final compact = box.maxWidth < 800;
+      final next = _snapshot?.next;
+      final upcoming = next != null && next.startsAt.isAfter(DateTime.now());
       final hero = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -72,50 +165,16 @@ class _WebinarStoryState extends State<WebinarStory> {
             constraints: const BoxConstraints(maxWidth: 620),
             child: _copy('webinars.public.intro', size: 20),
           ),
-          const SizedBox(height: 32),
-          Wrap(
-            spacing: 16,
-            runSpacing: 12,
-            children: [
-              FilledButton(
-                onPressed: () => _showSignup(context),
-                child: _copy(
-                  'webinars.public.action',
-                  size: 16,
-                  weight: FontWeight.w500,
-                  color: PactBrand.white,
-                ),
-              ),
-              TextButton(
-                onPressed: onConsulting,
-                child: _copy(
-                  'webinars.public.consulting.action',
-                  size: 16,
-                  weight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
+          const SizedBox(height: 20),
+          _copy('webinars.public.format', size: 15),
         ],
       );
-      final rhythm = Column(
+      final stats = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '06',
-            semanticsLabel: 'Six',
-            style: TextStyle(
-              fontFamily: 'PactInter',
-              fontSize: 116,
-              fontWeight: FontWeight.w300,
-              color: PactBrand.blue,
-              height: 1,
-            ),
-          ),
-          const SizedBox(height: 20),
-          _copy('webinars.public.frequency', size: 25, weight: FontWeight.w500),
-          const SizedBox(height: 10),
-          _copy('webinars.public.format', size: 15),
+          _stat('webinars.public.stats.webinars', _snapshot?.webinarsOffered),
+          const SizedBox(height: 32),
+          _stat('webinars.public.stats.people', _snapshot?.peopleHelped),
         ],
       );
       return Theme(
@@ -135,134 +194,120 @@ class _WebinarStoryState extends State<WebinarStory> {
             compact ? 24 : box.maxWidth * .09,
             100,
           ),
-          child: DefaultTextStyle(
-            style: const TextStyle(
-              fontFamily: 'PactInter',
-              color: PactBrand.navy,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _reveal(
-                  compact
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [hero, const SizedBox(height: 64), rhythm],
-                        )
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(flex: 3, child: hero),
-                            const SizedBox(width: 72),
-                            Expanded(child: rhythm),
-                          ],
-                        ),
-                ),
-                const SizedBox(height: 104),
-                _reveal(
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _copy(
-                        'webinars.public.next.eyebrow',
-                        size: 13,
-                        weight: FontWeight.w600,
-                      ),
-                      const SizedBox(height: 18),
-                      _copy(
-                        'webinars.public.next.title',
-                        size: compact ? 30 : 42,
-                        weight: FontWeight.w500,
-                      ),
-                      const SizedBox(height: 18),
-                      _copy('webinars.public.next.body'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 104),
-                _reveal(
-                  _copy(
-                    'webinars.public.benefits.title',
-                    size: compact ? 30 : 42,
-                    weight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 40),
-                for (var i = 0; i < 3; i++)
-                  _reveal(
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _reveal(
+                compact
+                    ? Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [hero, const SizedBox(height: 48), stats],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 6, right: 24),
-                            child: Text(
-                              '0${i + 1}',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: PactBrand.blue,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _copy(
-                                  'webinars.public.benefit.$i.title',
-                                  size: 25,
-                                  weight: FontWeight.w500,
-                                ),
-                                const SizedBox(height: 12),
-                                _copy('webinars.public.benefit.$i.body'),
-                              ],
-                            ),
-                          ),
+                          Expanded(flex: 3, child: hero),
+                          const SizedBox(width: 72),
+                          Expanded(flex: 2, child: stats),
                         ],
                       ),
+              ),
+              const SizedBox(height: 80),
+              _reveal(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _copy(
+                      'webinars.public.next.eyebrow',
+                      size: 13,
+                      weight: FontWeight.w600,
                     ),
-                  ),
-                const SizedBox(height: 80),
-                _reveal(
-                  Container(
-                    key: _signup,
-                    padding: EdgeInsets.all(compact ? 24 : 48),
-                    decoration: BoxDecoration(
-                      color: PactBrand.white.withValues(alpha: .78),
-                      borderRadius: BorderRadius.circular(28),
-                    ),
-                    child: const WebinarSignupForm(),
-                  ),
-                ),
-                const SizedBox(height: 104),
-                _reveal(
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    const SizedBox(height: 18),
+                    if (upcoming) ...[
+                      _live(
+                        'webinars.public.next.event',
+                        next.title,
+                        size: compact ? 28 : 38,
+                      ),
+                      const SizedBox(height: 12),
+                      _live(
+                        'webinars.public.next.time',
+                        next.scheduleLabel,
+                        size: compact ? 21 : 26,
+                      ),
+                    ] else
                       _copy(
-                        'webinars.public.consulting.title',
-                        size: compact ? 32 : 46,
-                        weight: FontWeight.w500,
+                        _failed
+                            ? 'webinars.public.next.unavailable'
+                            : _snapshot == null
+                            ? 'webinars.public.next.loading'
+                            : 'webinars.public.next.pending',
+                        size: compact ? 26 : 34,
                       ),
-                      const SizedBox(height: 24),
-                      _copy('webinars.public.consulting.body'),
-                      const SizedBox(height: 28),
-                      OutlinedButton.icon(
-                        key: const ValueKey('webinar-consulting-link'),
-                        onPressed: onConsulting,
-                        icon: const Icon(Icons.arrow_forward),
-                        label: _copy(
-                          'webinars.public.consulting.action',
-                          size: 16,
-                          weight: FontWeight.w500,
+                  ],
+                ),
+              ),
+              const SizedBox(height: 80),
+              _reveal(
+                _copy(
+                  'webinars.public.benefits.title',
+                  size: compact ? 30 : 42,
+                  weight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 32),
+              for (var i = 0; i < 3; i++)
+                _reveal(
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 22),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6, right: 24),
+                          child: Text(
+                            '0${i + 1}',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: PactBrand.blue,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _copy(
+                                'webinars.public.benefit.$i.title',
+                                size: 25,
+                                weight: FontWeight.w500,
+                              ),
+                              const SizedBox(height: 12),
+                              _copy('webinars.public.benefit.$i.body'),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ],
-            ),
+              const SizedBox(height: 52),
+              _reveal(
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton(
+                    key: const ValueKey('webinar-join-button'),
+                    onPressed: _join,
+                    child: _copy(
+                      'webinars.public.action',
+                      size: 16,
+                      weight: FontWeight.w500,
+                      color: PactBrand.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -274,14 +319,16 @@ class WebinarSignupForm extends StatefulWidget {
   const WebinarSignupForm({
     super.key,
     this.checkAvailability = WebinarSignupService.available,
-    this.submit = WebinarSignupService.signup,
+    this.submit,
+    this.webinar,
   });
+  final ScheduledWebinar? webinar;
   final Future<bool> Function() checkAvailability;
   final Future<void> Function({
     required String name,
     required String email,
     required String phone,
-  })
+  })?
   submit;
   @override
   State<WebinarSignupForm> createState() => _WebinarSignupFormState();
@@ -336,7 +383,19 @@ class _WebinarSignupFormState extends State<WebinarSignupForm> {
       _error = null;
     });
     try {
-      await widget.submit(
+      final submit =
+          widget.submit ??
+          ({
+            required String name,
+            required String email,
+            required String phone,
+          }) => WebinarSignupService.signup(
+            name: name,
+            email: email,
+            phone: phone,
+            webinarId: widget.webinar?.id,
+          );
+      await submit(
         name: _name.text.trim(),
         email: _email.text.trim(),
         phone: _phone.text.trim(),
@@ -363,16 +422,35 @@ class _WebinarSignupFormState extends State<WebinarSignupForm> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _copy('webinars.public.signup.title', size: 30),
+      _copy(
+        widget.webinar == null
+            ? 'webinars.public.signup.title'
+            : 'webinars.registration.title',
+        size: 30,
+      ),
       const SizedBox(height: 16),
-      _copy('webinars.public.signup.body'),
+      if (widget.webinar == null)
+        _copy('webinars.public.signup.body')
+      else
+        Text(
+          '${widget.webinar!.title}\n${widget.webinar!.scheduleLabel}',
+          style: const TextStyle(
+            fontSize: 16,
+            height: 1.5,
+            color: PactBrand.navy,
+          ),
+        ),
       const SizedBox(height: 28),
       if (_available == null) const LinearProgressIndicator(),
       if (_available == false) _copy('webinars.public.signup.unavailable'),
       if (_sent)
         Semantics(
           liveRegion: true,
-          child: _copy('webinars.public.signup.success'),
+          child: _copy(
+            widget.webinar == null
+                ? 'webinars.public.signup.success'
+                : 'webinars.registration.success',
+          ),
         ),
       if (_available == true && !_sent)
         Form(
@@ -430,7 +508,11 @@ class _WebinarSignupFormState extends State<WebinarSignupForm> {
                 onChanged: _busy
                     ? null
                     : (value) => setState(() => _consent = value ?? false),
-                title: _copy('webinars.public.signup.consent'),
+                title: _copy(
+                  widget.webinar == null
+                      ? 'webinars.public.signup.consent'
+                      : 'webinars.registration.consent',
+                ),
               ),
               const SizedBox(height: 16),
               Align(
@@ -448,7 +530,9 @@ class _WebinarSignupFormState extends State<WebinarSignupForm> {
                           ),
                         )
                       : _copy(
-                          'webinars.public.signup.submit',
+                          widget.webinar == null
+                              ? 'webinars.public.signup.submit'
+                              : 'webinars.registration.submit',
                           color: PactBrand.white,
                         ),
                 ),
@@ -462,7 +546,12 @@ class _WebinarSignupFormState extends State<WebinarSignupForm> {
           child: Semantics(liveRegion: true, child: Text(_error!)),
         ),
       const SizedBox(height: 20),
-      _copy('webinars.public.signup.privacy', size: 13),
+      _copy(
+        widget.webinar == null
+            ? 'webinars.public.signup.privacy'
+            : 'webinars.registration.privacy',
+        size: 13,
+      ),
     ],
   );
 }

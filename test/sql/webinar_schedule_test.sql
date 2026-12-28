@@ -1,0 +1,37 @@
+set local role service_role;
+do $$
+declare next_id uuid; w1 uuid;w2 uuid;r1 uuid;r2 uuid; token text:=replace(gen_random_uuid()::text||gen_random_uuid()::text,'-','');cancel text:=replace(gen_random_uuid()::text||gen_random_uuid()::text,'-','');ip text:=replace(gen_random_uuid()::text||gen_random_uuid()::text,'-','');ek text:=replace(gen_random_uuid()::text||gen_random_uuid()::text,'-','');email text:=gen_random_uuid()::text||'@attendance.test';result jsonb;base jsonb;failed boolean;
+begin
+ base:=public.pact_public_webinar_snapshot();
+ next_id:=public.pact_save_public_webinar(null,'Fixture future webinar',now()+interval '1 day',now()+interval '1 day 1 hour','UTC','https://meeting.example.test/private','scheduled');
+ result:=public.pact_request_webinar_registration(next_id,email,'Fixture','',token,cancel,cancel,ip,ek);
+ r1:=(result->>'id')::uuid;
+ if not (result->>'send')::boolean then raise exception 'Registration did not request verification';end if;
+ result:=public.pact_confirm_webinar_registration(token);
+ if not(result->>'ok')::boolean or not(result->>'receipt_pending')::boolean then raise exception 'Registration did not confirm';end if;
+ perform public.pact_webinar_registration_notified(r1,'receipt');
+ result:=public.pact_confirm_webinar_registration(token);
+ if(result->>'receipt_pending')::boolean then raise exception 'Receipt retry is not idempotent';end if;
+ failed:=false;
+ begin perform public.pact_record_webinar_attendance(r1,true);exception when others then failed:=true;end;
+ if not failed then raise exception 'Future attendance was allowed';end if;
+ failed:=false;
+ begin perform public.pact_save_public_webinar(next_id,'Fixture future webinar',now()+interval '2 days',now()+interval '2 days 1 hour','UTC','https://meeting.example.test/private','scheduled');exception when others then failed:=true;end;
+ if not failed then raise exception 'Registered event was changed without notification workflow';end if;
+ if not public.pact_cancel_webinar_registration(cancel) then raise exception 'Cancellation failed';end if;
+ result:=public.pact_confirm_webinar_registration(token);
+ if(result->>'ok')::boolean then raise exception 'Cancelled registration was revived';end if;
+ w1:=public.pact_save_public_webinar(null,'Fixture past one',now()-interval '3 days',now()-interval '3 days'+interval '1 hour','UTC','https://meeting.example.test/old','completed');
+ w2:=public.pact_save_public_webinar(null,'Fixture past two',now()-interval '2 days',now()-interval '2 days'+interval '1 hour','UTC','https://meeting.example.test/old','completed');
+ insert into pact_private.webinar_registrations(webinar_id,email,name,status,token_hash,cancel_hash,cancel_token) values(w1,email,'Fixture','confirmed',repeat('1',64),repeat('2',64),repeat('2',64)) returning id into r1;
+ insert into pact_private.webinar_registrations(webinar_id,email,name,status,token_hash,cancel_hash,cancel_token) values(w2,email,'Fixture','confirmed',repeat('3',64),repeat('4',64),repeat('4',64)) returning id into r2;
+ perform public.pact_record_webinar_attendance(r1,true);perform public.pact_record_webinar_attendance(r2,true);
+ result:=public.pact_public_webinar_snapshot();
+ if(result->>'webinars_offered')::int<>(base->>'webinars_offered')::int+2 then raise exception 'Completed webinar count incorrect';end if;
+ if(result->>'people_helped')::int<>(base->>'people_helped')::int+1 then raise exception 'Repeated attendees inflated the counter';end if;
+ if result::text like '%'||email||'%' or result::text like '%join_url%' or result::text like '%token_hash%' then raise exception 'Public aggregate leaked private data';end if;
+ if has_table_privilege('anon','pact_private.webinar_registrations','select') or has_table_privilege('authenticated','pact_private.public_webinars','select') or has_function_privilege('anon','public.pact_record_webinar_attendance(uuid,boolean)','execute') then raise exception 'Private access exposed';end if;
+end $$;
+set local role anon;
+select public.pact_public_webinar_snapshot() is not null as public_summary_accessible;
+reset role;

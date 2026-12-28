@@ -65,16 +65,7 @@ class _PublicHelpPageState extends State<PublicHelpPage> {
                   if (topic == PublicHelpTopic.consultant)
                     ConsultingStory(controller: _scroll)
                   else
-                    WebinarStory(
-                      controller: _scroll,
-                      onConsulting: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const PublicHelpPage(
-                            topic: PublicHelpTopic.consultant,
-                          ),
-                        ),
-                      ),
-                    ),
+                    WebinarStory(controller: _scroll),
                 ],
               ),
             ),

@@ -1,16 +1,35 @@
-# Free webinar page and private update signups
+# Free webinars: live totals and private registration
 
 ## Confirmed direction
 
 Pact runs **six free webinars per year** to introduce useful ownership concepts and help visitors understand whether Pact consulting could help them. The public page is under Help > Webinars. The paid multi-day programme is not part of this page. Webinar attendance has no Stripe checkout; the separate consulting/payment setup is unchanged.
 
-The page keeps the mint-first brand gradient, adds gentle scroll reveals and background movement, and uses the existing Pact logo and navigation. All public copy uses permanent `webinars.public.*` keys registered in `site_copy_catalog.dart`; published owner overrides continue to win. There are no stock people banners, course claims, invented dates, testimonials, seat counters or prices.
+The page keeps the mint-first brand gradient, adds gentle scroll reveals and background movement, and uses the existing Pact logo and navigation. All public copy uses permanent `webinars.public.*` and `webinars.registration.*` keys registered in `site_copy_catalog.dart`; published owner overrides continue to win. There are no stock people banners, course claims, invented dates, testimonials, seat counters or prices.
 
-## Current signup scope
+## Page and live data
 
-Dates/topics have not been supplied. The form therefore collects **interest in webinar announcements**, not reservations, tickets, attendance, consultations or a place in a dated event. Name and email are required; phone is optional. The person explicitly requests webinar email updates. Other marketing and contact sharing are not bundled into that permission. The two consulting calls to action open the Consultant page; the list does not book a consultation automatically.
+The public page has one **Join a webinar now** button, opening a registration dialog. The inline signup card and both consulting promotions have been removed. The existing gradient, scroll animation, navigation and permanent content IDs remain.
 
-A dated-event RSVP and attendance system is a later step once actual dates, session details, meeting platform and any capacity rules are confirmed. The existing Learning RSVP tables are not repurposed or reset by this change. No mass mailing or automatic six-event calendar has been activated.
+The app reads `pact_public_webinar_snapshot` using its existing publishable Supabase client and refreshes every 30 seconds while the page is active. Live values use editable template placeholders, never saved contact data or calculated values in the public copy store. No email configuration is needed for these reads. An optional `GET /api/webinars` fallback requires server-side `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
+
+- **Webinars offered** counts completed webinars, not future dates or a hardcoded annual target.
+- **People helped** counts distinct attendee email addresses across completed webinars, with attendance explicitly recorded. Registrations and update subscribers do not increase it.
+- The next webinar text uses the earliest scheduled future event, including its title, date, time and IANA timezone. Joining links remain private.
+- Empty history shows genuine zeros. No scheduled event shows that the next date has not been announced. Unavailable initial data shows dashes rather than invented counts.
+
+The owner has deferred creating the sender inbox and supplying webinar dates/details. No fictional events or attendees are seeded, and email signup remains unavailable until configured. With no event scheduled, the dialog explains the optional announcement list; it never promises a dated reservation. With a scheduled event, it instead registers that specific event. Name and email are required; phone is optional. Event registration does not subscribe someone to other marketing or book consulting.
+
+## Schedule and attendance administration
+
+Migration `supabase/migrations/20261228050954_webinar_schedule_registration.sql` creates private `pact_private.public_webinars` and `pact_private.webinar_registrations` tables with RLS. Only the fixed public aggregate is browser-accessible. Its privileged helper is deliberately in the private schema and returns counts and public event details only. No contacts, registration IDs, tokens or joining links are returned.
+
+Authorized operators use server-only RPCs through Supabase administration; no staff management UI is included yet:
+
+- `pact_save_public_webinar`: create/update an event with its title, start/end timestamps, IANA timezone, HTTPS meeting link and status (`draft`, `scheduled`, `completed`, `cancelled`). Scheduling requires a joining link. Only completed past events increase the webinar tally.
+- `pact_record_webinar_attendance`: mark a confirmed registration as attended after its webinar is completed. Repeated attendance by the same email counts once across the series. No automatic attendance import from a meeting platform is installed.
+- Private confirmed registrations are the durable contact records. Staff can retrieve authorized contact fields without exporting secret token columns.
+
+Changing a confirmed event's time, timezone or joining link, or cancelling it, is blocked by the save RPC until a separate attendee-notification workflow exists. Do not bypass that restriction with direct edits. Set actual dates later; this change does not create a six-event calendar or send announcements.
 
 ## Private data and confirmation
 
@@ -36,24 +55,33 @@ Set server-side variables/secrets, not Flutter defines:
 - Optional `WEBINAR_ADMIN_EMAIL`: the private business inbox receiving first-confirmation lead notifications.
 - `WEBINAR_SIGNUP_ENABLED=true`, only after the migration, sender configuration and live delivery checks are complete.
 
-Until setup is ready, the page shows a truthful signup-preparation message and a consulting path. It does not expose a submit button that pretends to register a visitor. Pausing `WEBINAR_SIGNUP_ENABLED` stops new requests; confirmation and unsubscribe remain available while the database/origin configuration is retained. Keep unsubscribe infrastructure available for as long as the list is used.
+Until setup is ready, the dialog shows a truthful registration-preparation message. It does not expose a submit button that pretends to register a visitor. Pausing `WEBINAR_SIGNUP_ENABLED` stops new requests; confirmation and unsubscribe remain available while the database/origin configuration is retained. Keep unsubscribe infrastructure available for as long as the list is used.
 
 Set an explicit retention policy before sending announcements. Recommended starting proposal: review/delete abandoned unconfirmed requests after a short agreed period; retain confirmed contacts only for the requested purpose; retain only the minimal opt-out information needed to avoid future sends. Define the cleanup jobs and staff permissions before relying on them; no destructive retention sweep is part of this migration. Existing owner content/media is never reset.
 
+## Dated-event confirmation
+
+Passing `webinar_id` to the signup endpoint uses a separate event registration record, not the announcements list. The first email shows the session time and asks the recipient to verify their email. Confirmation sends a joining receipt with the meeting and cancellation links, and optionally sends the owner's inbox the contact details. Receipt/owner sends are stamped independently; retrying the confirmation link retries an undelivered receipt without recreating the registration. Failed delivery is reported honestly. No automatic retry worker is installed. Cancellation remains available when new signups are paused. Unconfirmed registrations close at the event start or token expiry.
+
 ## Endpoints
 
+- `GET /api/webinars`: narrow live public summary, no contacts or joining links.
 - `GET /api/webinar-signup`: availability flag only; no contact information.
 - `POST /api/webinar-signup`: bounded JSON, exact-origin check, consent/field validation, private request limits and confirmation delivery.
 - `GET /api/webinar/confirm?token=...`: confirmation page; no mutation.
 - `POST /api/webinar/confirm`: validate capability and confirm interest.
 - `GET /api/webinar/unsubscribe?token=...`: opt-out confirmation page; no mutation.
 - `POST /api/webinar/unsubscribe`: stop webinar updates.
+- `GET /api/webinar/registration-confirm?token=...`: read-only confirmation form for a dated event.
+- `POST /api/webinar/registration-confirm`: confirm and deliver joining details privately.
+- `GET /api/webinar/registration-cancel?token=...`: read-only cancellation form.
+- `POST /api/webinar/registration-cancel`: cancel before the session starts.
 
 Confirmation pages use no-store, no-referrer and noindex headers and do not display contact details. No paid product, payment endpoint or Stripe key is introduced.
 
 ## Verification and launch checks
 
-Automated tests cover page layout, consulting navigation, consent, failed-submit preservation, unavailable setup, private writes before email, duplicate handling, rate limits, delivery failure, read-only link GETs, idempotent confirmation and unsubscribe while signups are paused. Database tests run inside a rolled-back transaction and leave no contact fixtures.
+Automated tests cover mobile/desktop layout, live refresh, genuine empty totals, next-event text, one join button and dialog, consent, failed-submit preservation, unavailable setup, private writes before email, duplicate handling, rate limits, delivery failure, read-only link GETs, idempotent confirmation and unsubscribe while signups are paused. Database tests check unique actual attendance, service-only mutations, private joining details, cancellation and event-update restrictions inside a rolled-back transaction, leaving no contact fixtures.
 
 Before enabling the flag on production: test a real confirmation email, correct sender and links, optional owner notification, unsubscribe, a repeated request and an expired confirmation. Confirm the exact public origin used by the site's custom domain and decide how preview domains should behave. Confirm that only opted-in contacts enter any announcement workflow. These checks cannot be proved by mocked API tests or the Flutter build.
 

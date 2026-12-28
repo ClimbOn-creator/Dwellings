@@ -1,44 +1,109 @@
-import 'package:dwelling_iq/screens/public_help_page.dart';
+import 'package:dwelling_iq/models/webinar_schedule.dart';
 import 'package:dwelling_iq/widgets/webinar_story.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   for (final width in [390.0, 1440.0]) {
-    testWidgets('free webinar series and consulting journey fit $width', (
-      tester,
-    ) async {
-      tester.view.physicalSize = Size(width, 1000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: true),
-            child: child!,
+    testWidgets(
+      'live webinar totals, schedule and one join button fit $width',
+      (tester) async {
+        tester.view.physicalSize = Size(width, 1000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final scroll = ScrollController();
+        addTearDown(scroll.dispose);
+        var total = 12;
+        final next = ScheduledWebinar(
+          id: '11111111-1111-4111-8111-111111111111',
+          title: 'Fixture upcoming webinar',
+          startsAt: DateTime.now().add(const Duration(days: 1)),
+          endsAt: DateTime.now().add(const Duration(days: 1, hours: 1)),
+          scheduleLabel: 'Tomorrow at 2:00 PM (UTC)',
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                controller: scroll,
+                child: WebinarStory(
+                  controller: scroll,
+                  loadSnapshot: () async => WebinarSnapshot(
+                    webinarsOffered: total,
+                    peopleHelped: 42,
+                    next: next,
+                  ),
+                ),
+              ),
+            ),
           ),
-          home: const PublicHelpPage(topic: PublicHelpTopic.webinars),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Six webinars. Every year.'), findsOneWidget);
-      expect(find.text('Free to attend · Live online'), findsOneWidget);
-      expect(find.text('Our next date is on its way.'), findsOneWidget);
-      expect(find.text('PACT Ownership Lab'), findsNothing);
-      final consulting = find.byKey(const ValueKey('webinar-consulting-link'));
-      await tester.ensureVisible(consulting);
-      await tester.pumpAndSettle();
-      await tester.tap(consulting);
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<PublicHelpPage>(find.byType(PublicHelpPage).last).topic,
-        PublicHelpTopic.consultant,
-      );
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    });
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('12'), findsOneWidget);
+        expect(find.text('42'), findsOneWidget);
+        expect(
+          find.text('Next webinar: Fixture upcoming webinar'),
+          findsOneWidget,
+        );
+        expect(find.text('Tomorrow at 2:00 PM (UTC)'), findsOneWidget);
+        expect(find.text('Explore consulting'), findsNothing);
+        expect(
+          find.text('Want to talk about your own next chapter?'),
+          findsNothing,
+        );
+        expect(find.byType(WebinarSignupForm), findsNothing);
+        expect(find.text('06'), findsNothing);
+        expect(find.text('Be part of the next conversation.'), findsNothing);
+        total = 13;
+        await tester.pump(const Duration(seconds: 31));
+        await tester.pumpAndSettle();
+        expect(find.text('13'), findsOneWidget);
+        final join = find.byKey(const ValueKey('webinar-join-button'));
+        expect(find.byType(FilledButton), findsOneWidget);
+        await tester.ensureVisible(join);
+        await tester.pumpAndSettle();
+        await tester.tap(join);
+        await tester.pumpAndSettle();
+        expect(find.byType(Dialog), findsOneWidget);
+        expect(find.byType(WebinarSignupForm), findsOneWidget);
+        expect(find.text('Join this webinar'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
   }
+  testWidgets('empty schedule uses real zeros and does not invent a date', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: scroll,
+            child: WebinarStory(
+              controller: scroll,
+              loadSnapshot: () async =>
+                  const WebinarSnapshot(webinarsOffered: 0, peopleHelped: 0),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('0'), findsNWidgets(2));
+    expect(
+      find.text('The next webinar date will be announced soon.'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'signup requires consent, keeps failed input and clears it only after server acceptance',
     (tester) async {
@@ -112,7 +177,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('webinar-signup-submit')), findsNothing);
     expect(
-      find.textContaining('Online signup is being prepared.'),
+      find.text('Registration will open shortly. Please check back soon.'),
       findsOneWidget,
     );
   });
