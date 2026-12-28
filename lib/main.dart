@@ -187,6 +187,9 @@ class AffinityApp extends StatelessWidget {
       'webinars' || 'public-webinars' => const PublicHelpPage(
         topic: PublicHelpTopic.webinars,
       ),
+      'partner-with-us' || 'public-partners' => const PublicHelpPage(
+        topic: PublicHelpTopic.partners,
+      ),
       'about-us' || 'design-preview' => const DesignPreviewPage(),
       'dashboards' || 'dashboard' => const DashboardShowcasePage(),
       'member-pricing' => const MemberPricingPage(),

@@ -1,4 +1,5 @@
 import 'package:dwelling_iq/widgets/consulting_story.dart';
+import 'package:dwelling_iq/widgets/partner_story.dart';
 import 'package:dwelling_iq/services/site_content_service.dart';
 import 'package:dwelling_iq/models/consulting_content.dart';
 import 'dart:ui' show PointerDeviceKind;
@@ -12,7 +13,7 @@ import 'package:dwelling_iq/theme/pact_brand.dart';
 void main() {
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'Help opens consulting content and webinar foundation at $width',
+      'Connect opens advisory, webinar and partnership pages at $width',
       (tester) async {
         SharedPreferences.setMockInitialValues({});
         tester.view.physicalSize = Size(width, 1000);
@@ -34,12 +35,14 @@ void main() {
             : null;
         if (mouse != null) {
           await mouse.addPointer(location: Offset.zero);
-          await mouse.moveTo(tester.getCenter(find.text('Help')));
+          await mouse.moveTo(tester.getCenter(find.text('Connect')));
         } else {
-          await tester.tap(find.text('Help'));
+          await tester.tap(find.text('Connect'));
         }
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('help-navigation-panel')), findsOneWidget);
+        expect(find.text('Advisory services'), findsOneWidget);
+        expect(find.text('Partner with us'), findsOneWidget);
         for (final topic in PublicHelpTopic.values) {
           await tester.tap(find.byKey(ValueKey('help-${topic.name}')));
           await tester.pumpAndSettle();
@@ -53,12 +56,11 @@ void main() {
           final gradient =
               (background.decoration! as BoxDecoration).gradient!
                   as LinearGradient;
-          expect(
-            gradient.colors.first,
-            topic == PublicHelpTopic.consultant
-                ? PactBrand.coral
-                : PactBrand.mint,
-          );
+          expect(gradient.colors.first, switch (topic) {
+            PublicHelpTopic.consultant => PactBrand.coral,
+            PublicHelpTopic.webinars => PactBrand.mint,
+            PublicHelpTopic.partners => PactBrand.lilac,
+          });
           if (topic == PublicHelpTopic.consultant) {
             final bodies = [
               for (var i = 0; i < 2; i++)
@@ -85,8 +87,17 @@ void main() {
           }
           expect(find.byKey(const Key('pebble_page_help')), findsNothing);
           expect(tester.takeException(), isNull);
-          if (topic == PublicHelpTopic.consultant) {
-            await tester.tap(find.text('Help'));
+          if (topic == PublicHelpTopic.partners) {
+            expect(
+              find.descendant(
+                of: find.byType(PartnerStory),
+                matching: find.text('Partner with us'),
+              ),
+              findsOneWidget,
+            );
+          }
+          if (topic != PublicHelpTopic.values.last) {
+            await tester.tap(find.text('Connect'));
             await tester.pumpAndSettle();
           }
         }

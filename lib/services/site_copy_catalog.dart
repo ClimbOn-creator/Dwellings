@@ -1,4 +1,5 @@
 import '../models/consulting_content.dart';
+import '../models/partner_content.dart';
 import '../models/webinar_content.dart';
 import 'cal_booking_config.dart';
 import '../models/x2_landing_content.dart';
@@ -51,9 +52,11 @@ const siteCopyCatalog = <String, String>{
       'The calendar could not open. Please try again.',
   ...consultingCopy,
   ...webinarCopy,
-  'navigation.organizer.help': 'Help',
-  'navigation.help.consultant': 'Consultant',
+  ...partnerCopy,
+  'navigation.organizer.help': 'Connect',
+  'navigation.help.consultant': 'Advisory services',
   'navigation.help.webinars': 'Webinars',
+  'navigation.help.partners': 'Partner with us',
   ...x2LandingCopy,
   ...learningTrackCopy,
   ...designPreviewCopy,
@@ -810,7 +813,8 @@ const siteCopyCatalog = <String, String>{
   'nova.training.pebble-page-page:AboutPage.title': "About Pactus",
   'nova.training.pebble-page-page:AboutPage.body':
       "Read about Pactus’s approach and use the page’s actions to explore the relevant service or app path.",
-  'nova.training.pebble-page-page:CapabilitiesPage.title': "Pactus capabilities",
+  'nova.training.pebble-page-page:CapabilitiesPage.title':
+      "Pactus capabilities",
   'nova.training.pebble-page-page:CapabilitiesPage.body':
       "Review the services and capabilities described here, then use the relevant page action to continue.",
   'nova.training.pebble-page-page:PlatformHubPage.title': "Choose a workspace",
@@ -1656,7 +1660,7 @@ const siteCopyCatalog = <String, String>{
   '27cc1868': "Consent-based leads",
   'c4abd4ca': "Consented professional connections",
   '4525eeac': "Construction",
-  'd10d8059': "Consulting",
+  'd10d8059': "Advisory services",
   'd1fcee96':
       "Consulting is most useful when the numbers are available but the judgment is still hard: choosing a target, preparing to approach lenders, deciding whether to advance a deal, or translating diligence findings into an action plan. Sessions are built around your real situation and end with an explicit next step.",
   '73ac94c3': "Contact",

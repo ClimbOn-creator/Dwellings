@@ -277,15 +277,21 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
         ListTile(
           key: ValueKey('help-${topic.name}'),
           leading: Icon(
-            topic == PublicHelpTopic.consultant
-                ? Icons.support_agent_outlined
-                : Icons.video_camera_front_outlined,
+            switch (topic) {
+              PublicHelpTopic.consultant => Icons.support_agent_outlined,
+              PublicHelpTopic.webinars => Icons.video_camera_front_outlined,
+              PublicHelpTopic.partners => Icons.handshake_outlined,
+            },
             size: 25,
             color: PactBrand.blue,
           ),
           title: SiteCopyText(
             'navigation.help.${topic.name}',
-            topic == PublicHelpTopic.consultant ? 'Consultant' : 'Webinars',
+            switch (topic) {
+              PublicHelpTopic.consultant => 'Advisory services',
+              PublicHelpTopic.webinars => 'Webinars',
+              PublicHelpTopic.partners => 'Partner with us',
+            },
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,

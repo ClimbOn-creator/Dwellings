@@ -338,7 +338,7 @@ const footerPages = <FooterTopic, FooterPageContent>{
     ],
   ),
   FooterTopic.consulting: FooterPageContent(
-    label: "Consulting",
+    label: "Advisory services",
     group: "PROFESSIONALS",
     headline: "Get perspective on your next decision.",
     intro:

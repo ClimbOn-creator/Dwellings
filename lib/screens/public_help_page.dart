@@ -4,8 +4,9 @@ import '../widgets/consulting_story.dart';
 import '../widgets/webinar_story.dart';
 import '../widgets/app_navigation_menu.dart';
 import '../widgets/home_brand_button.dart';
+import '../widgets/partner_story.dart';
 
-enum PublicHelpTopic { consultant, webinars }
+enum PublicHelpTopic { consultant, webinars, partners }
 
 /// Public page foundations; content will be supplied separately by the owner.
 class PublicHelpPage extends StatefulWidget {
@@ -26,21 +27,29 @@ class _PublicHelpPageState extends State<PublicHelpPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colours = topic == PublicHelpTopic.consultant
-        ? const [
-            PactBrand.coral,
-            PactBrand.lilac,
-            PactBrand.blueWash,
-            PactBrand.mint,
-            PactBrand.coral,
-          ]
-        : const [
-            PactBrand.mint,
-            PactBrand.coral,
-            PactBrand.lilac,
-            PactBrand.blueWash,
-            PactBrand.mint,
-          ];
+    final colours = switch (topic) {
+      PublicHelpTopic.consultant => const [
+        PactBrand.coral,
+        PactBrand.lilac,
+        PactBrand.blueWash,
+        PactBrand.mint,
+        PactBrand.coral,
+      ],
+      PublicHelpTopic.webinars => const [
+        PactBrand.mint,
+        PactBrand.coral,
+        PactBrand.lilac,
+        PactBrand.blueWash,
+        PactBrand.mint,
+      ],
+      PublicHelpTopic.partners => const [
+        PactBrand.lilac,
+        PactBrand.blueWash,
+        PactBrand.mint,
+        PactBrand.coral,
+        PactBrand.lilac,
+      ],
+    };
     return Scaffold(
       body: Stack(
         children: [
@@ -64,8 +73,10 @@ class _PublicHelpPageState extends State<PublicHelpPage> {
                   ),
                   if (topic == PublicHelpTopic.consultant)
                     ConsultingStory(controller: _scroll)
+                  else if (topic == PublicHelpTopic.webinars)
+                    WebinarStory(controller: _scroll)
                   else
-                    WebinarStory(controller: _scroll),
+                    PartnerStory(controller: _scroll),
                 ],
               ),
             ),

@@ -324,7 +324,7 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                                                 'Home',
                                                 'Dashboard',
                                                 widget.help.isNotEmpty
-                                                    ? 'Help'
+                                                    ? 'Connect'
                                                     : widget.previewLabel,
                                               ][i],
                                               maxLines: 1,
@@ -356,7 +356,7 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                                                     : 'navigation.organizer.help',
                                                 i == 1
                                                     ? 'Choose a dashboard'
-                                                    : 'Help',
+                                                    : 'Connect',
                                               ),
                                               padding: EdgeInsets.zero,
                                               iconSize: width < 280 ? 13 : 17,
