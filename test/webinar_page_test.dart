@@ -59,6 +59,24 @@ void main() {
         expect(find.byType(WebinarSignupForm), findsNothing);
         expect(find.text('06'), findsNothing);
         expect(find.text('What can a webinar help you do?'), findsOneWidget);
+        final photo = find.byKey(const ValueKey('webinar-explanation-photo'));
+        final words = find.byKey(const ValueKey('webinar-explanation-copy'));
+        if (width > 800) {
+          expect(
+            tester.getTopLeft(photo).dx,
+            lessThan(tester.getTopLeft(words).dx),
+          );
+          expect(
+            tester.getSize(photo).width,
+            lessThan(tester.getSize(words).width),
+          );
+        } else {
+          expect(
+            tester.getBottomLeft(photo).dy,
+            lessThan(tester.getTopLeft(words).dy),
+          );
+        }
+
         expect(find.text('Be part of the next conversation.'), findsNothing);
         total = 13;
         await tester.pump(const Duration(seconds: 31));

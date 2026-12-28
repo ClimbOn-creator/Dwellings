@@ -57,6 +57,15 @@ Repeated requests cannot replace already-confirmed contact details. New confirma
 
 If email delivery fails, the visitor sees an error rather than a successful signup claim. An optional owner notification is sent after first confirmation; the private database remains the durable lead record if that notification fails. No automatic notification retry worker is installed. Operators can inspect confirmed records in the private schema using authorized Supabase administration. Do not export token columns with contact lists.
 
+## Information needed to launch signup
+
+- Business sending domain, attendee-facing sender address and the inbox receiving confirmed signup notices.
+- Access to the email provider and that domain's DNS/Cloudflare settings so the sender can be verified and server secrets configured securely. Never paste API keys into chat.
+- The production website address used in confirmation/cancellation links.
+- The first webinar's title, date, start/end time, IANA time zone and HTTPS joining link. These can be entered through the Webinar manager.
+
+The implemented flow is join button → private details/permission → email verification → joining confirmation and optional owner notice → cancellation link → staff-recorded attendance. Automatic reminders, calendar invitations and mass reschedule/cancellation notices are separate additions; none should be described as active yet. Recommended future reminders are 24 hours and 1 hour before the session.
+
 ## Cloudflare Pages server configuration
 
 Set server-side variables/secrets, not Flutter defines:
@@ -102,3 +111,5 @@ Before enabling the flag on production: test a real confirmation email, correct 
 References: [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email), [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
 The public page also includes an editable explanation of how webinars connect Learning dashboard concepts with practical ownership, succession and transfer questions. New copy uses stable `webinars.public.explanation.*` keys; existing owner edits remain authoritative.
+
+The explanation section uses a small offset architectural photo on the left and a narrower, more widely spaced text column on the right. Mobile stacks the photo above the text. The editable photo slot is permanently `image.webinars.explanation`; changing its bundled fallback must preserve published overrides under that ID.

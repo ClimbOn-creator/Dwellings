@@ -1,3 +1,4 @@
+import 'site_parallax_image.dart';
 import 'webinar_admin_link.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -63,6 +64,7 @@ class _WebinarStoryState extends State<WebinarStory> {
     double size = 18,
     FontWeight weight = FontWeight.w400,
     Color color = PactBrand.navy,
+    double? lineHeight,
   }) => SiteCopyText(
     key,
     webinarCopy[key]!,
@@ -71,7 +73,7 @@ class _WebinarStoryState extends State<WebinarStory> {
       fontSize: size,
       fontWeight: weight,
       color: color,
-      height: size > 32 ? 1.12 : 1.6,
+      height: lineHeight ?? (size > 32 ? 1.12 : 1.6),
     ),
   );
   Widget _live(
@@ -105,6 +107,98 @@ class _WebinarStoryState extends State<WebinarStory> {
       _copy(label, size: 20, weight: FontWeight.w500),
     ],
   );
+  Widget _explanation() => LayoutBuilder(
+    builder: (context, box) {
+      final sideBySide = box.maxWidth >= 760;
+      final photoWidth = sideBySide
+          ? (box.maxWidth * .29).clamp(220.0, 300.0)
+          : 230.0;
+      final photo = SizedBox(
+        key: const ValueKey('webinar-explanation-photo'),
+        width: photoWidth,
+        child: Padding(
+          padding: EdgeInsets.only(top: sideBySide ? 76 : 0),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                left: 14,
+                top: 14,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: PactBrand.navy.withValues(alpha: .16),
+                    ),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 14, bottom: 14),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(5),
+                  child: SiteParallaxImage(
+                    controller: widget.controller,
+                    contentKey: 'image.webinars.explanation',
+                    asset: 'assets/images/commercial-atrium.jpg',
+                    maxTravel: 26,
+                    scrollFactor: .1,
+                    child: SizedBox(
+                      height: photoWidth * 1.25,
+                      width: double.infinity,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      final words = ConstrainedBox(
+        key: const ValueKey('webinar-explanation-copy'),
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _copy(
+              'webinars.public.explanation.title',
+              size: sideBySide ? 36 : 30,
+              weight: FontWeight.w500,
+              lineHeight: 1.2,
+            ),
+            const SizedBox(height: 36),
+            _copy(
+              'webinars.public.explanation.body',
+              size: 18,
+              lineHeight: 1.95,
+            ),
+            const SizedBox(height: 36),
+            _copy(
+              'webinars.public.explanation.audience',
+              size: 18,
+              lineHeight: 1.95,
+            ),
+          ],
+        ),
+      );
+      if (!sideBySide) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [photo, const SizedBox(height: 44), words],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          photo,
+          SizedBox(width: (box.maxWidth * .07).clamp(48.0, 88.0)),
+          Expanded(
+            child: Align(alignment: Alignment.topLeft, child: words),
+          ),
+        ],
+      );
+    },
+  );
+
   Future<void> _join() async {
     unawaited(_refresh());
     if (!mounted) return;
@@ -249,31 +343,7 @@ class _WebinarStoryState extends State<WebinarStory> {
                 ),
               ),
               const SizedBox(height: 80),
-              _reveal(
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _copy(
-                      'webinars.public.explanation.title',
-                      size: compact ? 30 : 42,
-                      weight: FontWeight.w500,
-                    ),
-                    const SizedBox(height: 24),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 820),
-                      child: _copy(
-                        'webinars.public.explanation.body',
-                        size: 19,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 820),
-                      child: _copy('webinars.public.explanation.audience'),
-                    ),
-                  ],
-                ),
-              ),
+              _reveal(_explanation()),
               const SizedBox(height: 64),
               _reveal(
                 _copy(
