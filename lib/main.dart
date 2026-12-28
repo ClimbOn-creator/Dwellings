@@ -1,3 +1,4 @@
+import 'screens/webinar_admin_page.dart';
 import 'screens/public_help_page.dart';
 import 'screens/design_preview_page.dart';
 import 'widgets/dashboard_coming_soon.dart';
@@ -153,6 +154,7 @@ class AffinityApp extends StatelessWidget {
     if (footerTopic != null) return footerDestination(footerTopic);
 
     return switch (module) {
+      'webinar-admin' => const WebinarAdminPage(),
       'learning-dashboard' => const LearningDashboardPage(),
       'learning-seminars' => const LearningDashboardPage(
         initialView: LearningView.seminars,

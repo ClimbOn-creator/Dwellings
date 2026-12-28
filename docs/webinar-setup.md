@@ -23,13 +23,27 @@ The owner has deferred creating the sender inbox and supplying webinar dates/det
 
 Migration `supabase/migrations/20261228050954_webinar_schedule_registration.sql` creates private `pact_private.public_webinars` and `pact_private.webinar_registrations` tables with RLS. Only the fixed public aggregate is browser-accessible. Its privileged helper is deliberately in the private schema and returns counts and public event details only. No contacts, registration IDs, tokens or joining links are returned.
 
-Authorized operators use server-only RPCs through Supabase administration; no staff management UI is included yet:
+### Webinar manager
+
+Sign in with an existing Pact administrator account, open Help > Webinars and choose **Manage webinars · admin** below the join button. The manager also opens at `/?module=webinar-admin`, or from the private Review Desk. Ordinary visitors do not see the management link, and opening its URL without admin access shows a locked screen.
+
+On desktop the page has a session list on the left and registrations/attendance on the right; mobile stacks the same cards. The top shows the two public totals and a **Create webinar** button. The inline editor contains a title, start/end date and time pickers, an IANA time zone, private HTTPS meeting link and draft/scheduled/completed/cancelled status.
+
+1. Create a draft. Supply dates and a meeting link, then save it as **Scheduled** to show it as the next future event publicly.
+2. Select the session to search its registrations by name, email or phone. Contacts are paged in groups of 50. Pending, confirmed and cancelled states remain separate. Private confirmation/cancellation tokens are never included in this list.
+3. After the webinar ends, edit its status to **Completed**. This increases the public webinar tally. Tick **Attended** beside each confirmed participant to update the unique-attendee tally. Untick it to correct a mistake. Repeat participants count once across the series.
+
+The manager uses the signed-in user's Supabase session, with the existing `affinity_admins` allow-list checked on every operation. New management RPCs delegate to a private, explicitly authorized function; browser roles receive no raw table access. Auth changes clear private records immediately, permission checks repeat while the page is open, and late responses from a prior session are discarded. Event revisions and expected attendance values prevent stale edits overwriting another admin's work. A private audit table records who created/updated a session or changed attendance. Nothing is deleted or reset.
+
+Migration `supabase/migrations/20261228052737_webinar_admin_manager.sql` adds this access layer and audit history. The manager works independently of the email sender, which remains deferred. Scheduling does not by itself enable signup email delivery or send announcements.
+
+The server-only administration RPCs also remain available for authorized operations:
 
 - `pact_save_public_webinar`: create/update an event with its title, start/end timestamps, IANA timezone, HTTPS meeting link and status (`draft`, `scheduled`, `completed`, `cancelled`). Scheduling requires a joining link. Only completed past events increase the webinar tally.
 - `pact_record_webinar_attendance`: mark a confirmed registration as attended after its webinar is completed. Repeated attendance by the same email counts once across the series. No automatic attendance import from a meeting platform is installed.
 - Private confirmed registrations are the durable contact records. Staff can retrieve authorized contact fields without exporting secret token columns.
 
-Changing a confirmed event's time, timezone or joining link, or cancelling it, is blocked by the save RPC until a separate attendee-notification workflow exists. Do not bypass that restriction with direct edits. Set actual dates later; this change does not create a six-event calendar or send announcements.
+Changing a confirmed event's time, timezone or joining link, or cancelling it, is blocked by the save RPC until a separate attendee-notification workflow exists. The manager also blocks title changes and unpublishing confirmed sessions, and completed/cancelled sessions cannot be reopened. Do not bypass that restriction with direct edits. Set actual dates later; this change does not create a six-event calendar or send announcements.
 
 ## Private data and confirmation
 
@@ -81,8 +95,10 @@ Confirmation pages use no-store, no-referrer and noindex headers and do not disp
 
 ## Verification and launch checks
 
-Automated tests cover mobile/desktop layout, live refresh, genuine empty totals, next-event text, one join button and dialog, consent, failed-submit preservation, unavailable setup, private writes before email, duplicate handling, rate limits, delivery failure, read-only link GETs, idempotent confirmation and unsubscribe while signups are paused. Database tests check unique actual attendance, service-only mutations, private joining details, cancellation and event-update restrictions inside a rolled-back transaction, leaving no contact fixtures.
+Automated tests cover mobile/desktop layout, live refresh, genuine empty totals, next-event text, one join button and dialog, consent, failed-submit preservation, unavailable setup, private writes before email, duplicate handling, rate limits, delivery failure, read-only link GETs, idempotent confirmation and unsubscribe while signups are paused. Database tests check admin/nonadmin authorization, stale edit protection, DST gap rejection, private audit writes, attendance corrections, unique actual attendance, service-only mutations, private joining details, cancellation and event-update restrictions inside a rolled-back transaction, leaving no contact fixtures.
 
 Before enabling the flag on production: test a real confirmation email, correct sender and links, optional owner notification, unsubscribe, a repeated request and an expired confirmation. Confirm the exact public origin used by the site's custom domain and decide how preview domains should behave. Confirm that only opted-in contacts enter any announcement workflow. These checks cannot be proved by mocked API tests or the Flutter build.
 
 References: [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email), [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+The public page also includes an editable explanation of how webinars connect Learning dashboard concepts with practical ownership, succession and transfer questions. New copy uses stable `webinars.public.explanation.*` keys; existing owner edits remain authoritative.

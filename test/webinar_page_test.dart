@@ -58,6 +58,7 @@ void main() {
         );
         expect(find.byType(WebinarSignupForm), findsNothing);
         expect(find.text('06'), findsNothing);
+        expect(find.text('What can a webinar help you do?'), findsOneWidget);
         expect(find.text('Be part of the next conversation.'), findsNothing);
         total = 13;
         await tester.pump(const Duration(seconds: 31));

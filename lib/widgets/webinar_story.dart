@@ -1,3 +1,4 @@
+import 'webinar_admin_link.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/webinar_content.dart';
@@ -249,6 +250,32 @@ class _WebinarStoryState extends State<WebinarStory> {
               ),
               const SizedBox(height: 80),
               _reveal(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _copy(
+                      'webinars.public.explanation.title',
+                      size: compact ? 30 : 42,
+                      weight: FontWeight.w500,
+                    ),
+                    const SizedBox(height: 24),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 820),
+                      child: _copy(
+                        'webinars.public.explanation.body',
+                        size: 19,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 820),
+                      child: _copy('webinars.public.explanation.audience'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 64),
+              _reveal(
                 _copy(
                   'webinars.public.benefits.title',
                   size: compact ? 30 : 42,
@@ -307,6 +334,7 @@ class _WebinarStoryState extends State<WebinarStory> {
                   ),
                 ),
               ),
+              const WebinarAdminLink(),
             ],
           ),
         ),

@@ -22,6 +22,11 @@ const webinarCopy = <String, String>{
       'Check your inbox to confirm your registration and receive the joining details.',
   'webinars.registration.privacy':
       'Your details stay private and are used to manage this registration. This does not sign you up for other marketing.',
+  'webinars.public.explanation.title': 'What can a webinar help you do?',
+  'webinars.public.explanation.body':
+      'Buying a business, planning a succession or preparing a transfer can raise questions that are hard to work through alone. Pact webinars help you understand the ideas behind those decisions and connect what you learn in the Learning dashboard to practical situations.',
+  'webinars.public.explanation.audience':
+      'Come to explore a topic, build your confidence or bring a question you have been sitting with. You can listen, learn from other perspectives and leave with clearer questions and next steps for your own ownership journey.',
   'webinars.public.frequency': 'Six webinars. Every year.',
   'webinars.public.format': 'Free to attend · Live online',
   'webinars.public.action': 'Join a webinar now',

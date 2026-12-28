@@ -1,3 +1,4 @@
+import 'webinar_admin_page.dart';
 import '../widgets/site_text.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -118,6 +119,16 @@ class _AffinityReviewDeskPageState extends State<AffinityReviewDeskPage> {
                             _tabChip(0, 'DEAL REVIEW QUEUE'),
                             _tabChip(1, 'MEMBER ACCOUNTS'),
                             _tabChip(2, 'BETA OPERATIONS'),
+                            OutlinedButton.icon(
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const WebinarAdminPage(),
+                                ),
+                              ),
+                              icon: const Icon(Icons.event_note_outlined),
+                              label: const Text('WEBINAR MANAGER'),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 26),
