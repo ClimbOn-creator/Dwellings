@@ -1,5 +1,6 @@
 import '../services/device_location_service.dart';
 import '../widgets/learning_track_lesson.dart';
+import '../widgets/site_inline_editor.dart';
 import '../models/learning_track_content.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/learning_home_question.dart';
@@ -382,43 +383,45 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
   @override
   Widget build(BuildContext context) {
     final base = DashboardUi.theme(Theme.of(context));
-    return Theme(
-      data: base.copyWith(
-        colorScheme: const ColorScheme.light(
-          primary: learningAccent,
-          surface: Colors.white,
-          onSurface: learningInk,
+    return SiteEditorReadOnly(
+      child: Theme(
+        data: base.copyWith(
+          colorScheme: const ColorScheme.light(
+            primary: learningAccent,
+            surface: Colors.white,
+            onSurface: learningInk,
+          ),
+          textTheme: base.textTheme.apply(
+            bodyColor: learningInk,
+            displayColor: learningInk,
+          ),
         ),
-        textTheme: base.textTheme.apply(
-          bodyColor: learningInk,
-          displayColor: learningInk,
-        ),
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final compact = box.maxWidth < 900;
-              final sidebar = !compact && !_showingQuiz;
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (sidebar) ...[
-                    _sidebar(),
-                    const VerticalDivider(width: 1, color: learningLine),
-                  ],
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _header(showTitle: !sidebar),
-                        Expanded(child: _workspace(compact)),
-                      ],
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final compact = box.maxWidth < 900;
+                final sidebar = !compact && !_showingQuiz;
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (sidebar) ...[
+                      _sidebar(),
+                      const VerticalDivider(width: 1, color: learningLine),
+                    ],
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _header(showTitle: !sidebar),
+                          Expanded(child: _workspace(compact)),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

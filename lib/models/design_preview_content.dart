@@ -25,7 +25,7 @@ const designPreviewCopy = <String, String>{
   'preview.feature.5.title': 'Move at your pace',
   'preview.feature.5.body':
       'Return to the details, revisit your thinking and choose the next step when you are ready.',
-  'preview.gallery.title': 'Get to know\nPact.',
+  'preview.gallery.title': 'Get to know\nPactus.',
   'preview.gallery.note':
       'Our purpose, our people and the future we care about.',
   'preview.project.0.title': 'Purpose',
@@ -35,7 +35,8 @@ const designPreviewCopy = <String, String>{
   'preview.project.1.body':
       'Pactus is being built around a simple idea: buying or passing on a business should be easier to understand. We bring learning, practical tools and professional connections into the same journey.',
   'preview.project.2.title': 'Team',
-  'preview.project.2.body': 'Meet the people shaping the next chapter of Pactus.',
+  'preview.project.2.body':
+      'Meet the people shaping the next chapter of Pactus.',
   'preview.project.3.title': 'Water conservation',
   'preview.project.3.body':
       'We pledge to donate 1% of our profits to water conservation. Building a future for business also means caring for the water and places our communities depend on.',

@@ -71,6 +71,7 @@ class AffinityApp extends StatelessWidget {
     return MaterialApp(
       navigatorKey: novaNavigatorKey,
       navigatorObservers: [
+        siteEditorRouteObserver,
         CalculatorHelpRouteObserver(),
         UsageNavigationObserver(),
       ],
