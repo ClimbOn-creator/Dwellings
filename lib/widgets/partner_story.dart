@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/partner_content.dart';
 import '../theme/pact_brand.dart';
-import 'marketing_motion.dart';
+import 'gentle_entrance.dart';
 import 'site_copy_text.dart';
 import 'site_parallax_image.dart';
 
@@ -9,8 +9,9 @@ class PartnerStory extends StatelessWidget {
   const PartnerStory({super.key, required this.controller});
   final ScrollController controller;
 
-  Widget _copy(String key, double size) => MarketingReveal(
+  Widget _copy(String key, double size) => GentleEntrance(
     controller: controller,
+    delay: Duration(milliseconds: size > 30 ? 0 : 160),
     child: SiteCopyText(
       key,
       partnerCopy[key]!,
@@ -36,16 +37,18 @@ class PartnerStory extends StatelessWidget {
           _copy('partners.public.section.body', 18),
         ],
       );
-      final photo = MarketingReveal(
+      final photo = GentleEntrance(
         controller: controller,
+        picture: true,
+        delay: const Duration(milliseconds: 180),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: SiteParallaxImage(
             controller: controller,
             contentKey: 'image.partners.public.0',
             asset: 'assets/images/pact-watershed.jpg',
-            maxTravel: 90,
-            scrollFactor: .2,
+            maxTravel: 0,
+            scrollFactor: 0,
             child: SizedBox(
               width: double.infinity,
               height: compact ? 330 : 560,

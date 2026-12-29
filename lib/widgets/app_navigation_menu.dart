@@ -300,59 +300,41 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
               ),
             );
           },
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                switch (topic) {
-                  PublicHelpTopic.consultant => Icons.support_agent_outlined,
-                  PublicHelpTopic.webinars => Icons.video_camera_front_outlined,
-                  PublicHelpTopic.partners => Icons.handshake_outlined,
-                },
-                size: 20,
-                color: PactBrand.blue,
+          child: _DropdownTitle(
+            child: SiteCopyText(
+              'navigation.help.${topic.name}',
+              switch (topic) {
+                PublicHelpTopic.consultant => 'Advisory services',
+                PublicHelpTopic.webinars => 'Webinars',
+                PublicHelpTopic.partners => 'Partner with us',
+              },
+              textAlign: TextAlign.left,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: PactBrand.navy,
               ),
-              const SizedBox(height: 8),
-              SiteCopyText(
-                'navigation.help.${topic.name}',
-                switch (topic) {
-                  PublicHelpTopic.consultant => 'Advisory services',
-                  PublicHelpTopic.webinars => 'Webinars',
-                  PublicHelpTopic.partners => 'Partner with us',
-                },
-                textAlign: TextAlign.left,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: PactBrand.navy,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
     ],
     dashboards: [
-      for (final (destination, icon, description) in const [
+      for (final (destination, description) in const [
         (
           AppNavigationDestination.buyerDashboard,
-          Icons.search_rounded,
           'Track private deals and build your team.',
         ),
         (
           AppNavigationDestination.sellerDashboard,
-          Icons.swap_horiz_rounded,
           'Plan your succession or business transfer.',
         ),
         if (privateDashboardsAvailable)
           (
             AppNavigationDestination.memberStudio,
-            Icons.business_center_outlined,
             'Your professional profile and deal workspace.',
           ),
         (
           AppNavigationDestination.learningDashboard,
-          Icons.school_outlined,
           'Learn, compare opportunities and explore events.',
         ),
       ])
@@ -372,14 +354,14 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: 20, color: PactBrand.blue),
-                  const SizedBox(height: 8),
-                  SiteCopyText(
-                    'navigation.${destination.name}',
-                    _label(destination),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                  _DropdownTitle(
+                    child: SiteCopyText(
+                      'navigation.${destination.name}',
+                      _label(destination),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   if (_dashboardComingSoon(destination))
@@ -435,11 +417,13 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                   ),
                   overlayColor: PactBrand.lilac,
                 ),
-                child: SiteText(
-                  contentKey: 'copy.app_navigation_menu.m2',
-                  literal: false,
-                  _label(link),
-                  style: const TextStyle(fontSize: 13),
+                child: _DropdownTitle(
+                  child: SiteText(
+                    contentKey: 'copy.app_navigation_menu.m2',
+                    literal: false,
+                    _label(link),
+                    style: const TextStyle(fontSize: 13),
+                  ),
                 ),
               ),
           ],
@@ -555,6 +539,27 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
       child: actions,
     );
   }
+}
+
+/// One shared, text-first label for every navigation dropdown option.
+class _DropdownTitle extends StatelessWidget {
+  const _DropdownTitle({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Flexible(child: child),
+      const SizedBox(width: 6),
+      const ExcludeSemantics(
+        child: Icon(
+          Icons.arrow_forward_rounded,
+          size: 14,
+          color: PactBrand.navy,
+        ),
+      ),
+    ],
+  );
 }
 
 /// A direct destination in the shared, horizontally scrollable top bar.

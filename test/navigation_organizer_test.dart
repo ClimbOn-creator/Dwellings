@@ -38,6 +38,19 @@ void main() {
         await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
         await tester.pumpAndSettle();
         expect(find.byType(AppNavigationPill), findsNWidgets(4));
+        final menuIcons = tester.widgetList<Icon>(
+          find.descendant(
+            of: find.byKey(const Key('dashboard-navigation-panel')),
+            matching: find.byType(Icon),
+          ),
+        );
+        expect(
+          menuIcons.every(
+            (icon) =>
+                icon.icon == Icons.arrow_forward_rounded && icon.size == 14,
+          ),
+          isTrue,
+        );
         await tester.tapAt(const Offset(5, 500));
         await tester.pumpAndSettle();
         expect(

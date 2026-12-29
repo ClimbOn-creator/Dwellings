@@ -121,7 +121,7 @@ class _WebinarStoryState extends State<WebinarStory> {
       final photo = GentleEntrance(
         controller: widget.controller,
         picture: true,
-        delay: const Duration(milliseconds: 120),
+        delay: const Duration(milliseconds: 180),
         child: SizedBox(
           key: const ValueKey('webinar-explanation-photo'),
           width: photoWidth,
@@ -184,7 +184,7 @@ class _WebinarStoryState extends State<WebinarStory> {
                 size: 18,
                 lineHeight: 1.95,
               ),
-              delay: 90,
+              delay: 160,
             ),
             const SizedBox(height: 36),
             _reveal(
@@ -193,7 +193,7 @@ class _WebinarStoryState extends State<WebinarStory> {
                 size: 18,
                 lineHeight: 1.95,
               ),
-              delay: 150,
+              delay: 220,
             ),
           ],
         ),
@@ -276,18 +276,18 @@ class _WebinarStoryState extends State<WebinarStory> {
               size: compact ? 46 : 76,
               weight: FontWeight.w500,
             ),
-            delay: 50,
+            delay: 80,
           ),
           const SizedBox(height: 28),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: _reveal(
               _copy('webinars.public.intro', size: 20),
-              delay: 100,
+              delay: 180,
             ),
           ),
           const SizedBox(height: 20),
-          _reveal(_copy('webinars.public.format', size: 15), delay: 140),
+          _reveal(_copy('webinars.public.format', size: 15), delay: 260),
         ],
       );
       final stats = _reveal(
@@ -299,7 +299,7 @@ class _WebinarStoryState extends State<WebinarStory> {
             _stat('webinars.public.stats.people', _snapshot?.peopleHelped),
           ],
         ),
-        delay: 120,
+        delay: 180,
       );
       return Theme(
         data: Theme.of(context).copyWith(

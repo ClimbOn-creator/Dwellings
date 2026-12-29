@@ -1,6 +1,5 @@
 import 'package:dwelling_iq/widgets/consulting_story.dart';
 import 'package:dwelling_iq/widgets/partner_story.dart';
-import 'package:dwelling_iq/services/site_content_service.dart';
 import 'package:dwelling_iq/models/consulting_content.dart';
 import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
@@ -9,6 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dwelling_iq/screens/acquisition_support_page.dart';
 import 'package:dwelling_iq/screens/public_help_page.dart';
 import 'package:dwelling_iq/theme/pact_brand.dart';
+import 'package:dwelling_iq/widgets/app_display_scale.dart';
+import 'package:dwelling_iq/widgets/gentle_entrance.dart';
+import 'package:dwelling_iq/widgets/site_copy_text.dart';
 
 void main() {
   for (final width in [390.0, 1440.0]) {
@@ -56,6 +58,30 @@ void main() {
             .style!;
         expect(advisoryStyle.backgroundColor, isNull);
         expect(advisoryStyle.alignment, Alignment.topLeft);
+        final dropdownIcons = tester.widgetList<Icon>(
+          find.descendant(
+            of: find.byKey(const Key('help-navigation-panel')),
+            matching: find.byType(Icon),
+          ),
+        );
+        expect(dropdownIcons.length, 3);
+        expect(
+          dropdownIcons.every(
+            (icon) =>
+                icon.icon == Icons.arrow_forward_rounded && icon.size == 14,
+          ),
+          isTrue,
+        );
+        final arrow = tester.getRect(
+          find.descendant(
+            of: find.byKey(const ValueKey('help-consultant')),
+            matching: find.byType(Icon),
+          ),
+        );
+        expect(
+          arrow.left,
+          greaterThan(tester.getRect(find.text('Advisory services')).right),
+        );
         expect(
           tester.getSize(find.byKey(const Key('help-navigation-panel'))).height,
           lessThan(160),
@@ -135,43 +161,10 @@ void main() {
     );
   }
   testWidgets(
-    'partner gradient keeps its existing drift and pauses for editing',
+    'Connect pages keep their backgrounds still without motion controls',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
-      addTearDown(() => SiteContentService.editing.value = false);
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: PublicHelpPage(topic: PublicHelpTopic.partners),
-        ),
-      );
-      final moving = find.descendant(
-        of: find.byType(DriftingConsultingGradient),
-        matching: find.byType(DecoratedBox),
-      );
-      LinearGradient gradient() =>
-          (tester.widget<DecoratedBox>(moving).decoration as BoxDecoration)
-                  .gradient!
-              as LinearGradient;
-      final initial = gradient();
-      await tester.pump(const Duration(seconds: 3));
-      expect(gradient().begin, isNot(initial.begin));
-      expect(gradient().colors, initial.colors);
-      SiteContentService.editing.value = true;
-      await tester.pumpAndSettle();
-      expect(moving, findsNothing);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
-
-  testWidgets(
-    'Advisory and Webinars keep their backgrounds still without motion controls',
-    (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      for (final topic in [
-        PublicHelpTopic.consultant,
-        PublicHelpTopic.webinars,
-      ]) {
+      for (final topic in PublicHelpTopic.values) {
         await tester.pumpWidget(
           MaterialApp(
             key: ValueKey(topic),
@@ -187,4 +180,71 @@ void main() {
       }
     },
   );
+  for (final topic in PublicHelpTopic.values) {
+    for (final reduced in [false, true]) {
+      testWidgets(
+        '${topic.name} visibly animates at 80% scale with Reduce Motion: $reduced',
+        (tester) async {
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              FakeAccessibilityFeatures(disableAnimations: reduced);
+          addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+          );
+          SharedPreferences.setMockInitialValues({});
+          final navigator = GlobalKey<NavigatorState>();
+          await tester.pumpWidget(
+            MaterialApp(
+              navigatorKey: navigator,
+              builder: (_, child) => AppDisplayScale(child: child!),
+              home: const Scaffold(),
+            ),
+          );
+          navigator.currentState!.push(
+            PageRouteBuilder<void>(
+              transitionDuration: const Duration(milliseconds: 500),
+              pageBuilder: (_, _, _) => PublicHelpPage(topic: topic),
+            ),
+          );
+          await tester.pump();
+          await tester.pump();
+          final titleId = switch (topic) {
+            PublicHelpTopic.consultant => 'consulting.public.title',
+            PublicHelpTopic.webinars => 'webinars.public.title',
+            PublicHelpTopic.partners => 'partners.public.title',
+          };
+          final title = find.byWidgetPredicate(
+            (widget) => widget is SiteCopyText && widget.contentKey == titleId,
+          );
+          final reveal = find
+              .ancestor(of: title, matching: find.byType(GentleEntrance))
+              .first;
+          final opacity = find
+              .descendant(of: reveal, matching: find.byType(Opacity))
+              .first;
+          expect(tester.widget<Opacity>(opacity).opacity, 0);
+          if (reduced) {
+            expect(
+              find.descendant(of: reveal, matching: find.byType(Transform)),
+              findsNothing,
+            );
+            await tester.pump(const Duration(milliseconds: 50));
+          } else {
+            await tester.pump(const Duration(milliseconds: 200));
+            expect(tester.widget<Opacity>(opacity).opacity, 0);
+            await tester.pump(const Duration(milliseconds: 350));
+          }
+          await tester.pump(const Duration(milliseconds: 120));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 250));
+          expect(
+            tester.widget<Opacity>(opacity).opacity,
+            inExclusiveRange(0, 1),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.widget<Opacity>(opacity).opacity, 1);
+          await tester.pumpWidget(const SizedBox.shrink());
+        },
+      );
+    }
+  }
 }

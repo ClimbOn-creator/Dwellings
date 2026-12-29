@@ -51,7 +51,7 @@ class ConsultingStory extends StatelessWidget {
             const SizedBox(height: 24),
             GentleEntrance(
               controller: controller,
-              delay: const Duration(milliseconds: 90),
+              delay: const Duration(milliseconds: 160),
               child: _copy('consulting.public.intro', 20),
             ),
             const SizedBox(height: 96),
@@ -61,7 +61,7 @@ class ConsultingStory extends StatelessWidget {
                   final photo = GentleEntrance(
                     controller: controller,
                     picture: true,
-                    delay: const Duration(milliseconds: 120),
+                    delay: const Duration(milliseconds: 180),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(4),
                       child: SiteParallaxImage(
@@ -99,7 +99,7 @@ class ConsultingStory extends StatelessWidget {
                       const SizedBox(height: 28),
                       GentleEntrance(
                         controller: controller,
-                        delay: const Duration(milliseconds: 90),
+                        delay: const Duration(milliseconds: 160),
                         child: _copy('consulting.public.section.$i.body', 18),
                       ),
                     ],

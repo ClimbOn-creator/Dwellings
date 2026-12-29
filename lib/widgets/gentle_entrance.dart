@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import '../services/site_content_service.dart';
 
 /// A small, one-time entrance. Scrolling never scrubs or replays the motion.
@@ -24,9 +25,11 @@ class _GentleEntranceState extends State<GentleEntrance>
     with SingleTickerProviderStateMixin {
   late final _animation = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 650),
+    duration: const Duration(milliseconds: 900),
+    animationBehavior: AnimationBehavior.preserve,
   );
   Timer? _delay;
+  Animation<double>? _routeAnimation;
   bool _entered = false, _scheduled = false;
 
   @override
@@ -40,7 +43,17 @@ class _GentleEntranceState extends State<GentleEntrance>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final animation = ModalRoute.of(context)?.animation;
+    if (_routeAnimation != animation) {
+      _routeAnimation?.removeStatusListener(_routeStatus);
+      _routeAnimation = animation;
+      animation?.addStatusListener(_routeStatus);
+    }
     _schedule();
+  }
+
+  void _routeStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) _schedule();
   }
 
   @override
@@ -59,19 +72,25 @@ class _GentleEntranceState extends State<GentleEntrance>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scheduled = false;
       if (!mounted) return;
-      if (MediaQuery.disableAnimationsOf(context) ||
-          SiteContentService.editing.value) {
+      if (SiteContentService.editing.value) {
         _delay?.cancel();
         _entered = true;
         _animation.value = 1;
         return;
       }
       if (_entered || !TickerMode.of(context)) return;
+      if (_routeAnimation != null &&
+          _routeAnimation!.status != AnimationStatus.completed)
+        return;
       final box = context.findRenderObject();
       if (box is! RenderBox || !box.attached || !box.hasSize) return;
-      final top = box.localToGlobal(Offset.zero).dy;
-      if (top < MediaQuery.sizeOf(context).height * .94 &&
-          top + box.size.height > 70) {
+      final viewport = RenderAbstractViewport.maybeOf(box);
+      // Compare in the scroll viewport's own coordinates. Global positions are
+      // scaled by AppDisplayScale; mixing them with MediaQuery triggers early.
+      final top = box.localToGlobal(Offset.zero, ancestor: viewport).dy;
+      final height =
+          viewport?.paintBounds.height ?? MediaQuery.sizeOf(context).height;
+      if (top < height * .85 && top + box.size.height > 70) {
         _entered = true;
         if (widget.delay == Duration.zero) {
           _animation.forward();
@@ -87,6 +106,7 @@ class _GentleEntranceState extends State<GentleEntrance>
   @override
   void dispose() {
     _delay?.cancel();
+    _routeAnimation?.removeStatusListener(_routeStatus);
     widget.controller.removeListener(_schedule);
     SiteContentService.editing.removeListener(_schedule);
     _animation.dispose();
@@ -100,18 +120,22 @@ class _GentleEntranceState extends State<GentleEntrance>
       animation: _animation,
       child: widget.child,
       builder: (context, child) {
-        final progress = editing || MediaQuery.disableAnimationsOf(context)
+        final reduced = MediaQuery.disableAnimationsOf(context);
+        final progress = editing
             ? 1.0
-            : Curves.easeOutCubic.transform(_animation.value);
+            : Curves.easeInOutCubic.transform(_animation.value);
         return Opacity(
           opacity: progress,
-          child: widget.picture
+          // Reduce Motion keeps a timed fade, with no spatial transformation.
+          child: reduced || editing
+              ? child
+              : widget.picture
               ? ClipRect(
                   clipper: _PictureEntranceClipper(progress),
                   child: child,
                 )
               : Transform.translate(
-                  offset: Offset(0, 8 * (1 - progress)),
+                  offset: Offset(0, 12 * (1 - progress)),
                   child: child,
                 ),
         );
@@ -126,7 +150,7 @@ class _PictureEntranceClipper extends CustomClipper<Rect> {
 
   @override
   Rect getClip(Size size) =>
-      Rect.fromLTWH(0, 0, size.width, size.height * (.92 + .08 * progress));
+      Rect.fromLTWH(0, 0, size.width, size.height * (.72 + .28 * progress));
   @override
   bool shouldReclip(_PictureEntranceClipper oldClipper) =>
       progress != oldClipper.progress;

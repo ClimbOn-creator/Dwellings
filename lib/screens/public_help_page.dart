@@ -66,12 +66,6 @@ class _PublicHelpPageState extends State<PublicHelpPage> {
               ),
               child: Stack(
                 children: [
-                  if (topic == PublicHelpTopic.partners)
-                    Positioned.fill(
-                      child: RepaintBoundary(
-                        child: DriftingConsultingGradient(colours: colours),
-                      ),
-                    ),
                   if (topic == PublicHelpTopic.consultant)
                     ConsultingStory(controller: _scroll)
                   else if (topic == PublicHelpTopic.webinars)

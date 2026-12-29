@@ -1,6 +1,7 @@
 import 'package:dwelling_iq/services/site_content_service.dart';
 import 'package:dwelling_iq/widgets/gentle_entrance.dart';
 import 'package:flutter/material.dart';
+import 'package:dwelling_iq/widgets/app_display_scale.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -49,7 +50,7 @@ void main() {
     final transform = tester.widget<Transform>(
       find.descendant(of: entrance, matching: find.byType(Transform)),
     );
-    expect(transform.transform.storage[13], inInclusiveRange(0, 8));
+    expect(transform.transform.storage[13], inInclusiveRange(0, 12));
     await tester.pumpAndSettle();
     expect(tester.widget<Opacity>(opacity).opacity, 1);
     scroll.jumpTo(0);
@@ -61,7 +62,7 @@ void main() {
   });
 
   testWidgets(
-    'pictures stay fixed; reduced motion and editing show content immediately',
+    'reduced motion uses a real fade without movement; editing stays immediate',
     (tester) async {
       final scroll = ScrollController();
       addTearDown(scroll.dispose);
@@ -86,18 +87,24 @@ void main() {
       );
       await mount(true);
       final picture = find.byKey(const ValueKey('picture'));
-      expect(
-        tester
-            .widget<Opacity>(
-              find.descendant(of: picture, matching: find.byType(Opacity)),
-            )
-            .opacity,
-        1,
+      final opacity = find.descendant(
+        of: picture,
+        matching: find.byType(Opacity),
       );
+      expect(tester.widget<Opacity>(opacity).opacity, 0);
       expect(
         find.descendant(of: picture, matching: find.byType(Transform)),
         findsNothing,
       );
+      expect(
+        find.descendant(of: picture, matching: find.byType(ClipRect)),
+        findsNothing,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(tester.widget<Opacity>(opacity).opacity, inExclusiveRange(0, 1));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Opacity>(opacity).opacity, 1);
       await mount(false);
       SiteContentService.editing.value = true;
       await tester.pump();
@@ -113,4 +120,52 @@ void main() {
       expect(tester.binding.hasScheduledFrame, isFalse);
     },
   );
+  testWidgets('80% scale does not reveal content below the actual viewport', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (_, child) => AppDisplayScale(child: child!),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: scroll,
+            child: Column(
+              children: [
+                const SizedBox(height: 800),
+                GentleEntrance(
+                  key: const ValueKey('scaled-entrance'),
+                  controller: scroll,
+                  child: const SizedBox(
+                    width: 200,
+                    height: 120,
+                    child: Text('Wait until visible'),
+                  ),
+                ),
+                const SizedBox(height: 1000),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final opacity = find.descendant(
+      of: find.byKey(const ValueKey('scaled-entrance')),
+      matching: find.byType(Opacity),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.widget<Opacity>(opacity).opacity, 0);
+    scroll.jumpTo(250);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(tester.widget<Opacity>(opacity).opacity, inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Opacity>(opacity).opacity, 1);
+  });
 }
