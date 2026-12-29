@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/learning_track_content.dart';
+import '../theme/pact_brand.dart';
 import 'site_copy_text.dart';
 
 /// Each track and section has independent permanent published content slots.
@@ -16,10 +17,20 @@ class LearningTrackLesson extends StatelessWidget {
   final String section;
   final bool videoOnLeft;
 
+  bool get _brandDiscover => section == 'discover';
+
   String get _prefix => 'learning.track.${track.name}.$section';
 
-  Widget _copy(String key, {TextStyle? style}) =>
-      SiteCopyText(key, learningTrackCopy[key]!, style: style);
+  Widget _copy(String key, {TextStyle? style}) => SiteCopyText(
+    key,
+    learningTrackCopy[key]!,
+    style: _brandDiscover
+        ? (style ?? const TextStyle()).copyWith(
+            color: Colors.black,
+            fontWeight: FontWeight.w700,
+          )
+        : style,
+  );
 
   @override
   Widget build(BuildContext context) => Row(
@@ -31,9 +42,16 @@ class LearningTrackLesson extends StatelessWidget {
     ],
   );
 
-  Widget _pane({required bool video}) => ColoredBox(
+  Widget _pane({required bool video}) => Container(
     key: ValueKey(video ? 'learning-video-pane' : 'learning-text-pane'),
-    color: video ? const Color(0xFFF6F4EF) : Colors.white,
+    decoration: BoxDecoration(
+      color: _brandDiscover
+          ? null
+          : video
+          ? const Color(0xFFF6F4EF)
+          : Colors.white,
+      gradient: _brandDiscover ? PactBrand.learningGradient : null,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -47,7 +65,7 @@ class LearningTrackLesson extends StatelessWidget {
             children: [
               Icon(
                 video ? Icons.videocam_outlined : Icons.description_outlined,
-                color: const Color(0xFF6A6051),
+                color: _brandDiscover ? Colors.black : const Color(0xFF6A6051),
                 size: 18,
               ),
               const SizedBox(width: 8),
@@ -57,10 +75,14 @@ class LearningTrackLesson extends StatelessWidget {
                       ? 'learning.lesson.shared.videoPane'
                       : 'learning.lesson.shared.textPane',
                   video ? 'Video' : 'Text',
-                  style: const TextStyle(
-                    color: Color(0xFF514A3E),
+                  style: TextStyle(
+                    color: _brandDiscover
+                        ? Colors.black
+                        : const Color(0xFF514A3E),
                     fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: _brandDiscover
+                        ? FontWeight.w700
+                        : FontWeight.w600,
                   ),
                 ),
               ),
@@ -94,10 +116,12 @@ class LearningTrackLesson extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 if (video) ...[
-                  const Icon(
+                  Icon(
                     Icons.play_circle_outline,
                     size: 48,
-                    color: Color(0xFF56625D),
+                    color: _brandDiscover
+                        ? Colors.black
+                        : const Color(0xFF56625D),
                   ),
                   const SizedBox(height: 16),
                   _copy(

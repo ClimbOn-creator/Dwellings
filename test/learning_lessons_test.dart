@@ -1,3 +1,5 @@
+import 'package:dwelling_iq/widgets/site_copy_text.dart';
+import 'package:dwelling_iq/theme/pact_brand.dart';
 import 'package:dwelling_iq/screens/learning_dashboard_page.dart';
 import 'package:dwelling_iq/widgets/learning_track_lesson.dart';
 import 'package:dwelling_iq/models/learning_track_content.dart';
@@ -62,6 +64,47 @@ void main() {
           expect(text.left < video.left, i.isEven);
           expect(tester.takeException(), isNull);
         }
+      },
+    );
+  }
+  for (final track in LearningTrack.values) {
+    testWidgets(
+      'Discover uses the brand gradient and bold black text for ${track.name}',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: LearningTrackLesson(
+                track: track,
+                section: 'discover',
+                videoOnLeft: false,
+              ),
+            ),
+          ),
+        );
+        for (final pane in ['learning-video-pane', 'learning-text-pane']) {
+          final decoration =
+              tester.widget<Container>(find.byKey(ValueKey(pane))).decoration
+                  as BoxDecoration;
+          expect(decoration.gradient, PactBrand.learningGradient);
+        }
+        final copies = tester.widgetList<SiteCopyText>(
+          find.descendant(
+            of: find.byType(LearningTrackLesson),
+            matching: find.byType(SiteCopyText),
+          ),
+        );
+        for (final copy in copies) {
+          expect(copy.style!.color, Colors.black);
+          expect(copy.style!.fontWeight, FontWeight.w700);
+        }
+        expect(
+          find.text(
+            learningTrackCopy['learning.track.${track.name}.discover.body']!,
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
       },
     );
   }

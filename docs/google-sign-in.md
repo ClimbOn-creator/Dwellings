@@ -5,6 +5,34 @@ entry points require a Google-linked account before mounting the workspace, and
 remove that workspace when the user signs out. Google return navigation restores
 the requested Learning destination after a browser redirect.
 
+## Preview return URLs
+
+Supabase's saved Site URL now points to the stable current Pactus branch preview:
+`https://codex-discover-file-box.dwelling-iq-app.pages.dev/`.
+The previous default production address served the older site.
+
+The owner approved trusting this Cloudflare project's preview deployments. The
+saved allowlist now includes both formats below, retaining the previous production,
+mobile and specific-preview entries:
+
+- `https://*.dwelling-iq-app.pages.dev`
+- `https://*.dwelling-iq-app.pages.dev/**`
+
+The bare-origin entry supports existing deployed clients. The path entry supports
+root callbacks and the new explicit `?module=learning-dashboard` (or other allowed
+Learning destination) callback. The wildcard is restricted to this project, not
+all `pages.dev` sites. Treat deployments in this project as trusted application code.
+
+`AuthReturnLocation.web` returns to the same browser origin, includes a root slash,
+and carries only a fixed allowed Learning module. It strips unrelated query strings
+and fragments. Keeping the originating host preserves the browser's PKCE verifier
+and session storage. Native callback configuration remains unchanged. An explicit
+callback module takes priority over the older stored navigation fallback.
+
+Saved Supabase settings and callback construction have been verified. A complete
+Google consent/login round trip still requires testing with the user's Google
+account; no account or appointment is created by these configuration checks.
+
 ## Provider configuration
 
 In the existing Supabase project, keep Google enabled and disable the Email

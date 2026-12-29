@@ -150,7 +150,7 @@ class AffinityApp extends StatelessWidget {
 
   Widget _initialPage() {
     final module =
-        BackendService.pendingAuthModule ?? Uri.base.queryParameters['module'];
+        Uri.base.queryParameters['module'] ?? BackendService.pendingAuthModule;
     BackendService.pendingAuthModule = null;
     if (module == 'messages')
       return PactWebMessagesPage(threadId: Uri.base.queryParameters['thread']);

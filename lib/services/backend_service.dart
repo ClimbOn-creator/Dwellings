@@ -1,3 +1,4 @@
+import 'auth_return_location.dart';
 import 'package:flutter/foundation.dart';
 import 'pact_session_storage.dart';
 import 'dart:convert';
@@ -47,7 +48,7 @@ class BackendService {
       'com.dwellingiq.dwellingiq://login-callback/';
 
   static String get authRedirect =>
-      kIsWeb ? Uri.base.origin : mobileAuthRedirect;
+      kIsWeb ? AuthReturnLocation.web(Uri.base).toString() : mobileAuthRedirect;
 
   static bool isGoogleAccount(User? account) =>
       account != null &&
@@ -69,7 +70,9 @@ class BackendService {
     }
     final launched = await Supabase.instance.client.auth.signInWithOAuth(
       OAuthProvider.google,
-      redirectTo: authRedirect,
+      redirectTo: kIsWeb
+          ? AuthReturnLocation.web(Uri.base, module: returnModule).toString()
+          : mobileAuthRedirect,
       authScreenLaunchMode: kIsWeb
           ? LaunchMode.platformDefault
           : LaunchMode.externalApplication,
