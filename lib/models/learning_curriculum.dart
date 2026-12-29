@@ -343,7 +343,31 @@ List<LearningLesson> lessonsFor(LearningTrack track, String section) {
   ];
 }
 
+// Helpful bridges between reading and each optional pause, independently editable.
+const learningQuestionContext = <String, String>{
+  'discover.ownership_goals':
+      'Start with what is drawing you towards ownership. Select the reasons that feel relevant today.',
+  'discover.life_priorities':
+      'Now picture what you want your everyday life to look like. Choose the three priorities that matter most.',
+  'discover.stated_exploration_stage':
+      'There is no need to be further along than you are. Your starting point helps you choose a useful next step.',
+  'discover.self_reported_experience':
+      'Consider skills from employment, self-employment and other responsibilities. Which would you bring with you?',
+  'discover.ownership_models':
+      'Imagine an ordinary week in the business. How involved would you want to be?',
+  'discover.desired_roles':
+      'An ownership model and a working role are different choices. Think about the responsibilities you would actually enjoy.',
+  'discover.opportunity_styles':
+      'Different businesses bring different challenges. Pause here to consider which kind you would like to explore.',
+  'discover.acquisition_paths':
+      'Think about who might share the journey with you. You can explore more than one pathway before deciding.',
+  'discover.transition_preference':
+      'Picture how ownership could fit alongside your current commitments. What transition feels worth exploring?',
+};
+
 final learningCurriculumCopy = <String, String>{
+  for (final entry in learningQuestionContext.entries)
+    'learning.question.${entry.key}.context': entry.value,
   'learning.template.reflect': 'Make it yours',
   'learning.template.privacy':
       'Your answers are private to your account. Every question is optional. Save to return later; you can change your answers at any time.',

@@ -54,6 +54,16 @@ void main() {
         await tester.ensureVisible(tabs[1]);
         await tester.tap(tabs[1]);
         await tester.pumpAndSettle();
+        expect(
+          tester
+              .getTopLeft(find.byKey(const Key('learning-reading-surface')))
+              .dy,
+          tester.getTopLeft(sidebar).dy,
+        );
+        expect(
+          tester.getRect(find.byTooltip('Deal comparison quiz')).right,
+          lessThanOrEqualTo(tester.getRect(sidebar).right),
+        );
         final finalLesson = find.byKey(
           const ValueKey('learning-subsection-discover-ecosystem-and-team'),
         );

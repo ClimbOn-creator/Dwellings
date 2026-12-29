@@ -43,7 +43,7 @@ void main() {
             ),
             findsOneWidget,
           );
-          expect(find.text('Make it yours'), findsOneWidget);
+          expect(find.text('Your next step'), findsOneWidget);
           expect(find.text('My learning profile'), findsOneWidget);
           expect(find.text('Save answers'), findsOneWidget);
           if (width < 900) {

@@ -1,3 +1,4 @@
+import 'package:dwelling_iq/widgets/learning_reading_passage.dart';
 import 'package:dwelling_iq/services/learning_profile_service.dart';
 import 'package:dwelling_iq/widgets/webinar_learning_sections.dart';
 import 'package:dwelling_iq/widgets/cal_booking_panel.dart';
@@ -412,6 +413,51 @@ void main() {
         find.text(learningTrackCopy['learning.track.buying.discover.body']!),
         findsNothing,
       );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      controller.dispose();
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
+    'interleaved bubbles retain the entire published body and question title',
+    (tester) async {
+      const bodyKey = 'learning.curriculum.buying.discover.motivations.body';
+      const ownerCopy =
+          'Our first reason. Our life priorities. Our current interest. Our plans may change.';
+      published[bodyKey] = ownerCopy;
+      published['learning.question.discover.life_priorities.title'] =
+          'Our saved priorities question';
+      await tester.runAsync(SiteContentService.initialize);
+      final controller = LearningProfileController(
+        SupabaseLearningProfileRepository(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LearningTrackLesson(
+              track: LearningTrack.buying,
+              section: 'discover',
+              videoOnLeft: false,
+              lessonId: 'motivations',
+              profileController: controller,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final rendered = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(LearningReadingPassage),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((text) => text.data ?? '')
+          .join();
+      expect(rendered, ownerCopy);
+      expect(find.text('Our saved priorities question'), findsOneWidget);
+      expect(SiteContentService.published(bodyKey), ownerCopy);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       controller.dispose();

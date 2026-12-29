@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/learning_curriculum.dart';
 import '../models/learning_track_content.dart';
 import '../services/learning_profile_service.dart';
-import '../theme/pact_brand.dart';
+import 'learning_question_bubble.dart';
+import 'learning_reading_passage.dart';
 import 'site_copy_text.dart';
 
 /// Shared layout for every Learning stage. Private controls never use SiteCopyText.
@@ -79,14 +80,18 @@ class _LearningLessonTemplateState extends State<LearningLessonTemplate> {
       final p = c.profile(track);
       final enabled = c.ready(track) && !c.busy(track);
       final lesson = widget.lesson;
-      return DecoratedBox(
-        decoration: const BoxDecoration(gradient: PactBrand.learningGradient),
+      final hasArticle =
+          !lesson.overview ||
+          (track == LearningTrack.buying && widget.section == 'discover');
+      return Material(
+        key: const Key('learning-reading-surface'),
+        color: Colors.white,
         child: Scrollbar(
           controller: _scroll,
           child: SingleChildScrollView(
             controller: _scroll,
             key: ValueKey('learning-lesson-scroll-${track.name}-$_lessonKey'),
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1050),
@@ -117,99 +122,127 @@ class _LearningLessonTemplateState extends State<LearningLessonTemplate> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 32),
                     if (lesson.overview) ...[
                       _text(
                         'learning.track.${track.name}.${widget.section}.title',
                         learningTrackCopy['learning.track.${track.name}.${widget.section}.title'] ??
                             lesson.title,
-                        size: 30,
+                        size: 32,
                         bold: true,
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 18),
                       _text(
                         'learning.track.${track.name}.${widget.section}.body',
                         learningTrackCopy['learning.track.${track.name}.${widget.section}.body'] ??
                             lesson.body,
+                        size: 18,
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 36),
                     ],
-                    if (!lesson.overview ||
-                        (track == LearningTrack.buying &&
-                            widget.section == 'discover'))
-                      _panel(
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _text(
-                              '$_prefix.title',
-                              lesson.title,
-                              size: lesson.overview ? 23 : 30,
-                              bold: true,
+                    if (hasArticle) ...[
+                      _text(
+                        '$_prefix.title',
+                        lesson.title,
+                        size: lesson.overview ? 26 : 34,
+                        bold: true,
+                      ),
+                      const SizedBox(height: 12),
+                      for (var i = 0; i <= lesson.prompts.length; i++) ...[
+                        LearningReadingPassage(
+                          key: ValueKey('learning-passage-$_lessonKey-$i'),
+                          contentKey: '$_prefix.body',
+                          fallback: lesson.body,
+                          index: i,
+                          count: lesson.prompts.length + 1,
+                        ),
+                        if (i < lesson.prompts.length) ...[
+                          if (learningQuestionContext[lesson.prompts[i].id]
+                              case final context?)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: _text(
+                                'learning.question.${lesson.prompts[i].id}.context',
+                                context,
+                                size: 17,
+                              ),
                             ),
-                            const SizedBox(height: 16),
-                            if (!lesson.overview ||
-                                (track == LearningTrack.buying &&
-                                    widget.section == 'discover'))
-                              _text('$_prefix.body', lesson.body),
-                            if (lesson.steps.isNotEmpty) ...[
-                              const SizedBox(height: 24),
-                              Wrap(
-                                spacing: 12,
-                                runSpacing: 12,
-                                children: [
-                                  for (var i = 0; i < lesson.steps.length; i++)
-                                    Container(
-                                      width: 250,
-                                      padding: const EdgeInsets.all(16),
-                                      decoration: BoxDecoration(
-                                        gradient: PactBrand.learningGradient,
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            '${i + 1}'.padLeft(2, '0'),
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w900,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          _text(
-                                            '$_prefix.step.$i',
-                                            lesson.steps[i],
-                                            bold: true,
-                                          ),
-                                        ],
+                          _question(lesson.prompts[i], enabled, variant: i),
+                        ],
+                      ],
+                      if (lesson.steps.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 16,
+                          children: [
+                            for (var i = 0; i < lesson.steps.length; i++)
+                              Container(
+                                width: 310,
+                                padding: const EdgeInsets.all(22),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8F8FA),
+                                  border: Border.all(
+                                    color: const Color(0xFFE8E7EE),
+                                  ),
+                                  borderRadius: BorderRadius.circular(22),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${i + 1}'.padLeft(2, '0'),
+                                      style: const TextStyle(
+                                        color: Color(0xFF686079),
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
-                                ],
+                                    const SizedBox(height: 12),
+                                    _text(
+                                      '$_prefix.step.$i',
+                                      lesson.steps[i],
+                                      bold: true,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
-                            if (lesson.example != null) ...[
-                              const Divider(height: 40),
-                              _text('$_prefix.example', lesson.example!),
-                            ],
                           ],
                         ),
-                      ),
-                    const SizedBox(height: 24),
-                    _text(
-                      'learning.template.reflect',
-                      'Make it yours',
-                      size: 24,
-                      bold: true,
-                    ),
+                      ],
+                      if (lesson.example != null) ...[
+                        const SizedBox(height: 36),
+                        Container(
+                          padding: const EdgeInsets.only(left: 24),
+                          decoration: const BoxDecoration(
+                            border: Border(
+                              left: BorderSide(
+                                color: Color(0xFFD9CFF1),
+                                width: 3,
+                              ),
+                            ),
+                          ),
+                          child: _text(
+                            '$_prefix.example',
+                            lesson.example!,
+                            size: 18,
+                          ),
+                        ),
+                      ],
+                    ],
+                    const SizedBox(height: 28),
                     _text(
                       'learning.template.privacy',
                       'Your answers are private to your account. Every question is optional. Save to return later; you can change your answers at any time.',
+                      size: 14,
                     ),
                     const SizedBox(height: 16),
                     if (!c.signedIn)
                       const Text(
                         'Sign in with Google to save answers.',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     if (c.busy(track)) const LinearProgressIndicator(),
                     if (c.error(track) != null)
@@ -236,56 +269,47 @@ class _LearningLessonTemplateState extends State<LearningLessonTemplate> {
                           ],
                         ),
                       ),
-                    for (final prompt in lesson.prompts) ...[
-                      _question(prompt, enabled),
-                      const SizedBox(height: 16),
-                    ],
-                    _panel(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _text(
-                            'learning.template.next',
-                            'Your next step',
-                            size: 20,
-                            bold: true,
-                          ),
-                          const SizedBox(height: 8),
-                          _text('$_prefix.next', lesson.nextStep),
-                          const SizedBox(height: 16),
-                          LearningNoteField(
-                            key: ValueKey(
-                              '${c.repository.userId}-${track.name}-$_lessonKey',
-                            ),
-                            value: p.note('$_lessonKey.next_action'),
-                            enabled: enabled,
-                            onChanged: (value) => c.answer(
-                              track,
-                              '$_lessonKey.next_action',
-                              value,
-                              _lessonKey,
-                            ),
-                          ),
-                          CheckboxListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text(
-                              'Mark this lesson complete',
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            subtitle: const Text(
-                              'Progress only; this does not verify readiness.',
-                            ),
-                            value: p.completed.contains(_lessonKey),
-                            onChanged: enabled
-                                ? (v) =>
-                                      c.complete(track, _lessonKey, v ?? false)
-                                : null,
-                          ),
-                        ],
+                    const SizedBox(height: 28),
+                    const Divider(color: Color(0xFFE6E5EC)),
+                    const SizedBox(height: 20),
+                    _text(
+                      'learning.template.next',
+                      'Your next step',
+                      size: 24,
+                      bold: true,
+                    ),
+                    const SizedBox(height: 12),
+                    _text('$_prefix.next', lesson.nextStep, size: 18),
+                    const SizedBox(height: 20),
+                    LearningNoteField(
+                      key: ValueKey(
+                        '${c.repository.userId}-${track.name}-$_lessonKey',
                       ),
+                      value: p.note('$_lessonKey.next_action'),
+                      enabled: enabled,
+                      onChanged: (value) => c.answer(
+                        track,
+                        '$_lessonKey.next_action',
+                        value,
+                        _lessonKey,
+                      ),
+                    ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Mark this lesson complete',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Progress only; this does not verify readiness.',
+                      ),
+                      value: p.completed.contains(_lessonKey),
+                      onChanged: enabled
+                          ? (v) => c.complete(track, _lessonKey, v ?? false)
+                          : null,
                     ),
                     const SizedBox(height: 16),
                     Wrap(
@@ -294,6 +318,10 @@ class _LearningLessonTemplateState extends State<LearningLessonTemplate> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.black,
+                            foregroundColor: Colors.white,
+                          ),
                           onPressed: enabled && c.dirty(track)
                               ? () => c.save(track)
                               : null,
@@ -302,7 +330,10 @@ class _LearningLessonTemplateState extends State<LearningLessonTemplate> {
                         if (c.dirty(track))
                           const Text(
                             'Unsaved changes — kept while you browse lessons.',
-                            style: TextStyle(fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
                           )
                         else if (c.ready(track))
                           const Text('Your profile is up to date.'),
@@ -312,7 +343,7 @@ class _LearningLessonTemplateState extends State<LearningLessonTemplate> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 64),
                   ],
                 ),
               ),
@@ -323,54 +354,85 @@ class _LearningLessonTemplateState extends State<LearningLessonTemplate> {
     },
   );
 
-  Widget _question(LearningPrompt prompt, bool enabled) {
+  Widget _question(LearningPrompt prompt, bool enabled, {int? variant}) {
     final c = widget.controller;
     final selected = c.profile(widget.track).choices(prompt.id);
-    return _panel(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _text(
-            'learning.question.${prompt.id}.title',
-            prompt.title,
-            size: 19,
-            bold: true,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            prompt.limit == 1
-                ? 'Choose one, or skip.'
-                : 'Choose up to ${prompt.limit}, or skip.',
-            style: const TextStyle(color: Colors.black),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 10,
-            children: [
-              for (final choice in prompt.choices)
-                FilterChip(
-                  key: ValueKey('answer-${prompt.id}-${choice.id}'),
-                  label: _text(
-                    'learning.question.${prompt.id}.option.${choice.id}',
-                    choice.label,
-                    size: 14,
-                    bold: true,
-                  ),
-                  selected: selected.contains(choice.id),
-                  selectedColor: const Color(0xFFD7D0F7),
-                  onSelected: enabled
-                      ? (_) => c.answer(
-                          widget.track,
-                          prompt.id,
-                          prompt.toggle(selected, choice.id),
-                          _lessonKeyFor(prompt),
-                        )
-                      : null,
+    final shape =
+        variant ??
+        discoverLessons
+            .expand((l) => l.prompts)
+            .toList()
+            .indexWhere((p) => p.id == prompt.id);
+    return LayoutBuilder(
+      builder: (context, bounds) => Align(
+        alignment: shape.isEven ? Alignment.centerLeft : Alignment.centerRight,
+        child: FractionallySizedBox(
+          widthFactor: bounds.maxWidth < 700 ? 1 : (shape % 3 == 1 ? .94 : 1),
+          child: LearningQuestionBubble(
+            key: ValueKey('learning-question-bubble-${prompt.id}'),
+            variant: shape,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _text(
+                  'learning.question.${prompt.id}.title',
+                  prompt.title,
+                  size: 23,
+                  bold: true,
                 ),
-            ],
+                const SizedBox(height: 6),
+                Text(
+                  prompt.limit == 1
+                      ? 'Choose one, or skip.'
+                      : 'Choose up to ${prompt.limit}, or skip.',
+                  style: const TextStyle(color: Colors.black),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 10,
+                  children: [
+                    for (final choice in prompt.choices)
+                      FilterChip(
+                        key: ValueKey('answer-${prompt.id}-${choice.id}'),
+                        label: _text(
+                          'learning.question.${prompt.id}.option.${choice.id}',
+                          choice.label,
+                          size: 14,
+                          bold: true,
+                        ),
+                        selected: selected.contains(choice.id),
+                        backgroundColor: Colors.white.withValues(alpha: .76),
+                        disabledColor: Colors.white.withValues(alpha: .6),
+                        selectedColor: const Color(0xFFE4D9FA),
+                        checkmarkColor: Colors.black,
+                        side: BorderSide(
+                          color: selected.contains(choice.id)
+                              ? const Color(0xFF7F6D9E)
+                              : const Color(0xFFCCC7D8),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        onSelected: enabled
+                            ? (_) => c.answer(
+                                widget.track,
+                                prompt.id,
+                                prompt.toggle(selected, choice.id),
+                                _lessonKeyFor(prompt),
+                              )
+                            : null,
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }

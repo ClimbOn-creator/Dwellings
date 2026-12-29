@@ -1,3 +1,5 @@
+import 'package:dwelling_iq/widgets/learning_question_bubble.dart';
+import 'package:dwelling_iq/widgets/learning_reading_passage.dart';
 import 'package:dwelling_iq/models/learning_curriculum.dart';
 import 'package:dwelling_iq/models/learning_track_content.dart';
 import 'package:dwelling_iq/services/learning_profile_service.dart';
@@ -7,6 +9,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'learning_profile_test.dart' show MemoryLearningRepository;
 
 void main() {
+  test(
+    'reading passages preserve published wording, numbers, punctuation and links',
+    () {
+      const value =
+          'A 1.5 million example. Read https://example.com/a?b=1. Next step!\n\nKeep every word, even without punctuation';
+      for (final count in [1, 2, 4, 8]) {
+        expect(LearningReadingPassage.divide(value, count).join(), value);
+      }
+      expect(LearningReadingPassage.divide('', 4).join(), '');
+    },
+  );
   for (final width in [390.0, 1200.0]) {
     testWidgets('guided answers and library share saved values at $width', (
       tester,
@@ -33,6 +46,34 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Material>(find.byKey(const Key('learning-reading-surface')))
+            .color,
+        Colors.white,
+      );
+      final bubbles = tester.widgetList<LearningQuestionBubble>(
+        find.byType(LearningQuestionBubble),
+      );
+      expect(bubbles.map((b) => b.variant).toSet(), {0, 1, 2});
+      expect(find.text('Make it yours'), findsNothing);
+      final firstPassage = find.byKey(
+        const ValueKey('learning-passage-discover.motivations-0'),
+      );
+      final firstBubble = find.byKey(
+        const ValueKey('learning-question-bubble-discover.ownership_goals'),
+      );
+      final secondPassage = find.byKey(
+        const ValueKey('learning-passage-discover.motivations-2'),
+      );
+      expect(
+        tester.getTopLeft(firstPassage).dy,
+        lessThan(tester.getTopLeft(firstBubble).dy),
+      );
+      expect(
+        tester.getTopLeft(secondPassage).dy,
+        greaterThan(tester.getBottomLeft(firstBubble).dy),
+      );
       final goal = find.byKey(
         const ValueKey('answer-discover.ownership_goals-independence_control'),
       );

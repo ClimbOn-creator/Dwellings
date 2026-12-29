@@ -491,7 +491,7 @@ class _LearningDashboardWorkspaceState
                     Expanded(
                       child: Column(
                         children: [
-                          _header(showTitle: !sidebar),
+                          if (!sidebar) _header(showTitle: true),
                           Expanded(child: _workspace(compact)),
                         ],
                       ),
@@ -677,6 +677,7 @@ class _LearningDashboardWorkspaceState
                 ),
               ),
             ),
+            _header(showTitle: false),
           ],
         ),
       ),
