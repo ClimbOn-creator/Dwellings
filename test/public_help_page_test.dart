@@ -51,6 +51,11 @@ void main() {
         );
         expect(advisoryButton.top, closeTo(partnerButton.top, .5));
         expect(advisoryButton.right, lessThan(partnerButton.left));
+        final advisoryStyle = tester
+            .widget<TextButton>(find.byKey(const ValueKey('help-consultant')))
+            .style!;
+        expect(advisoryStyle.backgroundColor, isNull);
+        expect(advisoryStyle.alignment, Alignment.topLeft);
         expect(
           tester.getSize(find.byKey(const Key('help-navigation-panel'))).height,
           lessThan(160),

@@ -279,10 +279,13 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
           key: ValueKey('help-${topic.name}'),
           style: TextButton.styleFrom(
             foregroundColor: PactBrand.navy,
-            backgroundColor: PactBrand.blueWash.withValues(alpha: .55),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            alignment: Alignment.topLeft,
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.sizeOf(context).width < 700 ? 10 : 17,
+              vertical: 13,
+            ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(36),
             ),
           ),
           onPressed: () {
@@ -299,6 +302,7 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
           },
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
                 switch (topic) {
@@ -309,7 +313,7 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                 size: 20,
                 color: PactBrand.blue,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               SiteCopyText(
                 'navigation.help.${topic.name}',
                 switch (topic) {
@@ -317,10 +321,10 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                   PublicHelpTopic.webinars => 'Webinars',
                   PublicHelpTopic.partners => 'Partner with us',
                 },
-                textAlign: TextAlign.center,
+                textAlign: TextAlign.left,
                 style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                   color: PactBrand.navy,
                 ),
               ),

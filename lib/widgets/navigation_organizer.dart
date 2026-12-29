@@ -474,7 +474,7 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                         clipBehavior: Clip.antiAlias,
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
-                            maxWidth: _menuTab == 2 ? 590 : 760,
+                            maxWidth: 760,
                             maxHeight: screen.height - safeTop - 100,
                           ),
                           child: SingleChildScrollView(
@@ -483,10 +483,13 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                             ),
                             child: LayoutBuilder(
                               builder: (context, box) {
+                                final items = _menuTab == 2
+                                    ? widget.help
+                                    : widget.dashboards;
                                 final columns = _menuTab == 2
                                     ? 3
                                     : box.maxWidth >= 600
-                                    ? 4
+                                    ? items.length.clamp(1, 4)
                                     : 2;
                                 final width =
                                     (box.maxWidth - (columns - 1) * 8) /
@@ -495,10 +498,7 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                                   spacing: 8,
                                   runSpacing: 8,
                                   children: [
-                                    for (final item
-                                        in (_menuTab == 2
-                                            ? widget.help
-                                            : widget.dashboards))
+                                    for (final item in items)
                                       SizedBox(width: width, child: item),
                                   ],
                                 );

@@ -14,7 +14,7 @@ import '../widgets/site_copy_text.dart';
 import '../widgets/site_parallax_image.dart';
 import '../widgets/site_image.dart';
 import '../widgets/site_text.dart';
-import '../widgets/home_pitch_story.dart';
+import '../models/home_section_copy.dart';
 import 'footer_information_page.dart';
 
 const _forest = PactBrand.navy;
@@ -116,6 +116,9 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
   }
 
   String _fallback(String id) {
+    if (widget.homeContent && homeSectionCopy.containsKey(id)) {
+      return homeSectionCopy[id]!;
+    }
     final about = FooterTopic.approach.content;
     if (id == 'footer.page.approach.headline') return about.headline;
     if (id == 'footer.page.approach.intro') return about.intro;
@@ -234,8 +237,6 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       key: _gallery,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (widget.homeContent)
-                          HomePitchStory(controller: _scroll),
                         for (var i = 0; i < designPreviewImages.length; i++)
                           if (!widget.homeContent || i != 6)
                             _project(i, mobile, margin),

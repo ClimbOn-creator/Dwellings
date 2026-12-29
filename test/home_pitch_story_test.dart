@@ -1,7 +1,11 @@
+import 'package:dwelling_iq/models/about_story_content.dart';
+import 'package:dwelling_iq/models/home_section_copy.dart';
 import 'package:dwelling_iq/screens/acquisition_support_page.dart';
 import 'package:dwelling_iq/screens/design_preview_page.dart';
+import 'package:dwelling_iq/services/site_copy_catalog.dart';
 import 'package:dwelling_iq/widgets/home_pitch_story.dart';
-import 'package:dwelling_iq/widgets/site_image.dart';
+import 'package:dwelling_iq/widgets/site_copy_text.dart';
+import 'package:dwelling_iq/widgets/site_parallax_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,9 +13,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test(
+    'revised Home defaults retain permanent IDs and older wording aliases',
+    () {
+      for (final entry in homeSectionCopy.entries) {
+        expect(siteCopyCatalog[entry.key], entry.value);
+        expect(siteCopyIdsByDefault[entry.value], entry.key);
+      }
+      expect(
+        siteCopyIdsByDefault[aboutStoryCopy['about.story.purpose.body']],
+        'about.story.purpose.body',
+      );
+      expect(siteCopyCatalog.containsKey('home.pitch.problem.body'), isTrue);
+    },
+  );
+
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'Home-only pitch figures remain readable and enlarge at $width',
+      'Home rewrites its existing sections without added pitch blocks or pictures at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1000);
         tester.view.devicePixelRatio = 1;
@@ -21,28 +40,37 @@ void main() {
           const MaterialApp(home: AcquisitionSupportPage()),
         );
         await tester.pumpAndSettle();
-        expect(find.byType(HomePitchStory), findsOneWidget);
+        expect(find.byType(HomePitchStory), findsNothing);
+        expect(find.byKey(const ValueKey('home-pitch-story')), findsNothing);
         expect(find.text('What’s next'), findsNothing);
-        expect(find.text('Financial Projections'), findsNothing);
-        for (final id in [
-          'image.home.pitch.guided_path',
-          'image.home.pitch.learning',
-        ]) {
+        for (final entry in homeSectionCopy.entries) {
+          final copy = find.byWidgetPredicate(
+            (widget) =>
+                widget is SiteCopyText && widget.contentKey == entry.key,
+          );
+          expect(copy, findsOneWidget);
+          expect(tester.widget<SiteCopyText>(copy).fallback, entry.value);
+          expect(find.text(entry.value), findsOneWidget);
+        }
+        for (var i = 0; i < 6; i++) {
           expect(
-            find.byWidgetPredicate(
-              (widget) => widget is SiteImage && widget.contentKey == id,
-            ),
+            find.byKey(ValueKey('about-section-$i-media')),
             findsOneWidget,
           );
+          expect(find.byKey(ValueKey('about-section-$i-copy')), findsOneWidget);
         }
-        final figure = find.byKey(const ValueKey('home-guided-path-image'));
-        await Scrollable.ensureVisible(tester.element(figure), alignment: .2);
-        await tester.pumpAndSettle();
-        await tester.tap(figure);
-        await tester.pumpAndSettle();
-        expect(find.byType(InteractiveViewer), findsOneWidget);
-        await tester.tap(find.byTooltip('Close'));
-        await tester.pumpAndSettle();
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is SiteParallaxImage &&
+                widget.contentKey == 'image.design-preview.project.0',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('home-guided-path-image')),
+          findsNothing,
+        );
         final scroll = tester
             .widget<SingleChildScrollView>(
               find.byType(SingleChildScrollView).first,
@@ -59,7 +87,14 @@ void main() {
         }
         await tester.pumpWidget(const MaterialApp(home: DesignPreviewPage()));
         await tester.pumpAndSettle();
-        expect(find.byType(HomePitchStory), findsNothing);
+        expect(
+          find.text(aboutStoryCopy['about.story.purpose.body']!),
+          findsOneWidget,
+        );
+        expect(
+          find.text(homeSectionCopy['about.story.purpose.body']!),
+          findsNothing,
+        );
         expect(find.text('What’s next'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());

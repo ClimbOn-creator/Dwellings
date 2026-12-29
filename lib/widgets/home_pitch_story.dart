@@ -5,7 +5,8 @@ import 'marketing_motion.dart';
 import 'site_copy_text.dart';
 import 'site_image.dart';
 
-/// Customer-facing pitch material, mounted only by the Home destination.
+/// Retired standalone pitch layout; intentionally not mounted by public pages.
+/// Slot IDs remain registered so earlier owner edits can still be recovered.
 class HomePitchStory extends StatelessWidget {
   const HomePitchStory({super.key, required this.controller});
   final ScrollController controller;

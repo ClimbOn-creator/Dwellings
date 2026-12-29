@@ -1,5 +1,6 @@
 import '../models/consulting_content.dart';
 import '../models/home_pitch_content.dart';
+import '../models/home_section_copy.dart';
 import '../models/consulting_package_content.dart';
 import '../models/partner_content.dart';
 import '../models/webinar_content.dart';
@@ -25,7 +26,7 @@ const learningRoadmapPlaceholder =
 
 // These IDs are permanent. Rewrite the fallback VALUE while retaining its ID.
 // Never regenerate or renumber this registry during a redesign.
-const siteCopyCatalog = <String, String>{
+const _baseSiteCopyCatalog = <String, String>{
   'consulting.booking.cal_url': CalBookingConfig.bundledUrl,
   'consulting.booking.title': 'Let’s talk about your next step.',
   'consulting.booking.intro':
@@ -3675,6 +3676,13 @@ const siteCopyCatalog = <String, String>{
   'ffaf7f62': "© 2026 PACTUS",
   'baba82c4': "© 2026 PACTUS · BUSINESS ACQUISITION, MADE NAVIGABLE",
 };
+// Home can revise its defaults without changing the other pages' fallbacks.
+// Older wording remains an alias for the same permanent slot identity.
+final siteCopyCatalog = Map<String, String>.unmodifiable({
+  ..._baseSiteCopyCatalog,
+  ...homeSectionCopy,
+});
 final siteCopyIdsByDefault = <String, String>{
-  for (final entry in siteCopyCatalog.entries) entry.value: entry.key,
+  for (final entry in _baseSiteCopyCatalog.entries) entry.value: entry.key,
+  for (final entry in homeSectionCopy.entries) entry.value: entry.key,
 };

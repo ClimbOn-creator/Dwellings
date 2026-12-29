@@ -1,4 +1,4 @@
-/// Permanent Home-only public-copy slots, adapted from the owner's pitch deck.
+/// Retired standalone pitch slots, retained for published-content recovery.
 const homePitchCopy = <String, String>{
   'home.pitch.problem.title': 'A good business deserves a next chapter.',
   'home.pitch.problem.body':
