@@ -5,7 +5,7 @@ import '../models/learning_track_content.dart';
 import '../theme/pact_brand.dart';
 import 'site_copy_text.dart';
 
-/// Learning Home topic buttons share the sidebar's brand gradient.
+/// One brand gradient spans the row; each raised button reveals its own slice.
 class LearningHomeQuestion extends StatelessWidget {
   const LearningHomeQuestion({
     super.key,
@@ -63,16 +63,20 @@ class LearningHomeQuestion extends StatelessWidget {
           LayoutBuilder(
             builder: (context, bounds) {
               final compact = bounds.maxWidth < 600;
+              final gap = compact ? 8.0 : 24.0;
+              final buttonWidth =
+                  (bounds.maxWidth - gap * (_topics.length - 1)) /
+                  _topics.length;
               return Row(
                 children: [
                   for (var i = 0; i < _topics.length; i++) ...[
-                    if (i > 0) SizedBox(width: compact ? 8 : 24),
+                    if (i > 0) SizedBox(width: gap),
                     Expanded(
                       child: _TopicPress(
                         still: still,
                         builder: (states) => Material(
                           color: Colors.transparent,
-                          elevation: 2,
+                          elevation: 0,
                           shadowColor: const Color(0x160F2418),
                           borderRadius: BorderRadius.circular(40),
                           child: Container(
@@ -80,7 +84,43 @@ class LearningHomeQuestion extends StatelessWidget {
                               'learning-home-gradient-${_topics[i].$1}',
                             ),
                             decoration: BoxDecoration(
-                              gradient: PactBrand.learningGradient,
+                              // All three shaders use the same row coordinates,
+                              // including the gaps, rather than restarting colour.
+                              gradient: LinearGradient(
+                                colors: PactBrand.learningGradient.colors,
+                                stops: PactBrand.learningGradient.stops,
+                                begin: Alignment(
+                                  -1 -
+                                      2 * i * (buttonWidth + gap) / buttonWidth,
+                                  0,
+                                ),
+                                end: Alignment(
+                                  -1 +
+                                      2 *
+                                          (bounds.maxWidth -
+                                              i * (buttonWidth + gap)) /
+                                          buttonWidth,
+                                  0,
+                                ),
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x295B5671),
+                                  offset: Offset(0, 5),
+                                  blurRadius: 0,
+                                ),
+                                BoxShadow(
+                                  color: Color(0x24555169),
+                                  offset: Offset(0, 12),
+                                  blurRadius: 18,
+                                  spreadRadius: -5,
+                                ),
+                                BoxShadow(
+                                  color: Color(0x12000000),
+                                  offset: Offset(0, 3),
+                                  blurRadius: 5,
+                                ),
+                              ],
                               borderRadius: BorderRadius.circular(40),
                               border: Border.all(
                                 color: selected == LearningTrack.values[i]
@@ -89,6 +129,23 @@ class LearningHomeQuestion extends StatelessWidget {
                                 width: selected == LearningTrack.values[i]
                                     ? 1.5
                                     : 1,
+                              ),
+                            ),
+                            foregroundDecoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(40),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0xAAFFFFFF),
+                                  Color(0x22FFFFFF),
+                                  Color(0x00FFFFFF),
+                                  Color(0x12000000),
+                                ],
+                                stops: [0, .18, .55, 1],
+                              ),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: .45),
                               ),
                             ),
                             padding: const EdgeInsets.all(5),

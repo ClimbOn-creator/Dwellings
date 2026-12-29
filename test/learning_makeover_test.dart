@@ -74,7 +74,18 @@ void main() {
         await tester.ensureVisible(tabs.first);
         await tester.tap(tabs.first);
         await tester.pumpAndSettle();
-        for (final topic in ['buying', 'succession', 'transfer']) {
+        final topics = ['buying', 'succession', 'transfer'];
+        final rowStart = tester
+            .getRect(
+              find.byKey(const ValueKey('learning-home-gradient-buying')),
+            )
+            .left;
+        final rowEnd = tester
+            .getRect(
+              find.byKey(const ValueKey('learning-home-gradient-transfer')),
+            )
+            .right;
+        for (final topic in topics) {
           final gradient =
               tester
                       .widget<Container>(
@@ -82,7 +93,24 @@ void main() {
                       )
                       .decoration
                   as BoxDecoration;
-          expect(gradient.gradient, background.gradient);
+          final slice = gradient.gradient! as LinearGradient;
+          final rect = tester.getRect(
+            find.byKey(ValueKey('learning-home-gradient-$topic')),
+          );
+          expect(slice.colors, PactBrand.learningGradient.colors);
+          // The shader endpoints line up in the row, not at each button edge.
+          expect(
+            rect.left +
+                (slice.begin as Alignment).x * rect.width / 2 +
+                rect.width / 2,
+            closeTo(rowStart, .01),
+          );
+          expect(
+            rect.left +
+                (slice.end as Alignment).x * rect.width / 2 +
+                rect.width / 2,
+            closeTo(rowEnd, .01),
+          );
         }
         await tester.ensureVisible(tabs.last);
         await tester.tap(tabs.last);
