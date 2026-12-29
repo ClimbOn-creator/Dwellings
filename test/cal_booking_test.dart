@@ -31,7 +31,7 @@ void main() {
   });
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'booking requires sign-in and paid follow-ups stay inactive at $width',
+      'three advisory packages explore details and chat keeps sign-in gate at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1100);
         tester.view.devicePixelRatio = 1;
@@ -44,21 +44,46 @@ void main() {
             ),
           ),
         );
+        expect(find.text('Explore'), findsNWidgets(3));
+        expect(find.text('30 minutes · Free'), findsOneWidget);
+        expect(find.text('Dependent on availability'), findsNWidgets(2));
+        expect(find.textContaining('60 minutes · CAD'), findsNothing);
+        final first = find.byKey(
+          const ValueKey('consulting-package-introduction'),
+        );
+        final last = find.byKey(
+          const ValueKey('consulting-package-acquisition'),
+        );
+        if (width > 900) {
+          expect(tester.getTopLeft(first).dy, tester.getTopLeft(last).dy);
+          expect(tester.getSize(first).height, tester.getSize(last).height);
+        } else {
+          expect(
+            tester.getBottomLeft(first).dy,
+            lessThan(tester.getTopLeft(last).dy),
+          );
+        }
+        for (final id in ['introduction', 'follow_up', 'acquisition']) {
+          final explore = find.byKey(ValueKey('consulting-explore-$id'));
+          await tester.ensureVisible(explore);
+          await tester.tap(explore);
+          await tester.pumpAndSettle();
+          expect(find.byType(AlertDialog), findsOneWidget);
+          await tester.tap(find.text('Close'));
+          await tester.pumpAndSettle();
+        }
+        final chat = find.byKey(const ValueKey('consulting-chat-button'));
+        await tester.ensureVisible(chat);
+        expect(tester.getSize(chat).width, greaterThan(width * .9));
+        await tester.tap(chat);
+        await tester.pumpAndSettle();
         expect(
           find.byKey(const ValueKey('consultation-sign-in')),
           findsOneWidget,
         );
+        expect(find.text('Confirm my introduction'), findsNothing);
+        expect(find.text('Follow-ups coming soon'), findsNothing);
         expect(find.byKey(const ValueKey('open-cal-booking')), findsNothing);
-        final followUp = find.widgetWithText(
-          OutlinedButton,
-          'Follow-ups coming soon',
-        );
-        expect(tester.widget<OutlinedButton>(followUp).onPressed, isNull);
-        expect(find.textContaining('60 minutes · CAD'), findsOneWidget);
-        expect(
-          find.textContaining('Pricing will be announced'),
-          findsOneWidget,
-        );
         expect(tester.takeException(), isNull);
       },
     );

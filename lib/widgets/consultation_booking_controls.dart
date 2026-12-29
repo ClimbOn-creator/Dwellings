@@ -248,7 +248,7 @@ class _ConsultationBookingControlsState
           if (state == 'consumed')
             const SiteCopyText(
               'consulting.booking.completed',
-              'Your introduction is complete. Continue the conversation with a one-hour follow-up when paid appointments open.',
+              'Your introduction is complete. Explore a follow-up advisory package or full acquisition support. Availability, scope and terms are agreed separately.',
             ),
           if (_error != null)
             Padding(
@@ -261,27 +261,6 @@ class _ConsultationBookingControlsState
               icon: const Icon(Icons.refresh),
               label: const Text('Refresh consultation status'),
             ),
-          const SizedBox(height: 28),
-          const Divider(),
-          const SizedBox(height: 20),
-          const SiteCopyText(
-            'consulting.follow_up.title',
-            'A little more time, when you need it.',
-            style: TextStyle(fontSize: 23, fontWeight: FontWeight.w500),
-          ),
-          const SizedBox(height: 10),
-          const SiteCopyText(
-            'consulting.follow_up.details',
-            'Follow-up consultations · 60 minutes · CAD\nPricing will be announced before paid bookings open.',
-          ),
-          const SizedBox(height: 16),
-          const OutlinedButton(
-            onPressed: null,
-            child: SiteCopyText(
-              'consulting.follow_up.pending',
-              'Follow-ups coming soon',
-            ),
-          ),
           if (_status?['is_staff'] == true) const _ConsultationStaffPanel(),
         ],
       ),

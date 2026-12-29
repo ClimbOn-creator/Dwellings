@@ -1,4 +1,5 @@
 import '../models/consulting_content.dart';
+import '../models/consulting_package_content.dart';
 import '../models/partner_content.dart';
 import '../models/webinar_content.dart';
 import 'cal_booking_config.dart';
@@ -27,7 +28,7 @@ const siteCopyCatalog = <String, String>{
   'consulting.booking.cal_url': CalBookingConfig.bundledUrl,
   'consulting.booking.title': 'Let’s talk about your next step.',
   'consulting.booking.intro':
-      'You don’t need to have it all figured out. Set aside 30 minutes with Daniela to share your questions, explore your options and find a clearer way forward. Choose a time that works for you below.',
+      'Start with a free 30-minute introduction. Then explore a follow-up advisory package or have Pactus lead your business acquisition. We’ll discuss the right fit, scope and availability together.',
   'consulting.booking.action': 'Find a time with Daniela',
   'consulting.booking.allowance':
       'One complimentary 30-minute introduction per client. Sign in with a verified email to book.',
@@ -40,10 +41,8 @@ const siteCopyCatalog = <String, String>{
   'consulting.booking.review':
       'Your consultation record needs a quick review. Please contact us before booking.',
   'consulting.booking.completed':
-      'Your introduction is complete. Continue the conversation with a one-hour follow-up when paid appointments open.',
-  'consulting.follow_up.title': 'A little more time, when you need it.',
-  'consulting.follow_up.details':
-      'Follow-up consultations · 60 minutes · CAD\nPricing will be announced before paid bookings open.',
+      'Your introduction is complete. Explore a follow-up advisory package or full acquisition support. Availability, scope and terms are agreed separately.',
+  ...consultingPackageCopy,
   'consulting.follow_up.pending': 'Follow-ups coming soon',
   'consulting.booking.handoff': 'Opens our booking calendar in a new tab.',
   'consulting.booking.pending':
