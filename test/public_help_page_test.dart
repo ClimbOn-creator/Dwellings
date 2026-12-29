@@ -78,8 +78,10 @@ void main() {
               for (var i = 0; i < 2; i++)
                 consultingCopy['consulting.public.section.$i.body']!,
             ];
-            final wordCount = bodies.join(' ').split(RegExp(r'\s+')).length;
-            expect(wordCount, inInclusiveRange(700, 800));
+            expect(
+              bodies[1].split(RegExp(r'\s+')).length,
+              lessThanOrEqualTo(100),
+            );
             for (var i = 0; i < 2; i++) {
               final photo = find.byKey(ValueKey('consulting-photo-$i'));
               final copy = find.byKey(ValueKey('consulting-copy-$i'));
@@ -87,13 +89,22 @@ void main() {
               if (width > 800) {
                 expect(
                   tester.getTopLeft(photo).dx,
-                  lessThan(tester.getTopLeft(copy).dx),
+                  i == 0
+                      ? lessThan(tester.getTopLeft(copy).dx)
+                      : greaterThan(tester.getTopLeft(copy).dx),
                 );
               } else {
-                expect(
-                  tester.getBottomLeft(photo).dy,
-                  lessThan(tester.getTopLeft(copy).dy),
-                );
+                if (i == 0) {
+                  expect(
+                    tester.getBottomLeft(photo).dy,
+                    lessThan(tester.getTopLeft(copy).dy),
+                  );
+                } else {
+                  expect(
+                    tester.getBottomLeft(copy).dy,
+                    lessThan(tester.getTopLeft(photo).dy),
+                  );
+                }
               }
             }
           }
@@ -119,13 +130,13 @@ void main() {
     );
   }
   testWidgets(
-    'consulting gradient drifts without changing its colours and pauses for editing',
+    'partner gradient keeps its existing drift and pauses for editing',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       addTearDown(() => SiteContentService.editing.value = false);
       await tester.pumpWidget(
         const MaterialApp(
-          home: PublicHelpPage(topic: PublicHelpTopic.consultant),
+          home: PublicHelpPage(topic: PublicHelpTopic.partners),
         ),
       );
       final moving = find.descendant(
@@ -145,6 +156,30 @@ void main() {
       expect(moving, findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Advisory and Webinars keep their backgrounds still without motion controls',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      for (final topic in [
+        PublicHelpTopic.consultant,
+        PublicHelpTopic.webinars,
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(topic),
+            home: PublicHelpPage(topic: topic),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(DriftingConsultingGradient), findsNothing);
+        expect(find.text('Pause motion'), findsNothing);
+        expect(find.text('Play motion'), findsNothing);
+        expect(find.byType(Switch), findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     },
   );
 }

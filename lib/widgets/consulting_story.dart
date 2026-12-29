@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/consulting_content.dart';
 import '../services/site_content_service.dart';
 import '../theme/pact_brand.dart';
-import 'marketing_motion.dart';
+import 'gentle_entrance.dart';
 import 'cal_booking_panel.dart';
 import 'site_copy_text.dart';
 import 'site_parallax_image.dart';
@@ -40,7 +40,7 @@ class ConsultingStory extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            MarketingReveal(
+            GentleEntrance(
               controller: controller,
               child: _copy(
                 'consulting.public.title',
@@ -49,16 +49,19 @@ class ConsultingStory extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            MarketingReveal(
+            GentleEntrance(
               controller: controller,
+              delay: const Duration(milliseconds: 90),
               child: _copy('consulting.public.intro', 20),
             ),
             const SizedBox(height: 96),
             for (var i = 0; i < 2; i++) ...[
               LayoutBuilder(
                 builder: (context, inner) {
-                  final photo = MarketingReveal(
+                  final photo = GentleEntrance(
                     controller: controller,
+                    picture: true,
+                    delay: const Duration(milliseconds: 120),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(4),
                       child: SiteParallaxImage(
@@ -67,11 +70,15 @@ class ConsultingStory extends StatelessWidget {
                         asset: i == 0
                             ? 'assets/images/commercial-atrium.jpg'
                             : 'assets/images/hero-city.jpg',
-                        maxTravel: 90,
-                        scrollFactor: .2,
+                        maxTravel: 0,
+                        scrollFactor: 0,
                         child: SizedBox(
                           key: ValueKey('consulting-photo-$i'),
-                          height: compact ? 330 : 560,
+                          height: compact
+                              ? 300
+                              : i == 1
+                              ? 440
+                              : 560,
                           width: double.infinity,
                         ),
                       ),
@@ -81,7 +88,7 @@ class ConsultingStory extends StatelessWidget {
                     key: ValueKey('consulting-copy-$i'),
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MarketingReveal(
+                      GentleEntrance(
                         controller: controller,
                         child: _copy(
                           'consulting.public.section.$i.title',
@@ -90,8 +97,9 @@ class ConsultingStory extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      MarketingReveal(
+                      GentleEntrance(
                         controller: controller,
+                        delay: const Duration(milliseconds: 90),
                         child: _copy('consulting.public.section.$i.body', 18),
                       ),
                     ],
@@ -99,21 +107,29 @@ class ConsultingStory extends StatelessWidget {
                   return compact
                       ? Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [photo, const SizedBox(height: 36), words],
+                          children: i == 1
+                              ? [words, const SizedBox(height: 36), photo]
+                              : [photo, const SizedBox(height: 36), words],
                         )
                       : Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(flex: 5, child: photo),
-                            const SizedBox(width: 64),
-                            Expanded(flex: 6, child: words),
-                          ],
+                          children: i == 1
+                              ? [
+                                  Expanded(flex: 6, child: words),
+                                  const SizedBox(width: 64),
+                                  Expanded(flex: 5, child: photo),
+                                ]
+                              : [
+                                  Expanded(flex: 5, child: photo),
+                                  const SizedBox(width: 64),
+                                  Expanded(flex: 6, child: words),
+                                ],
                         );
                 },
               ),
               const SizedBox(height: 120),
             ],
-            MarketingReveal(
+            GentleEntrance(
               controller: controller,
               child: const CalBookingPanel(),
             ),

@@ -19,15 +19,7 @@ A good first conversation should leave you with a more useful question, a cleare
   'consulting.public.section.1.title':
       'Turn perspective into a practical plan.',
   'consulting.public.section.1.body':
-      '''Once the starting point is clear, the next task is to organise the work ahead. An ownership decision often brings together information from several places: your own plans, material supplied by a seller, conversations with professionals, and questions that only appear as you learn more. Looking at these pieces together can help you see which decisions are ready to explore and which ones need better information first.
+      '''Bring your goals, the information you have and the questions that still need answers. Together, we’ll organise the work ahead: what to request, which assumptions to check and who to involve.
 
-A practical plan does not have to be complicated. It might begin with a short list of documents to request, questions to put to the appropriate professional, or assumptions to revisit. You may decide to clarify your buying criteria before reviewing more opportunities. You may need to understand a process before committing time to it. The aim is to choose a manageable next action rather than create an overwhelming list of everything that could happen.
-
-Preparation can also make later conversations more productive. Keeping your questions together, noting where information came from, and distinguishing confirmed facts from estimates gives everyone a clearer basis for discussion. When a point remains uncertain, record it as a question instead of treating it as an answer. That simple habit can make it easier to explain your position and recognise when new information changes your thinking.
-
-As the process develops, your priorities may change. An opportunity that looked attractive at first may raise questions about fit, timing, or the work required after a transition. Another may deserve closer attention once you understand it better. Revisiting a plan is part of a thoughtful process. The useful question is whether your next action still reflects what you know, what you need, and what you are prepared to take on.
-
-The same approach can help owners preparing for a transition. Thinking ahead about your objectives, the information a future buyer may need, and the professional support involved can make early discussions more focused. It also creates space to consider the people, relationships, and knowledge that contribute to the business beyond any single document or financial measure.
-
-Whether you are exploring ownership or preparing for a change, the goal is greater clarity about the work ahead. Keep the important questions visible, involve the right people, and give yourself room to make considered decisions. A practical next step should help you learn something useful before you commit to the step after it.''',
+Leave with a practical plan you can use: clear priorities, the next conversations to have and a manageable action to take. As you learn more, revisit the plan so each decision reflects your goals and the evidence in front of you.''',
 };

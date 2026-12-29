@@ -6,7 +6,7 @@ import '../models/webinar_content.dart';
 import '../models/webinar_schedule.dart';
 import '../services/webinar_signup_service.dart';
 import '../theme/pact_brand.dart';
-import 'marketing_motion.dart';
+import 'gentle_entrance.dart';
 import 'site_copy_text.dart';
 import 'site_text.dart';
 
@@ -92,8 +92,13 @@ class _WebinarStoryState extends State<WebinarStory> {
       height: 1.3,
     ),
   );
-  Widget _reveal(Widget child) =>
-      MarketingReveal(controller: widget.controller, child: child);
+  Widget _reveal(Widget child, {int delay = 0, bool picture = false}) =>
+      GentleEntrance(
+        controller: widget.controller,
+        delay: Duration(milliseconds: delay),
+        picture: picture,
+        child: child,
+      );
   Widget _stat(String label, int? value) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -113,43 +118,48 @@ class _WebinarStoryState extends State<WebinarStory> {
       final photoWidth = sideBySide
           ? (box.maxWidth * .29).clamp(220.0, 300.0)
           : 230.0;
-      final photo = SizedBox(
-        key: const ValueKey('webinar-explanation-photo'),
-        width: photoWidth,
-        child: Padding(
-          padding: EdgeInsets.only(top: sideBySide ? 76 : 0),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                left: 14,
-                top: 14,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: PactBrand.navy.withValues(alpha: .16),
+      final photo = GentleEntrance(
+        controller: widget.controller,
+        picture: true,
+        delay: const Duration(milliseconds: 120),
+        child: SizedBox(
+          key: const ValueKey('webinar-explanation-photo'),
+          width: photoWidth,
+          child: Padding(
+            padding: EdgeInsets.only(top: sideBySide ? 76 : 0),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  left: 14,
+                  top: 14,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: PactBrand.navy.withValues(alpha: .16),
+                      ),
+                      borderRadius: BorderRadius.circular(5),
                     ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 14, bottom: 14),
+                  child: ClipRRect(
                     borderRadius: BorderRadius.circular(5),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 14, bottom: 14),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(5),
-                  child: SiteParallaxImage(
-                    controller: widget.controller,
-                    contentKey: 'image.webinars.explanation',
-                    asset: 'assets/images/commercial-atrium.jpg',
-                    maxTravel: 26,
-                    scrollFactor: .1,
-                    child: SizedBox(
-                      height: photoWidth * 1.25,
-                      width: double.infinity,
+                    child: SiteParallaxImage(
+                      controller: widget.controller,
+                      contentKey: 'image.webinars.explanation',
+                      asset: 'assets/images/commercial-atrium.jpg',
+                      maxTravel: 0,
+                      scrollFactor: 0,
+                      child: SizedBox(
+                        height: photoWidth * 1.25,
+                        width: double.infinity,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
@@ -159,23 +169,31 @@ class _WebinarStoryState extends State<WebinarStory> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _copy(
-              'webinars.public.explanation.title',
-              size: sideBySide ? 36 : 30,
-              weight: FontWeight.w500,
-              lineHeight: 1.2,
+            _reveal(
+              _copy(
+                'webinars.public.explanation.title',
+                size: sideBySide ? 36 : 30,
+                weight: FontWeight.w500,
+                lineHeight: 1.2,
+              ),
             ),
             const SizedBox(height: 36),
-            _copy(
-              'webinars.public.explanation.body',
-              size: 18,
-              lineHeight: 1.95,
+            _reveal(
+              _copy(
+                'webinars.public.explanation.body',
+                size: 18,
+                lineHeight: 1.95,
+              ),
+              delay: 90,
             ),
             const SizedBox(height: 36),
-            _copy(
-              'webinars.public.explanation.audience',
-              size: 18,
-              lineHeight: 1.95,
+            _reveal(
+              _copy(
+                'webinars.public.explanation.audience',
+                size: 18,
+                lineHeight: 1.95,
+              ),
+              delay: 150,
             ),
           ],
         ),
@@ -248,29 +266,40 @@ class _WebinarStoryState extends State<WebinarStory> {
       final hero = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _copy('webinars.public.eyebrow', size: 13, weight: FontWeight.w600),
+          _reveal(
+            _copy('webinars.public.eyebrow', size: 13, weight: FontWeight.w600),
+          ),
           const SizedBox(height: 28),
-          _copy(
-            'webinars.public.title',
-            size: compact ? 46 : 76,
-            weight: FontWeight.w500,
+          _reveal(
+            _copy(
+              'webinars.public.title',
+              size: compact ? 46 : 76,
+              weight: FontWeight.w500,
+            ),
+            delay: 50,
           ),
           const SizedBox(height: 28),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
-            child: _copy('webinars.public.intro', size: 20),
+            child: _reveal(
+              _copy('webinars.public.intro', size: 20),
+              delay: 100,
+            ),
           ),
           const SizedBox(height: 20),
-          _copy('webinars.public.format', size: 15),
+          _reveal(_copy('webinars.public.format', size: 15), delay: 140),
         ],
       );
-      final stats = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _stat('webinars.public.stats.webinars', _snapshot?.webinarsOffered),
-          const SizedBox(height: 32),
-          _stat('webinars.public.stats.people', _snapshot?.peopleHelped),
-        ],
+      final stats = _reveal(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _stat('webinars.public.stats.webinars', _snapshot?.webinarsOffered),
+            const SizedBox(height: 32),
+            _stat('webinars.public.stats.people', _snapshot?.peopleHelped),
+          ],
+        ),
+        delay: 120,
       );
       return Theme(
         data: Theme.of(context).copyWith(
@@ -292,21 +321,19 @@ class _WebinarStoryState extends State<WebinarStory> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _reveal(
-                compact
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [hero, const SizedBox(height: 48), stats],
-                      )
-                    : Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(flex: 3, child: hero),
-                          const SizedBox(width: 72),
-                          Expanded(flex: 2, child: stats),
-                        ],
-                      ),
-              ),
+              compact
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [hero, const SizedBox(height: 48), stats],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(flex: 3, child: hero),
+                        const SizedBox(width: 72),
+                        Expanded(flex: 2, child: stats),
+                      ],
+                    ),
               const SizedBox(height: 80),
               _reveal(
                 Column(
@@ -343,7 +370,7 @@ class _WebinarStoryState extends State<WebinarStory> {
                 ),
               ),
               const SizedBox(height: 80),
-              _reveal(_explanation()),
+              _explanation(),
               const SizedBox(height: 64),
               _reveal(
                 _copy(
