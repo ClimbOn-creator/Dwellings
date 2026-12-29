@@ -43,6 +43,18 @@ void main() {
         expect(find.byKey(const Key('help-navigation-panel')), findsOneWidget);
         expect(find.text('Advisory services'), findsOneWidget);
         expect(find.text('Partner with us'), findsOneWidget);
+        final advisoryButton = tester.getRect(
+          find.byKey(const ValueKey('help-consultant')),
+        );
+        final partnerButton = tester.getRect(
+          find.byKey(const ValueKey('help-partners')),
+        );
+        expect(advisoryButton.top, closeTo(partnerButton.top, .5));
+        expect(advisoryButton.right, lessThan(partnerButton.left));
+        expect(
+          tester.getSize(find.byKey(const Key('help-navigation-panel'))).height,
+          lessThan(160),
+        );
         for (final topic in PublicHelpTopic.values) {
           await tester.tap(find.byKey(ValueKey('help-${topic.name}')));
           await tester.pumpAndSettle();

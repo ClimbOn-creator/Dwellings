@@ -1,4 +1,5 @@
 import '../models/consulting_content.dart';
+import '../models/home_pitch_content.dart';
 import '../models/consulting_package_content.dart';
 import '../models/partner_content.dart';
 import '../models/webinar_content.dart';
@@ -52,6 +53,7 @@ const siteCopyCatalog = <String, String>{
   ...consultingCopy,
   ...webinarCopy,
   ...partnerCopy,
+  ...homePitchCopy,
   'navigation.organizer.help': 'Connect',
   'navigation.help.consultant': 'Advisory services',
   'navigation.help.webinars': 'Webinars',

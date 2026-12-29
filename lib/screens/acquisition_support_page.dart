@@ -38,7 +38,8 @@ class AcquisitionSupportPage extends StatelessWidget {
   const AcquisitionSupportPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const DesignPreviewPage();
+  Widget build(BuildContext context) =>
+      const DesignPreviewPage(homeContent: true);
 }
 
 class AcquisitionBlueprintPage extends StatefulWidget {

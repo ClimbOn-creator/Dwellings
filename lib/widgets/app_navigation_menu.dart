@@ -1,4 +1,5 @@
 import 'dashboard_coming_soon.dart';
+import '../services/site_content_service.dart';
 import 'navigation_organizer.dart';
 import '../screens/public_help_page.dart';
 import '../theme/pact_brand.dart';
@@ -274,36 +275,17 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
     onAbout: () => HomeBrandButton.open(context),
     help: [
       for (final topic in PublicHelpTopic.values)
-        ListTile(
+        TextButton(
           key: ValueKey('help-${topic.name}'),
-          leading: Icon(
-            switch (topic) {
-              PublicHelpTopic.consultant => Icons.support_agent_outlined,
-              PublicHelpTopic.webinars => Icons.video_camera_front_outlined,
-              PublicHelpTopic.partners => Icons.handshake_outlined,
-            },
-            size: 25,
-            color: PactBrand.blue,
-          ),
-          title: SiteCopyText(
-            'navigation.help.${topic.name}',
-            switch (topic) {
-              PublicHelpTopic.consultant => 'Advisory services',
-              PublicHelpTopic.webinars => 'Webinars',
-              PublicHelpTopic.partners => 'Partner with us',
-            },
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: PactBrand.navy,
+          style: TextButton.styleFrom(
+            foregroundColor: PactBrand.navy,
+            backgroundColor: PactBrand.blueWash.withValues(alpha: .55),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
             ),
           ),
-          trailing: const Icon(
-            Icons.arrow_forward_rounded,
-            size: 19,
-            color: PactBrand.blue,
-          ),
-          onTap: () {
+          onPressed: () {
             _organizerKey.currentState?.close();
             NovaTrainingController.instance.pause();
             CalculatorHelpController.instance.close();
@@ -315,6 +297,35 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
               ),
             );
           },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                switch (topic) {
+                  PublicHelpTopic.consultant => Icons.support_agent_outlined,
+                  PublicHelpTopic.webinars => Icons.video_camera_front_outlined,
+                  PublicHelpTopic.partners => Icons.handshake_outlined,
+                },
+                size: 20,
+                color: PactBrand.blue,
+              ),
+              const SizedBox(height: 6),
+              SiteCopyText(
+                'navigation.help.${topic.name}',
+                switch (topic) {
+                  PublicHelpTopic.consultant => 'Advisory services',
+                  PublicHelpTopic.webinars => 'Webinars',
+                  PublicHelpTopic.partners => 'Partner with us',
+                },
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: PactBrand.navy,
+                ),
+              ),
+            ],
+          ),
         ),
     ],
     dashboards: [
@@ -347,6 +358,9 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
             AppNavigationPill(
               destination: destination,
               label: _label(destination),
+              descriptionContentKey:
+                  'navigation.organizer.${destination.name}.description',
+              description: description,
               selected: false,
               onPressed: _dashboardComingSoon(destination)
                   ? null
@@ -354,32 +368,24 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: 25, color: PactBrand.blue),
-                  const SizedBox(height: 16),
+                  Icon(icon, size: 20, color: PactBrand.blue),
+                  const SizedBox(height: 8),
                   SiteCopyText(
                     'navigation.${destination.name}',
                     _label(destination),
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 9),
                   if (_dashboardComingSoon(destination))
-                    const Text(dashboardComingSoon)
-                  else ...[
-                    SiteCopyText(
-                      'navigation.organizer.${destination.name}.description',
-                      description,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.5,
-                        color: PactBrand.navy,
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        dashboardComingSoon,
+                        style: TextStyle(fontSize: 11),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    const Icon(Icons.arrow_forward_rounded, size: 19),
-                  ],
                 ],
               ),
             ),
@@ -418,6 +424,11 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                 style: TextButton.styleFrom(
                   alignment: Alignment.centerLeft,
                   foregroundColor: PactBrand.navy,
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   overlayColor: PactBrand.lilac,
                 ),
                 child: SiteText(
@@ -551,46 +562,57 @@ class AppNavigationPill extends StatelessWidget {
     required this.selected,
     required this.onPressed,
     required this.child,
+    this.descriptionContentKey,
+    this.description,
   });
   final AppNavigationDestination? destination;
   final String label;
   final bool selected;
   final VoidCallback? onPressed;
   final Widget child;
+  final String? descriptionContentKey, description;
   @override
-  Widget build(BuildContext context) => Semantics(
-    selected: selected,
-    button: true,
-    enabled: onPressed != null,
-    child: Tooltip(
-      message: label,
-      excludeFromSemantics: true,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          key: ValueKey('navigation-${destination?.name ?? 'home'}'),
-          borderRadius: BorderRadius.circular(36),
-          hoverColor: PactBrand.blueWash,
-          focusColor: PactBrand.lilac,
-          splashColor: PactBrand.lilac,
-          onTap: onPressed,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
-            decoration: BoxDecoration(
-              color: selected ? PactBrand.lilac : Colors.transparent,
-              borderRadius: BorderRadius.circular(36),
-            ),
-            child: DefaultTextStyle(
-              style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                color: PactBrand.navy,
-                fontSize: 14,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: SiteContentService.revision,
+    builder: (context, _, _) => Semantics(
+      selected: selected,
+      button: true,
+      enabled: onPressed != null,
+      child: Tooltip(
+        message: descriptionContentKey == null
+            ? label
+            : SiteContentService.text(
+                descriptionContentKey!,
+                description ?? label,
               ),
-              child: IconTheme(
-                data: const IconThemeData(size: 18, color: PactBrand.blue),
-                child: child,
+        excludeFromSemantics: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: ValueKey('navigation-${destination?.name ?? 'home'}'),
+            borderRadius: BorderRadius.circular(36),
+            hoverColor: PactBrand.blueWash,
+            focusColor: PactBrand.lilac,
+            splashColor: PactBrand.lilac,
+            onTap: onPressed,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
+              decoration: BoxDecoration(
+                color: selected ? PactBrand.lilac : Colors.transparent,
+                borderRadius: BorderRadius.circular(36),
+              ),
+              child: DefaultTextStyle(
+                style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                  color: PactBrand.navy,
+                  fontSize: 14,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+                child: IconTheme(
+                  data: const IconThemeData(size: 18, color: PactBrand.blue),
+                  child: child,
+                ),
               ),
             ),
           ),

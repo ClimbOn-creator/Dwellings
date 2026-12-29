@@ -470,32 +470,30 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                         color: PactBrand.white,
                         elevation: 8,
                         shadowColor: const Color(0x1A0D85A1),
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(20),
                         clipBehavior: Clip.antiAlias,
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
-                            maxWidth: _menuTab == 2 ? 420 : 1000,
+                            maxWidth: _menuTab == 2 ? 590 : 760,
                             maxHeight: screen.height - safeTop - 100,
                           ),
                           child: SingleChildScrollView(
                             padding: EdgeInsets.all(
-                              screen.width < 700 ? 16 : 32,
+                              screen.width < 700 ? 10 : 12,
                             ),
                             child: LayoutBuilder(
                               builder: (context, box) {
                                 final columns = _menuTab == 2
-                                    ? 1
-                                    : box.maxWidth >= 760
+                                    ? 3
+                                    : box.maxWidth >= 600
                                     ? 4
-                                    : box.maxWidth >= 440
-                                    ? 2
-                                    : 1;
+                                    : 2;
                                 final width =
-                                    (box.maxWidth - (columns - 1) * 14) /
+                                    (box.maxWidth - (columns - 1) * 8) /
                                     columns;
                                 return Wrap(
-                                  spacing: 14,
-                                  runSpacing: 14,
+                                  spacing: 8,
+                                  runSpacing: 8,
                                   children: [
                                     for (final item
                                         in (_menuTab == 2

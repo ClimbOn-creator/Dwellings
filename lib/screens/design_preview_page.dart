@@ -14,6 +14,7 @@ import '../widgets/site_copy_text.dart';
 import '../widgets/site_parallax_image.dart';
 import '../widgets/site_image.dart';
 import '../widgets/site_text.dart';
+import '../widgets/home_pitch_story.dart';
 import 'footer_information_page.dart';
 
 const _forest = PactBrand.navy;
@@ -38,8 +39,13 @@ const _sectionTints = [
 
 /// About Pactus, retaining the approved animation design and published slot IDs.
 class DesignPreviewPage extends StatelessWidget {
-  const DesignPreviewPage({super.key, this.openDashboardMenu = false});
+  const DesignPreviewPage({
+    super.key,
+    this.openDashboardMenu = false,
+    this.homeContent = false,
+  });
   final bool openDashboardMenu;
+  final bool homeContent;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
@@ -48,14 +54,21 @@ class DesignPreviewPage extends StatelessWidget {
       // The owner requires always-on motion for this preview. Keep the
       // override local; inline editing still holds content steady for selection.
       data: MediaQuery.of(context).copyWith(disableAnimations: editing),
-      child: _DesignPreviewBody(openDashboardMenu: openDashboardMenu),
+      child: _DesignPreviewBody(
+        openDashboardMenu: openDashboardMenu,
+        homeContent: homeContent,
+      ),
     ),
   );
 }
 
 class _DesignPreviewBody extends StatefulWidget {
-  const _DesignPreviewBody({required this.openDashboardMenu});
+  const _DesignPreviewBody({
+    required this.openDashboardMenu,
+    required this.homeContent,
+  });
   final bool openDashboardMenu;
+  final bool homeContent;
   @override
   State<_DesignPreviewBody> createState() => _DesignPreviewBodyState();
 }
@@ -220,10 +233,13 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                     Column(
                       key: _gallery,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: List.generate(
-                        designPreviewImages.length,
-                        (i) => _project(i, mobile, margin),
-                      ),
+                      children: [
+                        if (widget.homeContent)
+                          HomePitchStory(controller: _scroll),
+                        for (var i = 0; i < designPreviewImages.length; i++)
+                          if (!widget.homeContent || i != 6)
+                            _project(i, mobile, margin),
+                      ],
                     ),
                     Container(
                       decoration: BoxDecoration(
