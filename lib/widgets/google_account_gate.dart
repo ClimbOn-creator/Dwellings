@@ -20,7 +20,10 @@ class GoogleAccountGate extends StatelessWidget {
     stream: accessChanges ?? BackendService.authChanges,
     builder: (context, _) =>
         (readAccess?.call() ?? BackendService.hasGoogleAccount)
-        ? builder(context)
+        ? KeyedSubtree(
+            key: ValueKey(BackendService.user?.id),
+            child: builder(context),
+          )
         : AuthPage(returnModule: returnModule, onAuthenticated: () {}),
   );
 }

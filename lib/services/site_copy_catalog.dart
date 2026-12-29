@@ -1,3 +1,4 @@
+import '../models/learning_curriculum.dart';
 import '../models/consulting_content.dart';
 import '../models/home_pitch_content.dart';
 import '../models/home_section_copy.dart';
@@ -3681,11 +3682,14 @@ const _baseSiteCopyCatalog = <String, String>{
 final siteCopyCatalog = Map<String, String>.unmodifiable({
   ..._baseSiteCopyCatalog,
   ...homeSectionCopy,
+  ...learningCurriculumCopy,
 });
 final siteCopyIdsByDefault = <String, String>{
   'Sign in to restore your calculator, saved analyses and selected team.':
       '190e153',
   for (final entry in _baseSiteCopyCatalog.entries)
+    if (entry.value.isNotEmpty) entry.value: entry.key,
+  for (final entry in learningCurriculumCopy.entries)
     if (entry.value.isNotEmpty) entry.value: entry.key,
   for (final entry in homeSectionCopy.entries)
     if (entry.value.isNotEmpty) entry.value: entry.key,

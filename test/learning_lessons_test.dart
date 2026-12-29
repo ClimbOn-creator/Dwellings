@@ -12,7 +12,7 @@ void main() {
 
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'New teaching stages show track lessons in alternating panes at $width',
+      'Teaching stages show reusable lessons and subsections at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1000);
         tester.view.devicePixelRatio = 1;
@@ -43,25 +43,20 @@ void main() {
             ),
             findsOneWidget,
           );
-          expect(
-            find.descendant(of: layout, matching: find.text('Text')),
-            findsOneWidget,
-          );
-          expect(
-            find.descendant(of: layout, matching: find.text('Video')),
-            findsOneWidget,
-          );
-          final text = tester.getRect(
-            find.byKey(const ValueKey('learning-text-pane')),
-          );
-          final video = tester.getRect(
-            find.byKey(const ValueKey('learning-video-pane')),
-          );
-          expect(text.width, closeTo(video.width, .01));
-          expect(text.height, video.height);
-          expect(text.top, video.top);
-          expect(text.height, greaterThan(600));
-          expect(text.left < video.left, i.isEven);
+          expect(find.text('Make it yours'), findsOneWidget);
+          expect(find.text('My learning profile'), findsOneWidget);
+          expect(find.text('Save answers'), findsOneWidget);
+          if (width < 900) {
+            expect(
+              find.byType(DropdownButtonFormField<String>),
+              findsOneWidget,
+            );
+          } else {
+            expect(
+              find.byKey(ValueKey('learning-sidebar-${pages[i].name}')),
+              findsOneWidget,
+            );
+          }
           expect(tester.takeException(), isNull);
         }
       },
@@ -116,6 +111,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     Future<void> open(LearningView view) async {
+      await tester.ensureVisible(find.text(view.label));
       await tester.tap(find.text(view.label));
       await tester.pumpAndSettle();
     }

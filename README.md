@@ -278,3 +278,9 @@ Help > Webinars presents the six-times-a-year **free** webinar series with live 
 Signed-in Pact administrators can use **Manage webinars · admin** on the public page or `/?module=webinar-admin` to create sessions, schedule dates, view private registrations and mark actual attendance. Completed sessions and unique recorded attendees feed the live totals.
 
 See [webinar setup](docs/webinar-setup.md) for the private migration, server email configuration, live acceptance checks, schedule administration and attendance recording. The sender inbox and first event details are deferred at the owner’s request. Signup remains inactive until its server configuration is ready; editable public copy stays under permanent `webinars.public.*` IDs and contact information never enters the copy store.
+
+### Learning lessons and private profiles
+
+The Learning workspace now supports scrolling stage navigation with expandable lesson subsections, a shared lesson/reflection template, and account-linked private answers. The Buying → Discover curriculum adapts the supplied eight-page document into ten lessons and nine structured prompts. Other stages have overview/reflection scaffolds ready for their own reviewed content.
+
+See [the Learning authoring template](docs/learning-section-authoring-template.md) for lesson structure, permanent copy/question IDs, signal mapping and matching boundaries. Apply `supabase/migrations/20261229184652_private_learning_profile_responses.sql` to any new environment before enabling answer saves. Personalization starts off, progress is separate from preferences, and live deal/professional ranking is not enabled by this change. Private answers must never be published in `site_content` or a member profile.

@@ -162,7 +162,10 @@ void main() {
       }
       await tester.tap(topicButtons[1]);
       await tester.pumpAndSettle();
-      expect(find.text('Discover your succession goals'), findsNWidgets(2));
+      expect(
+        find.text('Discover your succession goals'),
+        width < 900 ? findsNWidgets(2) : findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       expect(find.byKey(const ValueKey('discover-office')), findsNothing);
       for (final retired in [

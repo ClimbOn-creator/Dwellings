@@ -42,22 +42,28 @@ void main() {
           for (final tab in LearningView.navigation)
             find.byKey(ValueKey('learning-sidebar-${tab.name}')),
         ];
-        final centres = [for (final tab in tabs) tester.getCenter(tab).dy];
-        final spacing = centres[1] - centres[0];
-        for (var i = 1; i < centres.length; i++)
-          expect(centres[i] - centres[i - 1], closeTo(spacing, .1));
         for (final tab in tabs) {
-          final tile = tester.widget<ListTile>(tab);
-          final text = tile.title as Text;
+          final tile = tester.widget(tab);
+          final title = tile is ListTile
+              ? tile.title!
+              : (tile as ExpansionTile).title;
+          final text = title as Text;
           expect(text.style!.color, Colors.black);
           expect(text.style!.fontWeight, FontWeight.w700);
         }
-        if (height >= 1000) {
-          expect(
-            tester.getRect(tabs.last).bottom,
-            closeTo(tester.getRect(sidebar).bottom - 16, .1),
-          );
-        }
+        await tester.ensureVisible(tabs[1]);
+        await tester.tap(tabs[1]);
+        await tester.pumpAndSettle();
+        final finalLesson = find.byKey(
+          const ValueKey('learning-subsection-discover-ecosystem-and-team'),
+        );
+        await tester.ensureVisible(finalLesson);
+        await tester.tap(finalLesson);
+        await tester.pumpAndSettle();
+        expect(find.text('Know who is on your side'), findsNWidgets(2));
+        await tester.ensureVisible(tabs.first);
+        await tester.tap(tabs.first);
+        await tester.pumpAndSettle();
         for (final topic in ['buying', 'succession', 'transfer']) {
           final gradient =
               tester

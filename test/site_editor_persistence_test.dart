@@ -1,3 +1,4 @@
+import 'package:dwelling_iq/services/learning_profile_service.dart';
 import 'package:dwelling_iq/widgets/webinar_learning_sections.dart';
 import 'package:dwelling_iq/widgets/cal_booking_panel.dart';
 import 'package:dwelling_iq/models/webinar_schedule.dart';
@@ -375,6 +376,45 @@ void main() {
         'Retired welcome card remains recoverable',
       );
       expect(tester.takeException(), isNull);
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
+    'new lesson template retains published Discover overview and question slots',
+    (tester) async {
+      published['learning.track.buying.discover.body'] =
+          'Published owner Discover introduction';
+      published['learning.curriculum.buying.discover.ownership-pathways.body'] =
+          'Published pathway lesson';
+      await tester.runAsync(SiteContentService.initialize);
+      final controller = LearningProfileController(
+        SupabaseLearningProfileRepository(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LearningTrackLesson(
+              track: LearningTrack.buying,
+              section: 'discover',
+              videoOnLeft: false,
+              profileController: controller,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Published owner Discover introduction'),
+        findsOneWidget,
+      );
+      expect(find.text('Published pathway lesson'), findsOneWidget);
+      expect(
+        find.text(learningTrackCopy['learning.track.buying.discover.body']!),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      controller.dispose();
     },
     skip: !BackendService.configured,
   );

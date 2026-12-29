@@ -1,3 +1,5 @@
+import '../models/learning_curriculum.dart';
+import '../services/learning_profile_service.dart';
 import '../theme/pact_brand.dart';
 import '../widgets/google_account_gate.dart';
 import '../services/device_location_service.dart';
@@ -119,10 +121,12 @@ class LearningDashboardWorkspace extends StatefulWidget {
     super.key,
     this.initialView = LearningView.home,
     this.loadSeminars,
+    this.profileRepository,
     this.loadPermissions,
     this.locate = DeviceLocationService.locate,
   });
   final LearningView initialView;
+  final LearningProfileRepository? profileRepository;
   final Future<List<LearningSeminar>> Function()? loadSeminars;
   final Future<LearningPermissions> Function()? loadPermissions;
   final Future<({double latitude, double longitude})> Function() locate;
@@ -136,6 +140,36 @@ class _LearningDashboardWorkspaceState
   late LearningView view;
   LearningTrack? _track;
   int _trackRevision = 0;
+  String? _lessonId;
+  late final LearningProfileController _profile;
+  final _sidebarScroll = ScrollController();
+
+  List<LearningLesson> _lessons(LearningView tab) =>
+      lessonsFor(_track ?? LearningTrack.buying, tab.name);
+
+  void _showLesson(LearningView tab, String id) {
+    setState(() {
+      view = tab;
+      _lessonId = id;
+    });
+  }
+
+  void _nextLesson() {
+    final lessons = _lessons(view);
+    final index = lessons.indexWhere(
+      (l) => l.id == (_lessonId ?? lessons.first.id),
+    );
+    if (index + 1 < lessons.length) {
+      _showLesson(view, lessons[index + 1].id);
+    } else {
+      final stage = LearningView.teaching.indexOf(view);
+      show(
+        stage + 1 < LearningView.teaching.length
+            ? LearningView.teaching[stage + 1]
+            : LearningView.resources,
+      );
+    }
+  }
 
   Future<void> _restoreTrack() async {
     final revision = _trackRevision;
@@ -152,6 +186,7 @@ class _LearningDashboardWorkspaceState
     setState(() {
       _track = track;
       view = LearningView.discover;
+      _lessonId = null;
     });
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('learning.selectedTrack', track.name);
@@ -244,6 +279,9 @@ class _LearningDashboardWorkspaceState
   @override
   void initState() {
     super.initState();
+    _profile = LearningProfileController(
+      widget.profileRepository ?? SupabaseLearningProfileRepository(),
+    );
     view = widget.initialView.destination;
     _restoreTrack();
     refresh();
@@ -285,6 +323,8 @@ class _LearningDashboardWorkspaceState
 
   @override
   void dispose() {
+    _profile.dispose();
+    _sidebarScroll.dispose();
     auth?.cancel();
     clock?.cancel();
     if (eventChanges != null)
@@ -393,7 +433,10 @@ class _LearningDashboardWorkspaceState
   void show(LearningView next) {
     next = next.destination;
     if (view == next) return;
-    setState(() => view = next);
+    setState(() {
+      view = next;
+      _lessonId = null;
+    });
   }
 
   void _openQuiz() => Navigator.of(context).push(
@@ -504,97 +547,138 @@ class _LearningDashboardWorkspaceState
       key: const Key('learning-sidebar'),
       width: 232,
       decoration: const BoxDecoration(gradient: PactBrand.learningGradient),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const HomeBrandButton(size: 22, dark: false),
-                const SizedBox(height: 16),
-                copy(
-                  'dashboard.header.learning',
-                  'Learning dashboard',
-                  size: 16,
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const HomeBrandButton(size: 22, dark: false),
+                  const SizedBox(height: 16),
+                  copy(
+                    'dashboard.header.learning',
+                    'Learning dashboard',
+                    size: 16,
+                    weight: FontWeight.w700,
+                    color: Colors.black,
+                  ),
+                ],
+              ),
+            ),
+            if (_track != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                child: copy(
+                  'learning.track.${_track!.name}.label',
+                  _track!.label,
+                  size: 14,
                   weight: FontWeight.w700,
                   color: Colors.black,
                 ),
-              ],
-            ),
-          ),
-          if (_track != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: copy(
-                'learning.track.${_track!.name}.label',
-                _track!.label,
-                size: 14,
-                weight: FontWeight.w700,
-                color: Colors.black,
               ),
-            ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, bounds) {
-                final minimum = _tabs.length * 56.0;
-                return SingleChildScrollView(
+            Expanded(
+              child: Scrollbar(
+                controller: _sidebarScroll,
+                child: SingleChildScrollView(
+                  controller: _sidebarScroll,
                   key: const Key('learning-sidebar-scroll'),
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: (bounds.maxHeight - 24).clamp(
-                        minimum,
-                        double.infinity,
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        for (final tab in _tabs)
-                          SizedBox(
-                            width: double.infinity,
-                            child: ListTile(
-                              key: ValueKey('learning-sidebar-${tab.name}'),
-                              minTileHeight: 52,
-                              minLeadingWidth: 20,
-                              horizontalTitleGap: 12,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              selected: view == tab,
-                              selectedTileColor: Colors.white.withValues(
-                                alpha: .65,
-                              ),
-                              selectedColor: Colors.black,
-                              iconColor: Colors.black,
-                              textColor: Colors.black,
-                              leading: Icon(tab.icon, size: 19),
-                              title: Text(
-                                tab.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              onTap: () => show(tab),
+                  child: Column(
+                    children: [
+                      for (final tab in _tabs)
+                        if (LearningView.teaching.contains(tab))
+                          ExpansionTile(
+                            key: ValueKey('learning-sidebar-${tab.name}'),
+                            initiallyExpanded: view == tab,
+                            onExpansionChanged: (expanded) {
+                              show(tab);
+                            },
+                            tilePadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
                             ),
+                            childrenPadding: const EdgeInsets.only(
+                              left: 12,
+                              bottom: 12,
+                            ),
+                            iconColor: Colors.black,
+                            collapsedIconColor: Colors.black,
+                            leading: Icon(
+                              tab.icon,
+                              size: 19,
+                              color: Colors.black,
+                            ),
+                            title: Text(
+                              tab.label,
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                              ),
+                            ),
+                            children: [
+                              for (final lesson in _lessons(tab))
+                                ListTile(
+                                  key: ValueKey(
+                                    'learning-subsection-${tab.name}-${lesson.id}',
+                                  ),
+                                  dense: true,
+                                  selected:
+                                      view == tab &&
+                                      (_lessonId ?? _lessons(tab).first.id) ==
+                                          lesson.id,
+                                  selectedTileColor: Colors.white.withValues(
+                                    alpha: .65,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  title: Text(
+                                    lesson.title,
+                                    style: const TextStyle(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                  onTap: () => _showLesson(tab, lesson.id),
+                                ),
+                            ],
+                          )
+                        else
+                          ListTile(
+                            key: ValueKey('learning-sidebar-${tab.name}'),
+                            leading: Icon(
+                              tab.icon,
+                              size: 19,
+                              color: Colors.black,
+                            ),
+                            selected: view == tab,
+                            selectedTileColor: Colors.white.withValues(
+                              alpha: .65,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            title: Text(
+                              tab.label,
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            onTap: () => show(tab),
                           ),
-                      ],
-                    ),
+                    ],
                   ),
-                );
-              },
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );
@@ -631,6 +715,37 @@ class _LearningDashboardWorkspaceState
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
           child: _compactNavigation(),
         ),
+      if (compact && LearningView.teaching.contains(view))
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: DropdownButtonFormField<String>(
+            key: ValueKey(
+              '${view.name}-${_track?.name}-${_lessonId ?? "first"}',
+            ),
+            initialValue: _lessonId ?? _lessons(view).first.id,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Lesson',
+              border: OutlineInputBorder(),
+            ),
+            items: [
+              for (final lesson in _lessons(view))
+                DropdownMenuItem(
+                  value: lesson.id,
+                  child: Text(
+                    lesson.title,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+            ],
+            onChanged: (id) {
+              if (id != null) _showLesson(view, id);
+            },
+          ),
+        ),
       Expanded(
         child: view == LearningView.home
             ? LayoutBuilder(
@@ -661,6 +776,10 @@ class _LearningDashboardWorkspaceState
             : LearningView.teaching.contains(view)
             ? LearningTrackLesson(
                 key: ValueKey('learning-workspace-${view.name}-'),
+                profileController: _profile,
+                lessonId: _lessonId,
+                onNext: _nextLesson,
+                onResources: () => show(LearningView.resources),
                 track: _track ?? LearningTrack.buying,
                 section: view.name,
                 videoOnLeft: LearningView.teaching.indexOf(view).isOdd,

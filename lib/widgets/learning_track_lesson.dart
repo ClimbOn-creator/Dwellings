@@ -1,3 +1,6 @@
+import '../models/learning_curriculum.dart';
+import '../services/learning_profile_service.dart';
+import 'learning_lesson_template.dart';
 import 'package:flutter/material.dart';
 
 import '../models/learning_track_content.dart';
@@ -11,11 +14,18 @@ class LearningTrackLesson extends StatelessWidget {
     required this.track,
     required this.section,
     required this.videoOnLeft,
+    this.profileController,
+    this.lessonId,
+    this.onNext,
+    this.onResources,
   });
 
   final LearningTrack track;
   final String section;
   final bool videoOnLeft;
+  final LearningProfileController? profileController;
+  final String? lessonId;
+  final VoidCallback? onNext, onResources;
 
   bool get _brandDiscover => section == 'discover';
 
@@ -33,14 +43,32 @@ class LearningTrackLesson extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Expanded(child: _pane(video: videoOnLeft)),
-      const VerticalDivider(width: 1, thickness: 1, color: Color(0xFFE8E2D8)),
-      Expanded(child: _pane(video: !videoOnLeft)),
-    ],
-  );
+  Widget build(BuildContext context) {
+    if (profileController != null) {
+      final lessons = lessonsFor(track, section);
+      final lesson = lessons.firstWhere(
+        (l) => l.id == lessonId,
+        orElse: () => lessons.first,
+      );
+      return LearningLessonTemplate(
+        key: ValueKey('lesson-${track.name}-$section-${lesson.id}'),
+        track: track,
+        section: section,
+        lesson: lesson,
+        controller: profileController!,
+        onNext: onNext ?? () {},
+        onResources: onResources ?? () {},
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: _pane(video: videoOnLeft)),
+        const VerticalDivider(width: 1, thickness: 1, color: Color(0xFFE8E2D8)),
+        Expanded(child: _pane(video: !videoOnLeft)),
+      ],
+    );
+  }
 
   Widget _pane({required bool video}) => Container(
     key: ValueKey(video ? 'learning-video-pane' : 'learning-text-pane'),
