@@ -29,18 +29,55 @@ void main() {
       expect(CalBookingConfig.parse(value), isNull, reason: value);
     }
   });
+  testWidgets('calendar launch failure stays on page and offers retry', (
+    tester,
+  ) async {
+    var calls = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: CalBookingPanel(
+              openCalendar: (_) async {
+                calls++;
+                return false;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    final chat = find.byKey(const ValueKey('consulting-chat-button'));
+    await tester.ensureVisible(chat);
+    await tester.tap(chat);
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(
+      find.text('The calendar could not open. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.byType(CalBookingPanel), findsOneWidget);
+  });
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'three advisory packages explore details and chat keeps sign-in gate at $width',
+      'three advisory packages explore details and chat opens Cal at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1100);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
+        Uri? opened;
         await tester.pumpWidget(
-          const MaterialApp(
+          MaterialApp(
             home: Scaffold(
-              body: SingleChildScrollView(child: CalBookingPanel()),
+              body: SingleChildScrollView(
+                child: CalBookingPanel(
+                  openCalendar: (uri) async {
+                    opened = uri;
+                    return true;
+                  },
+                ),
+              ),
             ),
           ),
         );
@@ -77,10 +114,12 @@ void main() {
         expect(tester.getSize(chat).width, greaterThan(width * .9));
         await tester.tap(chat);
         await tester.pumpAndSettle();
+        expect(opened, CalBookingConfig.event);
         expect(
-          find.byKey(const ValueKey('consultation-sign-in')),
-          findsOneWidget,
+          opened.toString(),
+          'https://cal.com/daniela-fischer-f8pv1d/30min',
         );
+        expect(find.byType(Dialog), findsNothing);
         expect(find.text('Confirm my introduction'), findsNothing);
         expect(find.text('Follow-ups coming soon'), findsNothing);
         expect(find.byKey(const ValueKey('open-cal-booking')), findsNothing);

@@ -1,3 +1,5 @@
+import '../theme/pact_brand.dart';
+import '../widgets/google_account_gate.dart';
 import '../services/device_location_service.dart';
 import '../widgets/learning_track_lesson.dart';
 import '../widgets/site_inline_editor.dart';
@@ -81,7 +83,8 @@ enum LearningView {
   };
 }
 
-class LearningDashboardPage extends StatefulWidget {
+/// Guards every route before the Learning workspace loads any account data.
+class LearningDashboardPage extends StatelessWidget {
   const LearningDashboardPage({
     super.key,
     this.initialView = LearningView.home,
@@ -94,10 +97,42 @@ class LearningDashboardPage extends StatefulWidget {
   final Future<LearningPermissions> Function()? loadPermissions;
   final Future<({double latitude, double longitude})> Function() locate;
   @override
-  State<LearningDashboardPage> createState() => _LearningDashboardPageState();
+  Widget build(BuildContext context) => GoogleAccountGate(
+    returnModule: switch (initialView) {
+      LearningView.quiz => 'learning-quiz',
+      LearningView.discover => 'learning-map',
+      LearningView.room => 'learning-transaction-room',
+      LearningView.seminars => 'learning-seminars',
+      _ => 'learning-dashboard',
+    },
+    builder: (_) => LearningDashboardWorkspace(
+      initialView: initialView,
+      loadSeminars: loadSeminars,
+      loadPermissions: loadPermissions,
+      locate: locate,
+    ),
+  );
 }
 
-class _LearningDashboardPageState extends State<LearningDashboardPage> {
+class LearningDashboardWorkspace extends StatefulWidget {
+  const LearningDashboardWorkspace({
+    super.key,
+    this.initialView = LearningView.home,
+    this.loadSeminars,
+    this.loadPermissions,
+    this.locate = DeviceLocationService.locate,
+  });
+  final LearningView initialView;
+  final Future<List<LearningSeminar>> Function()? loadSeminars;
+  final Future<LearningPermissions> Function()? loadPermissions;
+  final Future<({double latitude, double longitude})> Function() locate;
+  @override
+  State<LearningDashboardWorkspace> createState() =>
+      _LearningDashboardWorkspaceState();
+}
+
+class _LearningDashboardWorkspaceState
+    extends State<LearningDashboardWorkspace> {
   late LearningView view;
   LearningTrack? _track;
   int _trackRevision = 0;
@@ -437,7 +472,7 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
           if (showTitle)
             const Expanded(
               child: DashboardHeader(
-                label: 'Learning dash',
+                label: 'Learning dashboard',
                 contentKey: 'dashboard.header.learning',
               ),
             )
@@ -464,84 +499,99 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
   );
 
   Widget _sidebar() => Material(
-    color: learningPaper,
-    child: SizedBox(
-      width: 216,
+    color: Colors.transparent,
+    child: Container(
+      key: const Key('learning-sidebar'),
+      width: 232,
+      decoration: const BoxDecoration(gradient: PactBrand.learningGradient),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const HomeBrandButton(size: 25, dark: false),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: copy(
-                    'dashboard.header.learning',
-                    'Learning dash',
-                    weight: FontWeight.w700,
-                    color: learningInk,
-                  ),
+                const HomeBrandButton(size: 22, dark: false),
+                const SizedBox(height: 16),
+                copy(
+                  'dashboard.header.learning',
+                  'Learning dashboard',
+                  size: 16,
+                  weight: FontWeight.w700,
+                  color: Colors.black,
                 ),
               ],
             ),
           ),
+          if (_track != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+              child: copy(
+                'learning.track.${_track!.name}.label',
+                _track!.label,
+                size: 14,
+                weight: FontWeight.w700,
+                color: Colors.black,
+              ),
+            ),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 0, 0, 10),
-                  child: copy(
-                    'learning.nav.workspace',
-                    'LEARNING',
-                    size: 11,
-                    color: learningMuted,
-                    weight: FontWeight.w700,
-                  ),
-                ),
-                if (_track != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 16),
-                    child: copy(
-                      'learning.track.${_track!.name}.label',
-                      _track!.label,
-                      size: 14,
-                      weight: FontWeight.w700,
+            child: LayoutBuilder(
+              builder: (context, bounds) {
+                final minimum = _tabs.length * 56.0;
+                return SingleChildScrollView(
+                  key: const Key('learning-sidebar-scroll'),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: (bounds.maxHeight - 24).clamp(
+                        minimum,
+                        double.infinity,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (final tab in _tabs)
+                          SizedBox(
+                            width: double.infinity,
+                            child: ListTile(
+                              key: ValueKey('learning-sidebar-${tab.name}'),
+                              minTileHeight: 52,
+                              minLeadingWidth: 20,
+                              horizontalTitleGap: 12,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              selected: view == tab,
+                              selectedTileColor: Colors.white.withValues(
+                                alpha: .65,
+                              ),
+                              selectedColor: Colors.black,
+                              iconColor: Colors.black,
+                              textColor: Colors.black,
+                              leading: Icon(tab.icon, size: 19),
+                              title: Text(
+                                tab.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              onTap: () => show(tab),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                for (final tab in _tabs)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: ListTile(
-                      dense: true,
-                      minTileHeight: 40,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      selected: view == tab,
-                      selectedTileColor: learningSelected,
-                      selectedColor: learningInk,
-                      iconColor: learningMuted,
-                      textColor: learningInk,
-                      leading: Icon(tab.icon, size: 18),
-                      title: Text(
-                        tab.label,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: view == tab
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
-                      ),
-                      onTap: () => show(tab),
-                    ),
-                  ),
-              ],
+                );
+              },
             ),
           ),
         ],
@@ -557,7 +607,13 @@ class _LearningDashboardPageState extends State<LearningDashboardPage> {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: Text(v.label),
+              label: Text(
+                v.label,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               selected: view == v,
               selectedColor: learningSelected,
               onSelected: (_) => show(v),

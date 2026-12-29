@@ -160,7 +160,7 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(
           MaterialApp(
-            home: LearningDashboardPage(
+            home: LearningDashboardWorkspace(
               initialView: LearningView.quiz,
               loadSeminars: () async => [],
             ),
@@ -179,7 +179,7 @@ void main() {
         for (var round = 1; round <= 8; round++) {
           expect(find.text('Comparison $round'), findsOneWidget);
         }
-        expect(find.byType(LearningDashboardPage), findsOneWidget);
+        expect(find.byType(LearningDashboardWorkspace), findsOneWidget);
         expect(find.byType(Scaffold), findsOneWidget);
         await tester.pumpWidget(const SizedBox.shrink());
       },

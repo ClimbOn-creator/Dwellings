@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import '../services/nova_training_controller.dart';
 import 'calculator_help_sidebar.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +41,9 @@ class HomeBrandButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(2),
           child: AffinityLogo(
-            size: MediaQuery.sizeOf(context).width < 700 ? 22 : size,
+            size: MediaQuery.sizeOf(context).width < 700
+                ? math.min(size, 22)
+                : size,
             showWordmark: showWordmark,
             dark: dark,
           ),

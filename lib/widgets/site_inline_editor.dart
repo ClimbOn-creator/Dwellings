@@ -1,3 +1,4 @@
+import '../services/requested_pactus_logo_update.dart';
 import 'dart:ui' as ui;
 import 'dart:async';
 import 'package:file_picker/file_picker.dart';
@@ -121,6 +122,7 @@ class _SiteEditorShellState extends State<SiteEditorShell> {
     if (!mounted || request != _request) return;
     if (!allowed) SiteContentService.editing.value = false;
     setState(() => _allowed = allowed);
+    if (allowed) await RequestedPactusLogoUpdate.publishIfNeeded();
   }
 
   @override

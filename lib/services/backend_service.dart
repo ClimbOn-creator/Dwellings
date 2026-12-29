@@ -27,6 +27,14 @@ class BackendService {
               ),
       ),
     );
+    if (hasGoogleAccount) {
+      final preferences = await SharedPreferences.getInstance();
+      final pending = preferences.getString('auth.pendingModule');
+      if (pending != null && pending.startsWith('learning-')) {
+        pendingAuthModule = pending;
+      }
+      await preferences.remove('auth.pendingModule');
+    }
   }
 
   static User? get user =>
@@ -41,8 +49,24 @@ class BackendService {
   static String get authRedirect =>
       kIsWeb ? Uri.base.origin : mobileAuthRedirect;
 
-  static Future<void> signInWithGoogle() async {
+  static bool isGoogleAccount(User? account) =>
+      account != null &&
+      (account.identities?.any((identity) => identity.provider == 'google') ==
+              true ||
+          account.appMetadata['provider'] == 'google' ||
+          (account.appMetadata['providers'] is List &&
+              (account.appMetadata['providers'] as List).contains('google')));
+  static bool get hasGoogleAccount => isGoogleAccount(user);
+  static String? pendingAuthModule;
+
+  static Future<void> signInWithGoogle({String? returnModule}) async {
     if (!configured) throw StateError('Supabase is not configured.');
+    final preferences = await SharedPreferences.getInstance();
+    if (returnModule != null && returnModule.startsWith('learning-')) {
+      await preferences.setString('auth.pendingModule', returnModule);
+    } else {
+      await preferences.remove('auth.pendingModule');
+    }
     final launched = await Supabase.instance.client.auth.signInWithOAuth(
       OAuthProvider.google,
       redirectTo: authRedirect,

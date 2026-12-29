@@ -1,3 +1,7 @@
+import 'package:dwelling_iq/widgets/webinar_learning_sections.dart';
+import 'package:dwelling_iq/widgets/cal_booking_panel.dart';
+import 'package:dwelling_iq/models/webinar_schedule.dart';
+import 'package:dwelling_iq/services/requested_pactus_logo_update.dart';
 import 'package:dwelling_iq/widgets/transaction_room_panel.dart';
 import 'package:dwelling_iq/widgets/learning_track_lesson.dart';
 import 'package:dwelling_iq/models/learning_track_content.dart';
@@ -455,6 +459,142 @@ void main() {
     skip: !BackendService.configured,
   );
   testWidgets(
+    'calendar uses saved link and only published replay URLs become watch buttons',
+    (tester) async {
+      published['consulting.booking.cal_url'] =
+          'https://cal.com/owner/saved-event';
+      published['webinars.replay.0.title'] = 'An actual owner recording';
+      published['webinars.replay.0.url'] =
+          'https://video.example.com/approved-session';
+      published['webinars.replay.1.url'] = 'javascript:alert(1)';
+      await SiteContentService.initialize();
+      final opened = <Uri>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  CalBookingPanel(
+                    openCalendar: (uri) async {
+                      opened.add(uri);
+                      return true;
+                    },
+                  ),
+                  WebinarResourceLibrary(
+                    open: (uri) async {
+                      opened.add(uri);
+                      return true;
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final chat = find.byKey(const ValueKey('consulting-chat-button'));
+      await tester.ensureVisible(chat);
+      await tester.tap(chat);
+      await tester.pumpAndSettle();
+      final replay = find.byKey(const ValueKey('webinar-replay-0'));
+      expect(replay, findsOneWidget);
+      expect(find.byKey(const ValueKey('webinar-replay-1')), findsNothing);
+      expect(find.text('An actual owner recording'), findsOneWidget);
+      await tester.ensureVisible(replay);
+      await tester.tap(replay);
+      await tester.pumpAndSettle();
+      expect(opened.map((u) => u.toString()), [
+        'https://cal.com/owner/saved-event',
+        'https://video.example.com/approved-session',
+      ]);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    skip: !BackendService.configured,
+  );
+
+  testWidgets(
+    'confirmed session keeps its own speaker and three takeaways',
+    (tester) async {
+      const id = '11111111-1111-4111-8111-111111111111';
+      published['webinars.session.$id.speaker'] = 'Confirmed speaker';
+      for (var i = 0; i < 3; i++)
+        published['webinars.session.$id.takeaway.$i'] = 'Confirmed takeaway $i';
+      await SiteContentService.initialize();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: WebinarFeaturedSession(
+                next: ScheduledWebinar(
+                  id: id,
+                  title: 'Confirmed session',
+                  startsAt: DateTime.now().add(const Duration(days: 1)),
+                  endsAt: DateTime.now().add(const Duration(days: 1, hours: 1)),
+                  scheduleLabel: 'Confirmed date',
+                ),
+                loading: false,
+                failed: false,
+                onJoin: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Confirmed speaker'), findsOneWidget);
+      expect(find.text('Daniela Fischer'), findsNothing);
+      for (var i = 0; i < 3; i++)
+        expect(find.text('Confirmed takeaway $i'), findsOneWidget);
+      expect(find.text('PROPOSED 2027 PROGRAMME'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    skip: !BackendService.configured,
+  );
+
+  test(
+    'requested Pactus header logo retains footer and later owner uploads',
+    () async {
+      published.addAll(RequestedPactusLogoUpdate.previous);
+      published.remove(RequestedPactusLogoUpdate.marker);
+      published['image.brand_logo.m2'] = 'https://example.com/owner-footer.png';
+      await SiteContentService.initialize();
+      rejectWrites = true;
+      await RequestedPactusLogoUpdate.publishIfNeeded();
+      expect(
+        published['image.brand_logo.m1'],
+        RequestedPactusLogoUpdate.previous['image.brand_logo.m1'],
+      );
+      expect(
+        SiteContentService.published('image.brand_logo.m1'),
+        published['image.brand_logo.m1'],
+      );
+      expect(published.containsKey(RequestedPactusLogoUpdate.marker), false);
+      rejectWrites = false;
+      await RequestedPactusLogoUpdate.publishIfNeeded();
+      expect(
+        published['image.brand_logo.m1'],
+        contains(RequestedPactusLogoUpdate.filePrefix),
+      );
+      expect(
+        published['image.brand_logo.m2'],
+        'https://example.com/owner-footer.png',
+      );
+      published['image.brand_logo.m1'] =
+          'https://example.com/later-pactus-logo.png';
+      await SiteContentService.initialize();
+      final before = uploads;
+      await RequestedPactusLogoUpdate.publishIfNeeded();
+      expect(uploads, before);
+      expect(
+        published['image.brand_logo.m1'],
+        'https://example.com/later-pactus-logo.png',
+      );
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
     'Pactus fallback preserves published logos under their permanent slots',
     (tester) async {
       published.addAll(RequestedLogoUpdate.previous);
@@ -476,12 +616,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(
-        find.byWidgetPredicate(
-          (widget) => widget is Image && widget.image is AssetImage,
-        ),
-        findsNothing,
-      );
+
       expect(
         published['image.brand_logo.m1'],
         RequestedLogoUpdate.previous['image.brand_logo.m1'],

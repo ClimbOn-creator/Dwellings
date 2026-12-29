@@ -25,6 +25,17 @@ void main() {
           find.byKey(const Key('affinity-navigation-bar')),
         );
         expect(bar.center.dx, closeTo(width / 2, .5));
+        final tabs = [
+          for (var i = 0; i < 3; i++)
+            tester.getRect(find.byKey(ValueKey('organizer-tab-$i'))),
+        ];
+        for (final tab in tabs)
+          expect(tab.width, closeTo(tabs.first.width, .01));
+        expect(
+          tabs.first.left - bar.left,
+          closeTo(bar.right - tabs.last.right, .01),
+        );
+
         expect(bar.width, lessThanOrEqualTo(420));
         expect(find.byType(SliverAppBar), findsNothing);
         expect(find.text('Home'), findsOneWidget);

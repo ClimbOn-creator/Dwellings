@@ -81,7 +81,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         MaterialApp(
-          home: LearningDashboardPage(
+          home: LearningDashboardWorkspace(
             loadSeminars: () async => [],
             loadPermissions: () async =>
                 const LearningPermissions(canPublish: true, isOwner: true),
@@ -196,8 +196,8 @@ void main() {
       await tester.tap(quiz);
       await tester.pumpAndSettle();
       expect(find.text('Prepare'), findsNothing);
-      expect(find.text('Sign in to start'), findsOneWidget);
-      await tester.tap(find.byTooltip('Back to Learning dashboard'));
+      expect(find.text('Continue with Google'), findsOneWidget);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('learning-workspace-prepare-')),
@@ -235,7 +235,10 @@ void main() {
     }
 
     await search('no matching content qwerty');
-    expect(find.textContaining('No matches in Pactus Learning'), findsOneWidget);
+    expect(
+      find.textContaining('No matches in Pactus Learning'),
+      findsOneWidget,
+    );
 
     await search('working capital');
     final document = find.widgetWithText(
@@ -256,7 +259,7 @@ void main() {
     var locationRequests = 0;
     await tester.pumpWidget(
       MaterialApp(
-        home: LearningDashboardPage(
+        home: LearningDashboardWorkspace(
           initialView: LearningView.seminars,
           loadSeminars: () async => [],
           loadPermissions: () async => const LearningPermissions(),

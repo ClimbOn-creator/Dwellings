@@ -158,7 +158,7 @@ const _baseSiteCopyCatalog = <String, String>{
   'copy.deal_rooms_page.m3': 'Buyer dash',
   'copy.member_deal_marketplace_page.11': 'Member dash',
   'dashboard.header.seller': 'Seller dash',
-  'dashboard.header.learning': 'Learning dash',
+  'dashboard.header.learning': 'Learning dashboard',
   'learning.events.manage.title': 'Manage your events',
   'learning.events.manage.empty': 'No published events to manage yet.',
   'learning.events.manage.action': 'Manage events',
@@ -2793,7 +2793,7 @@ const _baseSiteCopyCatalog = <String, String>{
   '3b04861':
       "Sign in to open this area. Recommendations, saved deals, buyer responses, and professional-profile information are tied only to your Pactus account.",
   '190e153':
-      "Sign in to restore your calculator, saved analyses and selected team.",
+      "Use your Google account to sign in or join Pactus, and pick up where you left off.",
   '25a7ac9': "Sign in to save your quiz.",
   'a0831485': "Sign in to see private activity",
   'ca454dfe': "Sign in with a verified member profile to send messages.",
@@ -3683,6 +3683,10 @@ final siteCopyCatalog = Map<String, String>.unmodifiable({
   ...homeSectionCopy,
 });
 final siteCopyIdsByDefault = <String, String>{
-  for (final entry in _baseSiteCopyCatalog.entries) entry.value: entry.key,
-  for (final entry in homeSectionCopy.entries) entry.value: entry.key,
+  'Sign in to restore your calculator, saved analyses and selected team.':
+      '190e153',
+  for (final entry in _baseSiteCopyCatalog.entries)
+    if (entry.value.isNotEmpty) entry.value: entry.key,
+  for (final entry in homeSectionCopy.entries)
+    if (entry.value.isNotEmpty) entry.value: entry.key,
 };

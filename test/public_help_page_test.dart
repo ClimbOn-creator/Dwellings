@@ -52,12 +52,15 @@ void main() {
           find.byKey(const ValueKey('help-partners')),
         );
         expect(advisoryButton.top, closeTo(partnerButton.top, .5));
+        expect(advisoryButton.width, closeTo(partnerButton.width, .01));
+        expect(advisoryButton.height, closeTo(partnerButton.height, .01));
+
         expect(advisoryButton.right, lessThan(partnerButton.left));
         final advisoryStyle = tester
             .widget<TextButton>(find.byKey(const ValueKey('help-consultant')))
             .style!;
         expect(advisoryStyle.backgroundColor, isNull);
-        expect(advisoryStyle.alignment, Alignment.topLeft);
+        expect(advisoryStyle.alignment, Alignment.centerLeft);
         final dropdownIcons = tester.widgetList<Icon>(
           find.descendant(
             of: find.byKey(const Key('help-navigation-panel')),

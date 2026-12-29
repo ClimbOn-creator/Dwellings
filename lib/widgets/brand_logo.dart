@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import '../theme/pact_brand.dart';
 import '../services/requested_logo_update.dart';
+import '../services/requested_pactus_logo_update.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import '../services/site_content_service.dart';
@@ -26,8 +27,8 @@ class AffinityLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _PactLogo(
     contentKey: 'image.brand_logo.m1',
-    // The supplied stacked logo is one complete mark, including on phones.
-    width: size * (1778 / 683),
+    // Aspect ratio of the supplied PACTUS wordmark.
+    width: size * (2065 / 387),
     height: size,
     light: dark,
   );
@@ -41,7 +42,7 @@ class AffinityFooterLogo extends StatelessWidget {
   Widget build(BuildContext context) => _PactLogo(
     contentKey: 'image.brand_logo.m2',
     width: width,
-    height: width * (683 / 1778),
+    height: width * (387 / 2065),
     light: dark,
   );
 }
@@ -65,7 +66,7 @@ class _PactLogo extends StatelessWidget {
           ? pactLogoInkOn(_logoSurface(context))
           : light!
           ? Colors.white
-          : PactBrand.navy;
+          : Colors.black;
       final artwork = _ContrastLogoInk(
         resolve: resolve,
         child: _PactArtwork(width: width, height: height),
@@ -76,7 +77,9 @@ class _PactLogo extends StatelessWidget {
               url,
               width: width,
               height: height,
-              fit: BoxFit.contain,
+              fit: url.contains('/${RequestedPactusLogoUpdate.filePrefix}')
+                  ? BoxFit.cover
+                  : BoxFit.contain,
               semanticLabel: 'Pactus',
               errorBuilder: (_, _, _) => artwork,
             );
@@ -86,7 +89,8 @@ class _PactLogo extends StatelessWidget {
         image: true,
         child: published == null
             ? artwork
-            : url!.contains('/${RequestedLogoUpdate.filePrefix}')
+            : (url!.contains('/${RequestedLogoUpdate.filePrefix}') ||
+                  url.contains('/${RequestedPactusLogoUpdate.filePrefix}'))
             ? _ContrastLogoInk(resolve: resolve, child: published)
             : published,
       );
@@ -151,18 +155,14 @@ class _PactArtwork extends StatelessWidget {
     child: SizedBox(
       width: width,
       height: height,
-      child: FittedBox(
-        fit: BoxFit.contain,
-        child: Text(
-          'PACTUS',
-          style: const TextStyle(
-            fontFamily: 'RevioInterTight',
-            fontSize: 100,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -3,
-            height: 1,
-            color: Colors.black,
-          ),
+      child: ClipRect(
+        child: Image.asset(
+          'assets/brand/pactus-wordmark.png',
+          width: width,
+          height: height,
+          fit: BoxFit.cover,
+          color: Colors.black,
+          colorBlendMode: BlendMode.srcIn,
         ),
       ),
     ),

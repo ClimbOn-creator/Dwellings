@@ -1,5 +1,8 @@
+import 'webinar_programme.dart';
+
 // Permanent public-copy IDs. Contact details belong in private signup records.
 const webinarCopy = <String, String>{
+  ...webinarProgrammeCopy,
   'webinars.public.eyebrow': 'PACTUS LIVE',
   'webinars.public.title': 'Good questions.\nBetter next steps.',
   'webinars.public.intro':

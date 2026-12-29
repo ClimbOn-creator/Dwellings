@@ -1,3 +1,4 @@
+import 'services/requested_pactus_logo_update.dart';
 import 'screens/webinar_admin_page.dart';
 import 'screens/public_help_page.dart';
 import 'screens/design_preview_page.dart';
@@ -45,6 +46,7 @@ Future<void> main() async {
   final preferences = await SharedPreferences.getInstance();
   await preferences.setBool('affinity.landing.motion', true);
   await SiteContentService.initialize();
+  await RequestedPactusLogoUpdate.publishIfNeeded();
   await AcquisitionFoundation.load();
   runApp(const AffinityApp());
 }
@@ -147,7 +149,9 @@ class AffinityApp extends StatelessWidget {
   }
 
   Widget _initialPage() {
-    final module = Uri.base.queryParameters['module'];
+    final module =
+        BackendService.pendingAuthModule ?? Uri.base.queryParameters['module'];
+    BackendService.pendingAuthModule = null;
     if (module == 'messages')
       return PactWebMessagesPage(threadId: Uri.base.queryParameters['thread']);
     AppTunnelController.select(AppTunnelController.forModule(module));

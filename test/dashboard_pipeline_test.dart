@@ -94,7 +94,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         MaterialApp(
-          home: LearningDashboardPage(
+          home: LearningDashboardWorkspace(
             initialView: LearningView.room,
             loadSeminars: () async => [],
           ),

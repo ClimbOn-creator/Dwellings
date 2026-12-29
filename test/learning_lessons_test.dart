@@ -18,7 +18,9 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(
           const MaterialApp(
-            home: LearningDashboardPage(initialView: LearningView.discover),
+            home: LearningDashboardWorkspace(
+              initialView: LearningView.discover,
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -75,7 +77,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tester.pumpWidget(const MaterialApp(home: LearningDashboardPage()));
+    await tester.pumpWidget(
+      const MaterialApp(home: LearningDashboardWorkspace()),
+    );
     await tester.pumpAndSettle();
     for (final track in LearningTrack.values) {
       await tester.tap(
@@ -102,7 +106,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(
       const MaterialApp(
-        home: LearningDashboardPage(initialView: LearningView.discover),
+        home: LearningDashboardWorkspace(initialView: LearningView.discover),
       ),
     );
     await tester.pumpAndSettle();

@@ -47,6 +47,51 @@ void main() {
     },
   );
 
+  for (final width in [390.0, 851.0, 1440.0]) {
+    testWidgets('Home logo shrinks without overlapping navigation at $width', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        const MaterialApp(home: AcquisitionSupportPage()),
+      );
+      await tester.pumpAndSettle();
+      final logo = find.byKey(const Key('home-scrolling-logo'));
+      final navigation = find.byKey(const Key('affinity-navigation-bar'));
+      final initial = tester.getSize(logo).width;
+      expect(
+        tester.getRect(logo).right,
+        lessThan(tester.getRect(navigation).left),
+      );
+      final photo = find.byKey(const ValueKey('landing-photo-0'));
+      await Scrollable.ensureVisible(tester.element(photo), alignment: .3);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(logo).width, lessThan(initial));
+      if (width >= 600) {
+        expect(
+          tester.getRect(logo).right,
+          lessThanOrEqualTo(tester.getRect(photo).left),
+        );
+      }
+      final copy = tester.widget<Text>(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (w) =>
+                w is SiteCopyText && w.contentKey == 'about.story.purpose.body',
+          ),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(copy.style!.fontSize, 21);
+      expect(copy.style!.color, const Color(0xFF101010));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
   testWidgets(
     'preview motion is always on despite the platform motion flag, with no controls',
     (tester) async {
@@ -104,34 +149,38 @@ void main() {
     },
   );
 
-  testWidgets('landing photo expands and workspace CTA opens the pill picker', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1440, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const MaterialApp(home: AcquisitionSupportPage()));
-    await tester.pumpAndSettle();
-    final photo = find.byKey(const ValueKey('landing-photo-0'));
-    await Scrollable.ensureVisible(tester.element(photo), alignment: .3);
-    await tester.pumpAndSettle();
-    await tester.tap(photo);
-    await tester.pumpAndSettle();
-    expect(find.byType(InteractiveViewer), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('landing-close-image')));
-    await tester.pumpAndSettle();
-    expect(find.byType(InteractiveViewer), findsNothing);
-    final action = find.text('Find your workspace');
-    await Scrollable.ensureVisible(tester.element(action), alignment: .4);
-    await tester.pumpAndSettle();
-    await tester.tap(action);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('dashboard-navigation-panel')), findsOneWidget);
-    expect(find.byType(DesignPreviewPage), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+  testWidgets(
+    'Home photos stay non-interactive and workspace CTA opens the pill picker',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        const MaterialApp(home: AcquisitionSupportPage()),
+      );
+      await tester.pumpAndSettle();
+      final photo = find.byKey(const ValueKey('landing-photo-0'));
+      await Scrollable.ensureVisible(tester.element(photo), alignment: .3);
+      await tester.pumpAndSettle();
+      await tester.tap(photo);
+      await tester.pumpAndSettle();
+      expect(find.byType(InteractiveViewer), findsNothing);
+      expect(tester.widget<InkWell>(photo).onTap, isNull);
+      final action = find.text('Find your workspace');
+      await Scrollable.ensureVisible(tester.element(action), alignment: .4);
+      await tester.pumpAndSettle();
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('dashboard-navigation-panel')),
+        findsOneWidget,
+      );
+      expect(find.byType(DesignPreviewPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   for (final width in [390.0, 851.0, 1440.0, 1441.0]) {
     testWidgets('preview scrolls through gallery without overflow at $width', (

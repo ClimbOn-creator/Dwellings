@@ -2,9 +2,11 @@
 
 ## Current implementation
 
-The public consulting page ends with a welcoming booking panel. Booking now requires a verified Pact account and a server-side free-session reservation; the former unrestricted calendar handoff is removed. The permanent `consulting.booking.cal_url` content slot remains intact as an editable calendar reference, and existing published copy and images retain priority.
+The public Advisory page shows three packages and a **Find a time to chat** button. At the owner's request, this button now opens the saved Cal.com event directly in a new tab. Its permanent `consulting.booking.cal_url` slot and published owner overrides remain authoritative; the bundled fallback is `https://cal.com/daniela-fischer-f8pv1d/30min`. No contact details are prefilled or sent by the Pactus button.
 
-Follow-ups are **60 minutes in CAD**. The owner has deferred both the price and Stripe setup until the bank account is ready. `follow_up.price` is null and `payments_enabled` is false; there is no checkout endpoint or payment collection. The public page labels follow-ups as coming soon rather than offering a fake checkout. Once the free introduction has been marked completed, the account is eligible for the future paid flow, but payment remains disabled.
+This public handoff does not call the private entitlement-booking API described below. Availability, confirmation and any approval rules for this route are handled by the hosted Cal event. No appointment is created merely by clicking the link. The existing private ledger, API checks, staff tools and saved records remain intact.
+
+The public packages offer a free 30-minute introduction, a follow-up advisory package and acquisition support. Follow-up and acquisition scope are dependent on availability; no paid checkout is enabled. The older API preparation for a 60-minute paid follow-up remains inactive.
 
 The private ledger lives in `pact_private.consultation_clients`, `consultation_sessions` and append-only `consultation_audit`. No client information is stored in `site_content`. RLS is enabled; public and signed-in browser roles have no table or mutation-RPC privileges. Only server handlers using the service role can access the ledger. Server handlers verify the Supabase user and confirmed email for every request. Staff permission comes only from server-controlled `app_metadata.consultation_staff`, never editable user metadata.
 

@@ -10,4 +10,10 @@ abstract final class PactBrand {
   static const lilac = Color(0xFFDCD4F5);
   static const coral = Color(0xFFF7C6B9);
   static const blueWash = Color(0xFFE7F3F6);
+  static const learningGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [mint, blueWash, lilac, coral],
+    stops: [0, .32, .68, 1],
+  );
 }

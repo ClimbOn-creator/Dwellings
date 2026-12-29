@@ -129,7 +129,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         MaterialApp(
-          home: LearningDashboardPage(
+          home: LearningDashboardWorkspace(
             initialView: LearningView.seminars,
             loadSeminars: () async => [],
             loadPermissions: () async => const LearningPermissions(),
@@ -141,7 +141,7 @@ void main() {
       expect(find.byType(CanadaEventMap), findsNothing);
       expect(find.text('What do you want to learn?'), findsOneWidget);
       expect(find.text('Seminars'), findsNothing);
-      expect(find.text('Learning dash'), findsOneWidget);
+      expect(find.text('Learning dashboard'), findsOneWidget);
       expect(
         tester
             .widget<AppNavigationMenu>(find.byType(AppNavigationMenu))

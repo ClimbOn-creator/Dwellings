@@ -17,7 +17,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         await tester.pumpWidget(
-          const MaterialApp(home: LearningDashboardPage()),
+          const MaterialApp(home: LearningDashboardWorkspace()),
         );
         await tester.pumpAndSettle();
         final resources = find.text('Resources');
@@ -25,7 +25,7 @@ void main() {
         await tester.tap(resources);
         await tester.pumpAndSettle();
         expect(find.byType(BuyerResourcesPanel), findsOneWidget);
-        expect(find.byType(LearningDashboardPage), findsOneWidget);
+        expect(find.byType(LearningDashboardWorkspace), findsOneWidget);
         await tester.enterText(find.byType(TextField), 'Community Futures');
         await tester.pumpAndSettle();
         final provider = find.text('Community Futures BC');
@@ -34,7 +34,9 @@ void main() {
         await tester.tap(provider);
         await tester.pumpAndSettle();
         expect(find.byType(ResourceProviderPage), findsOneWidget);
-        final save = find.byTooltip('Save Community Futures BC to profile').first;
+        final save = find
+            .byTooltip('Save Community Futures BC to profile')
+            .first;
         expect(save, findsOneWidget);
         await tester.ensureVisible(save);
         await tester.tap(save);

@@ -195,12 +195,10 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
           padding: const EdgeInsets.all(5),
           child: LayoutBuilder(
             builder: (context, box) {
-              final weights = widget.onPreview == null && widget.help.isEmpty
-                  ? [.85, 1.35]
-                  : [.7, 1.15, 1.15];
-              final unit =
-                  box.maxWidth / weights.fold<double>(0, (a, b) => a + b);
-              final widths = weights.map((weight) => unit * weight).toList();
+              final count = widget.onPreview == null && widget.help.isEmpty
+                  ? 2
+                  : 3;
+              final widths = List<double>.filled(count, box.maxWidth / count);
               final starts = <double>[0];
               for (var i = 1; i < widths.length; i++) {
                 starts.add(starts.last + widths[i - 1]);
@@ -329,7 +327,7 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                                               ][i],
                                               maxLines: 1,
                                               style: TextStyle(
-                                                fontSize: width < 280 ? 12 : 16,
+                                                fontSize: width < 320 ? 12 : 16,
                                                 fontWeight: FontWeight.w600,
                                                 color: _selectedTab == i
                                                     ? widget.palette.activeText
@@ -474,32 +472,55 @@ class NavigationOrganizerState extends State<NavigationOrganizer>
                         clipBehavior: Clip.antiAlias,
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
-                            maxWidth: 760,
+                            maxWidth: 880,
                             maxHeight: screen.height - safeTop - 100,
                           ),
                           child: SingleChildScrollView(
-                            padding: EdgeInsets.all(
-                              screen.width < 700 ? 10 : 12,
-                            ),
+                            padding: EdgeInsets.all(16),
                             child: LayoutBuilder(
                               builder: (context, box) {
                                 final items = _menuTab == 2
                                     ? widget.help
                                     : widget.dashboards;
-                                final columns = _menuTab == 2
-                                    ? 3
+                                const gap = 12.0;
+                                final columns = items.length <= 3
+                                    ? items.length
                                     : box.maxWidth >= 600
-                                    ? items.length.clamp(1, 4)
+                                    ? 4
                                     : 2;
-                                final width =
-                                    (box.maxWidth - (columns - 1) * 8) /
-                                    columns;
-                                return Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
+                                return Column(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    for (final item in items)
-                                      SizedBox(width: width, child: item),
+                                    for (
+                                      var start = 0;
+                                      start < items.length;
+                                      start += columns
+                                    ) ...[
+                                      if (start > 0)
+                                        const SizedBox(height: gap),
+                                      IntrinsicHeight(
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            for (
+                                              var col = 0;
+                                              col < columns;
+                                              col++
+                                            ) ...[
+                                              if (col > 0)
+                                                const SizedBox(width: gap),
+                                              Expanded(
+                                                child:
+                                                    start + col < items.length
+                                                    ? items[start + col]
+                                                    : const SizedBox.shrink(),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 );
                               },

@@ -145,8 +145,10 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     _fallback(id),
     style: TextStyle(
       fontFamily: 'PactInter',
-      fontSize: size,
-      color: color,
+      fontSize: widget.homeContent && size >= 15 && size <= 24
+          ? size + 2
+          : size,
+      color: widget.homeContent ? const Color(0xFF101010) : color,
       fontWeight: weight,
       height: height,
       letterSpacing: size > 30 ? -size * .045 : -.3,
@@ -167,6 +169,11 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
         builder: (context, bounds) {
           final mobile = bounds.maxWidth < 600;
           final margin = mobile ? 24.0 : bounds.maxWidth * .09;
+          final logoLeft = mobile
+              ? 12.0
+              : bounds.maxWidth < 900
+              ? 16.0
+              : 36.0;
           return Stack(
             children: [
               SingleChildScrollView(
@@ -341,8 +348,34 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
               ),
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 20,
-                left: mobile ? 12 : 36,
-                child: const HomeBrandButton(size: 38, dark: false),
+                left: logoLeft,
+                child: AnimatedBuilder(
+                  animation: _scroll,
+                  builder: (context, _) {
+                    final progress =
+                        (_scroll.hasClients ? _scroll.offset / 500 : 0.0).clamp(
+                          0.0,
+                          1.0,
+                        );
+                    const ratio = 2065 / 387;
+                    final large = math.min(
+                      44.0,
+                      ((bounds.maxWidth - organizerWidth(bounds.maxWidth)) / 2 -
+                              logoLeft -
+                              12) /
+                          ratio,
+                    );
+                    final small = math.min(
+                      large,
+                      ((margin - logoLeft - 12) / ratio).clamp(6.0, 25.0),
+                    );
+                    return HomeBrandButton(
+                      key: const Key('home-scrolling-logo'),
+                      size: large + (small - large) * progress,
+                      dark: false,
+                    );
+                  },
+                ),
               ),
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 20,
@@ -535,7 +568,11 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       child: i == 2
           ? _teamPortraits()
           : _reveal(
-              _HoverPhoto(scroll: _scroll, index: i),
+              _HoverPhoto(
+                scroll: _scroll,
+                index: i,
+                interactive: !widget.homeContent,
+              ),
               fromX: i.isEven ? -48 : 48,
             ),
     );
@@ -617,8 +654,11 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
               children: [photo, const SizedBox(height: 32), words],
             );
           }
-          final media = Expanded(flex: 6, child: photo);
-          final copy = Expanded(flex: 5, child: words);
+          final media = Expanded(
+            flex: widget.homeContent ? 5 : 6,
+            child: photo,
+          );
+          final copy = Expanded(flex: widget.homeContent ? 6 : 5, child: words);
           return Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: i.isEven
@@ -727,7 +767,12 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
 }
 
 class _HoverPhoto extends StatefulWidget {
-  const _HoverPhoto({required this.scroll, required this.index});
+  const _HoverPhoto({
+    required this.scroll,
+    required this.index,
+    this.interactive = true,
+  });
+  final bool interactive;
   final ScrollController scroll;
   final int index;
   @override
@@ -803,16 +848,19 @@ class _HoverPhotoState extends State<_HoverPhoto> {
       color: Colors.transparent,
       child: InkWell(
         key: ValueKey('landing-photo-${widget.index}'),
-        onTap: SiteContentService.editing.value ? null : _expand,
+        onTap: widget.interactive && !SiteContentService.editing.value
+            ? _expand
+            : null,
         child: Semantics(
-          label: 'View image',
+          label: widget.interactive ? 'View image' : 'Pactus story photograph',
           child: AspectRatio(
-            aspectRatio: 1.25,
+            aspectRatio: widget.interactive ? 1.25 : 1.35,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(2),
               child: _PreviewMotion(
                 scale:
-                    _hover &&
+                    widget.interactive &&
+                        _hover &&
                         !MediaQuery.disableAnimationsOf(context) &&
                         !SiteContentService.editing.value
                     ? 1.045

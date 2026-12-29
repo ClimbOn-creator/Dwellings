@@ -1,3 +1,4 @@
+import 'webinar_learning_sections.dart';
 import 'site_parallax_image.dart';
 import 'webinar_admin_link.dart';
 import 'dart:async';
@@ -336,39 +337,15 @@ class _WebinarStoryState extends State<WebinarStory> {
                     ),
               const SizedBox(height: 80),
               _reveal(
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _copy(
-                      'webinars.public.next.eyebrow',
-                      size: 13,
-                      weight: FontWeight.w600,
-                    ),
-                    const SizedBox(height: 18),
-                    if (upcoming) ...[
-                      _live(
-                        'webinars.public.next.event',
-                        next.title,
-                        size: compact ? 28 : 38,
-                      ),
-                      const SizedBox(height: 12),
-                      _live(
-                        'webinars.public.next.time',
-                        next.scheduleLabel,
-                        size: compact ? 21 : 26,
-                      ),
-                    ] else
-                      _copy(
-                        _failed
-                            ? 'webinars.public.next.unavailable'
-                            : _snapshot == null
-                            ? 'webinars.public.next.loading'
-                            : 'webinars.public.next.pending',
-                        size: compact ? 26 : 34,
-                      ),
-                  ],
+                WebinarFeaturedSession(
+                  next: upcoming ? next : null,
+                  loading: _snapshot == null && !_failed,
+                  failed: _failed && _snapshot == null,
+                  onJoin: _join,
                 ),
               ),
+              const SizedBox(height: 80),
+              _reveal(const WebinarProgramme()),
               const SizedBox(height: 80),
               _explanation(),
               const SizedBox(height: 64),
@@ -415,22 +392,11 @@ class _WebinarStoryState extends State<WebinarStory> {
                     ),
                   ),
                 ),
-              const SizedBox(height: 52),
-              _reveal(
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton(
-                    key: const ValueKey('webinar-join-button'),
-                    onPressed: _join,
-                    child: _copy(
-                      'webinars.public.action',
-                      size: 16,
-                      weight: FontWeight.w500,
-                      color: PactBrand.white,
-                    ),
-                  ),
-                ),
-              ),
+              const SizedBox(height: 80),
+              _reveal(const WebinarResourceLibrary()),
+              const SizedBox(height: 80),
+              _reveal(const WebinarFaq()),
+              const SizedBox(height: 40),
               const WebinarAdminLink(),
             ],
           ),

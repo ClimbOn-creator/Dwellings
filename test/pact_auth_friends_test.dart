@@ -117,7 +117,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Welcome back.'), findsOneWidget);
-      expect(find.byType(TextFormField), findsNWidgets(2));
+      expect(find.byType(TextFormField), findsNothing);
       expect(find.byType(Image), findsWidgets);
       expect(tester.takeException(), isNull);
       await expectLater(
@@ -126,41 +126,23 @@ void main() {
       );
     });
   }
-  testWidgets('account creation uses three short steps and preserves input', (
+  testWidgets('sign-in only offers Google and reports launch failure', (
     tester,
   ) async {
     await size(tester, 390);
     await tester.pumpWidget(const MaterialApp(home: AuthPage()));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Create account'));
-    await tester.tap(find.text('Create account'));
+    expect(find.text('Create account'), findsNothing);
+    expect(find.textContaining('A place for'), findsNothing);
+    expect(find.byType(TextFormField), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('google-sign-in')));
+    await tester.tap(find.byKey(const Key('google-sign-in')));
     await tester.pumpAndSettle();
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    await tester.enterText(find.byType(TextFormField).at(0), 'Alex Morgan');
-    await tester.enterText(find.byType(TextFormField).at(1), 'alex_morgan');
-    await tester.ensureVisible(find.text('Continue'));
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextFormField), findsNWidgets(3));
-    await tester.enterText(
-      find.byType(TextFormField).at(0),
-      'alex@example.test',
+    expect(
+      find.text('Google sign-in could not start. Please try again.'),
+      findsOneWidget,
     );
-    await tester.enterText(find.byType(TextFormField).at(1), 'password123');
-    await tester.enterText(find.byType(TextFormField).at(2), 'different');
-    await tester.ensureVisible(find.text('Continue'));
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    expect(find.text('Passwords do not match'), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField).at(2), 'password123');
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    expect(find.text('3 of 3 · Your professional identity'), findsOneWidget);
-    await tester.ensureVisible(find.text('Back'));
-    await tester.tap(find.text('Back'));
-    await tester.pumpAndSettle();
-    expect(find.text('alex@example.test'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    expect(find.byType(AuthPage), findsOneWidget);
   });
   testWidgets(
     'friend requests save across profile visits and recipients can accept',

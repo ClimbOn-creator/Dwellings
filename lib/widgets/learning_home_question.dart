@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../services/site_content_service.dart';
 import '../models/learning_track_content.dart';
-import 'navigation_organizer.dart';
+import '../theme/pact_brand.dart';
 import 'site_copy_text.dart';
 
-/// The Learning Home topic picker uses the public page clicker's pill styling.
+/// Learning Home topic buttons share the sidebar's brand gradient.
 class LearningHomeQuestion extends StatelessWidget {
   const LearningHomeQuestion({
     super.key,
@@ -20,7 +20,6 @@ class LearningHomeQuestion extends StatelessWidget {
     ('succession', 'Succession'),
     ('transfer', 'Transfer'),
   ];
-  static const _palette = NavigationOrganizerPalette();
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
@@ -72,11 +71,26 @@ class LearningHomeQuestion extends StatelessWidget {
                       child: _TopicPress(
                         still: still,
                         builder: (states) => Material(
-                          color: const Color(0xFFFCFCFA),
+                          color: Colors.transparent,
                           elevation: 2,
                           shadowColor: const Color(0x160F2418),
                           borderRadius: BorderRadius.circular(40),
-                          child: Padding(
+                          child: Container(
+                            key: ValueKey(
+                              'learning-home-gradient-${_topics[i].$1}',
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: PactBrand.learningGradient,
+                              borderRadius: BorderRadius.circular(40),
+                              border: Border.all(
+                                color: selected == LearningTrack.values[i]
+                                    ? Colors.black
+                                    : Colors.white.withValues(alpha: .8),
+                                width: selected == LearningTrack.values[i]
+                                    ? 1.5
+                                    : 1,
+                              ),
+                            ),
                             padding: const EdgeInsets.all(5),
                             child: TextButton(
                               statesController: states,
@@ -87,16 +101,10 @@ class LearningHomeQuestion extends StatelessWidget {
                                   onSelected(LearningTrack.values[i]),
                               isSemanticButton: true,
                               style: TextButton.styleFrom(
-                                backgroundColor:
-                                    selected == LearningTrack.values[i]
-                                    ? _palette.active
-                                    : Colors.transparent,
-                                foregroundColor:
-                                    selected == LearningTrack.values[i]
-                                    ? _palette.activeText
-                                    : _palette.text,
-                                overlayColor: _palette.hover,
-                                minimumSize: const Size(0, 52),
+                                backgroundColor: Colors.transparent,
+                                foregroundColor: Colors.black,
+                                overlayColor: Colors.black12,
+                                minimumSize: const Size(0, 72),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
                                   vertical: 12,
@@ -111,7 +119,8 @@ class LearningHomeQuestion extends StatelessWidget {
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: compact ? 14 : 16,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black,
                                   ),
                                 ),
                               ),

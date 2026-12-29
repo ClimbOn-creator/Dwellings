@@ -1,14 +1,45 @@
 # Free webinars: live totals and private registration
 
+## Public programme and learning resources
+
+The public page now features a proposed six-session 2027 programme based on the
+Learning dashboard. Proposed dates are 21 January, 18 March, 20 May, 15 July,
+16 September and 18 November, each 12–1 p.m. Pacific. Daniela Fischer leads the
+first session; later speakers are unannounced. These are editable programme
+proposals, not rows inserted into the confirmed schedule or bookable events.
+The first session has three proposed learning takeaways. Real scheduled events
+continue to replace the featured proposal using the existing snapshot.
+
+Each confirmed event gets permanent copy slots
+`webinars.session.<event UUID>.speaker` and
+`webinars.session.<event UUID>.takeaway.0` through `.2`.
+Editors can fill these on the featured card. A newly scheduled event never
+inherits another event's speaker or takeaways.
+
+The page includes six topic cards, three original fillable PDF worksheets, a
+replay library and a four-question FAQ. Worksheets are served directly from
+`web/worksheets/`; rebuild them with `tool/create_webinar_worksheets.py` using
+ReportLab. The source deliverables are in `output/pdf/`. Completed forms stay on
+the visitor's device; there is no form-submission endpoint.
+
+There are no existing session recordings. After a session has been recorded and
+approved for sharing, publish it to a suitable video host and copy its public
+HTTPS viewing URL. In **Edit page**, the replay area provides three stable slots
+for a title, summary and URL (`webinars.replay.0.*` through `.2.*`). A valid saved
+URL reveals its Watch replay button; empty or invalid URLs never show a pretend
+recording. Links open externally and no autoplay or embedded audio is added.
+The editor does not upload video files or change the hosting service's sharing
+permissions. All existing saved text and pictures retain priority.
+
 ## Confirmed direction
 
-Pact runs **six free webinars per year** to introduce useful ownership concepts and help visitors understand whether Pact consulting could help them. The public page is under Help > Webinars. The paid multi-day programme is not part of this page. Webinar attendance has no Stripe checkout; the separate consulting/payment setup is unchanged.
+Pact runs **six free webinars per year** to introduce useful ownership concepts and help visitors understand whether Pact consulting could help them. The public page is under Connect > Webinars. The paid multi-day programme is not part of this page. Webinar attendance has no Stripe checkout; the separate consulting/payment setup is unchanged.
 
-The page keeps the mint-first brand gradient, adds gentle scroll reveals and background movement, and uses the existing Pact logo and navigation. All public copy uses permanent `webinars.public.*` and `webinars.registration.*` keys registered in `site_copy_catalog.dart`; published owner overrides continue to win. There are no stock people banners, course claims, invented dates, testimonials, seat counters or prices.
+The page keeps the mint-first brand gradient, uses gentle scroll reveals over a still gradient, and uses the existing Pact logo and navigation. All public copy uses permanent `webinars.public.*` and `webinars.registration.*` keys registered in `site_copy_catalog.dart`; published owner overrides continue to win. There are no stock people banners, course claims, invented dates, testimonials, seat counters or prices.
 
 ## Page and live data
 
-The public page has one **Join a webinar now** button, opening a registration dialog. The inline signup card and both consulting promotions have been removed. The existing gradient, scroll animation, navigation and permanent content IDs remain.
+The featured session has one **Join a webinar now** button, opening a registration dialog. The inline signup card and both consulting promotions have been removed. The existing gradient, scroll animation, navigation and permanent content IDs remain.
 
 The app reads `pact_public_webinar_snapshot` using its existing publishable Supabase client and refreshes every 30 seconds while the page is active. Live values use editable template placeholders, never saved contact data or calculated values in the public copy store. No email configuration is needed for these reads. An optional `GET /api/webinars` fallback requires server-side `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
 
@@ -17,7 +48,7 @@ The app reads `pact_public_webinar_snapshot` using its existing publishable Supa
 - The next webinar text uses the earliest scheduled future event, including its title, date, time and IANA timezone. Joining links remain private.
 - Empty history shows genuine zeros. No scheduled event shows that the next date has not been announced. Unavailable initial data shows dashes rather than invented counts.
 
-The owner has deferred creating the sender inbox and supplying webinar dates/details. No fictional events or attendees are seeded, and email signup remains unavailable until configured. With no event scheduled, the dialog explains the optional announcement list; it never promises a dated reservation. With a scheduled event, it instead registers that specific event. Name and email are required; phone is optional. Event registration does not subscribe someone to other marketing or book consulting.
+The sender inbox and confirmed webinar dates/details remain unconfigured; the proposed programme above does not enable email delivery or registration. No fictional events or attendees are seeded, and email signup remains unavailable until configured. With no event scheduled, the dialog explains the optional announcement list; it never promises a dated reservation. With a scheduled event, it instead registers that specific event. Name and email are required; phone is optional. Event registration does not subscribe someone to other marketing or book consulting.
 
 ## Schedule and attendance administration
 
@@ -25,7 +56,7 @@ Migration `supabase/migrations/20261228050954_webinar_schedule_registration.sql`
 
 ### Webinar manager
 
-Sign in with an existing Pact administrator account, open Help > Webinars and choose **Manage webinars · admin** below the join button. The manager also opens at `/?module=webinar-admin`, or from the private Review Desk. Ordinary visitors do not see the management link, and opening its URL without admin access shows a locked screen.
+Sign in with an existing Pact administrator account, open Connect > Webinars and choose **Manage webinars · admin** below the join button. The manager also opens at `/?module=webinar-admin`, or from the private Review Desk. Ordinary visitors do not see the management link, and opening its URL without admin access shows a locked screen.
 
 On desktop the page has a session list on the left and registrations/attendance on the right; mobile stacks the same cards. The top shows the two public totals and a **Create webinar** button. The inline editor contains a title, start/end date and time pickers, an IANA time zone, private HTTPS meeting link and draft/scheduled/completed/cancelled status.
 

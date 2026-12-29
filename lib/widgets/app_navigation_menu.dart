@@ -279,10 +279,11 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
           key: ValueKey('help-${topic.name}'),
           style: TextButton.styleFrom(
             foregroundColor: PactBrand.navy,
-            alignment: Alignment.topLeft,
+            alignment: Alignment.centerLeft,
+            minimumSize: const Size(0, 52),
             padding: EdgeInsets.symmetric(
-              horizontal: MediaQuery.sizeOf(context).width < 700 ? 10 : 17,
-              vertical: 13,
+              horizontal: MediaQuery.sizeOf(context).width < 700 ? 12 : 16,
+              vertical: 16,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(36),
@@ -309,8 +310,9 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                 PublicHelpTopic.partners => 'Partner with us',
               },
               textAlign: TextAlign.left,
-              style: const TextStyle(
-                fontSize: 14,
+              style: TextStyle(
+                fontSize: MediaQuery.sizeOf(context).width < 700 ? 14 : 16,
+                height: 1.25,
                 fontWeight: FontWeight.w700,
                 color: PactBrand.navy,
               ),
@@ -351,30 +353,45 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
               onPressed: _dashboardComingSoon(destination)
                   ? null
                   : () => _open(context, destination),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _DropdownTitle(
+              child: SizedBox(
+                height: MediaQuery.sizeOf(context).width < 700 ? 68 : 44,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: _DropdownTitle(
                     child: SiteCopyText(
                       'navigation.${destination.name}',
                       _label(destination),
-                      style: const TextStyle(
-                        fontSize: 14,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: MediaQuery.sizeOf(context).width < 700
+                            ? 14
+                            : 16,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                  if (_dashboardComingSoon(destination))
-                    const Padding(
-                      padding: EdgeInsets.only(top: 6),
-                      child: Text(
-                        dashboardComingSoon,
-                        style: TextStyle(fontSize: 11),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
+            if (_dashboardComingSoon(destination))
+              SizedBox(
+                height: 36,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: MediaQuery.sizeOf(context).width < 700
+                        ? 12
+                        : 16,
+                  ),
+                  child: const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      dashboardComingSoon,
+                      style: TextStyle(fontSize: 13),
+                    ),
+                  ),
+                ),
+              ),
             for (final link in switch (destination) {
               _ when _dashboardComingSoon(destination) =>
                 <AppNavigationDestination>[],
@@ -411,8 +428,10 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                   alignment: Alignment.centerLeft,
                   foregroundColor: PactBrand.navy,
                   minimumSize: const Size(0, 36),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: MediaQuery.sizeOf(context).width < 700
+                        ? 12
+                        : 16,
                     vertical: 4,
                   ),
                   overlayColor: PactBrand.lilac,
@@ -422,7 +441,7 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                     contentKey: 'copy.app_navigation_menu.m2',
                     literal: false,
                     _label(link),
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: 15),
                   ),
                 ),
               ),
@@ -494,6 +513,7 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
             onPressed: () => _open(context, AppNavigationDestination.profile),
             icon: Icon(
               Icons.person_outline_rounded,
+              size: 36,
               color: widget.dark ? Colors.white : const Color(0xFF161616),
             ),
           )
@@ -509,8 +529,8 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                   onTap: () => _open(context, AppNavigationDestination.profile),
                   customBorder: const CircleBorder(),
                   child: Container(
-                    width: 38,
-                    height: 38,
+                    width: 50,
+                    height: 50,
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -521,7 +541,7 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
                       ),
                     ),
                     child: ProfilePhoto(
-                      size: 32,
+                      size: 44,
                       photoUrl: snapshot.data?.photoUrl ?? '',
                     ),
                   ),
@@ -607,7 +627,10 @@ class AppNavigationPill extends StatelessWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 240),
               curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
+              padding: EdgeInsets.symmetric(
+                horizontal: MediaQuery.sizeOf(context).width < 700 ? 12 : 16,
+                vertical: 16,
+              ),
               decoration: BoxDecoration(
                 color: selected ? PactBrand.lilac : Colors.transparent,
                 borderRadius: BorderRadius.circular(36),

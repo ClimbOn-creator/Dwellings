@@ -48,7 +48,7 @@ class PactAuthSurface extends StatelessWidget {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 52),
+          minimumSize: const Size(0, 72),
           foregroundColor: const Color(0xFF292737),
           side: const BorderSide(color: Color(0xFFE4E1EC)),
           shape: RoundedRectangleBorder(
@@ -166,12 +166,12 @@ class PactAuthSurface extends StatelessWidget {
                   offset: const Offset(0, -26),
                   child: Container(
                     width: double.infinity,
-                    constraints: const BoxConstraints(maxWidth: 1100),
+                    constraints: const BoxConstraints(maxWidth: 1040),
                     margin: EdgeInsets.symmetric(horizontal: wide ? 40 : 0),
                     padding: EdgeInsets.fromLTRB(
-                      wide ? 44 : 26,
-                      wide ? 40 : 30,
-                      wide ? 44 : 26,
+                      wide ? 68 : 30,
+                      wide ? 56 : 38,
+                      wide ? 68 : 30,
                       18 + MediaQuery.paddingOf(context).bottom,
                     ),
                     decoration: BoxDecoration(
@@ -187,82 +187,7 @@ class PactAuthSurface extends StatelessWidget {
                             ]
                           : null,
                     ),
-                    child: wide
-                        ? Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    4,
-                                    18,
-                                    60,
-                                    24,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Icon(
-                                        Icons.blur_on_rounded,
-                                        size: 38,
-                                        color: Color(0xFF6255DC),
-                                      ),
-                                      const SizedBox(height: 24),
-                                      const Text(
-                                        'A place for\nwhat comes next.',
-                                        style: TextStyle(
-                                          fontSize: 34,
-                                          height: 1.15,
-                                          letterSpacing: -1,
-                                          color: Color(0xFF292737),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 18),
-                                      const Text(
-                                        'Your workspace, your people, your next opportunity. Connected on every screen.',
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          height: 1.7,
-                                          color: Color(0xFF777584),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 34),
-                                      Container(
-                                        padding: const EdgeInsets.all(16),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFF6F4FF),
-                                          borderRadius: BorderRadius.circular(
-                                            18,
-                                          ),
-                                        ),
-                                        child: const Row(
-                                          children: [
-                                            Icon(
-                                              Icons.devices_rounded,
-                                              color: Color(0xFF6255DC),
-                                            ),
-                                            SizedBox(width: 12),
-                                            Expanded(
-                                              child: Text(
-                                                'One account. Phone to desktop.',
-                                                style: TextStyle(
-                                                  fontSize: 13,
-                                                  color: Color(0xFF6255DC),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Expanded(child: form),
-                            ],
-                          )
-                        : form,
+                    child: form,
                   ),
                 ),
               ],

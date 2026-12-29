@@ -4,7 +4,7 @@ import '../models/consulting_package_content.dart';
 import '../services/site_content_service.dart';
 import '../theme/pact_brand.dart';
 import 'site_copy_text.dart';
-import 'consultation_booking_controls.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const _packages = [
   (
@@ -46,36 +46,36 @@ Widget _packageCopy(String key, {double size = 16, FontWeight? weight}) =>
       ),
     );
 
-Future<void> _openBooking(BuildContext context) => showDialog<void>(
-  context: context,
-  builder: (context) => Dialog(
-    insetPadding: const EdgeInsets.all(16),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 760),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                tooltip: 'Close',
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
-              ),
-            ),
-            const _BookingDetails(),
-          ],
-        ),
-      ),
-    ),
-  ),
+Future<bool> openConsultationCalendar(Uri event) => launchUrl(
+  event,
+  mode: LaunchMode.externalApplication,
+  webOnlyWindowName: '_blank',
 );
 
 /// Package comparison followed by one clear invitation to book a conversation.
 class CalBookingPanel extends StatelessWidget {
-  const CalBookingPanel({super.key});
+  const CalBookingPanel({
+    super.key,
+    this.openCalendar = openConsultationCalendar,
+  });
+  final Future<bool> Function(Uri) openCalendar;
+
+  Future<void> _openCalendar(BuildContext context) async {
+    final event = CalBookingConfig.event;
+    try {
+      if (event == null || !await openCalendar(event)) {
+        throw StateError('Calendar unavailable');
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('The calendar could not open. Please try again.'),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -136,7 +136,7 @@ class CalBookingPanel extends StatelessWidget {
           const SizedBox(height: 40),
           FilledButton(
             key: const ValueKey('consulting-chat-button'),
-            onPressed: () => _openBooking(context),
+            onPressed: () => _openCalendar(context),
             style: FilledButton.styleFrom(
               backgroundColor: PactBrand.navy,
               foregroundColor: Colors.white,
@@ -156,6 +156,18 @@ class CalBookingPanel extends StatelessWidget {
                 color: Colors.white,
               ),
             ),
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: SiteContentService.editing,
+            builder: (context, editing, _) => editing
+                ? const Padding(
+                    padding: EdgeInsets.only(top: 20),
+                    child: SiteCopyText(
+                      CalBookingConfig.contentKey,
+                      CalBookingConfig.bundledUrl,
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       );
@@ -251,96 +263,6 @@ class _PackageCard extends StatelessWidget {
           ),
         ),
       ],
-    ),
-  );
-}
-
-/// Public invitation; all booking actions use the authenticated server gate.
-class _BookingDetails extends StatelessWidget {
-  const _BookingDetails();
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<int>(
-    valueListenable: SiteContentService.revision,
-    builder: (context, _, _) => ValueListenableBuilder<bool>(
-      valueListenable: SiteContentService.editing,
-      builder: (context, editing, _) {
-        final event = CalBookingConfig.event;
-        return Container(
-          key: const ValueKey('cal-booking-panel'),
-          padding: EdgeInsets.all(
-            MediaQuery.sizeOf(context).width < 600 ? 28 : 56,
-          ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                PactBrand.white.withValues(alpha: .94),
-                PactBrand.blueWash.withValues(alpha: .88),
-                PactBrand.lilac.withValues(alpha: .55),
-              ],
-            ),
-            border: Border.all(color: PactBrand.white.withValues(alpha: .8)),
-            borderRadius: BorderRadius.circular(28),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SiteCopyText(
-                'consulting.booking.title',
-                'Let’s talk about your next step.',
-                style: TextStyle(
-                  fontFamily: 'PactInter',
-                  fontSize: 30,
-                  color: PactBrand.navy,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 20),
-              if (event != null) ...[
-                const SiteCopyText(
-                  'consulting.booking.intro',
-                  'Start with a free 30-minute introduction. Then explore a follow-up advisory package or have Pactus lead your business acquisition. We’ll discuss the right fit, scope and availability together.',
-                  style: TextStyle(
-                    fontFamily: 'PactInter',
-                    fontSize: 18,
-                    height: 1.6,
-                    color: PactBrand.navy,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                const ConsultationBookingControls(),
-              ] else
-                const SiteCopyText(
-                  'consulting.booking.pending',
-                  'Online appointments will be available here soon.',
-                  style: TextStyle(
-                    fontSize: 18,
-                    height: 1.6,
-                    color: PactBrand.navy,
-                  ),
-                ),
-              if (editing) ...[
-                const SizedBox(height: 24),
-                const Text(
-                  'Calendar reference · booking is controlled by the private server gate',
-                  style: TextStyle(color: PactBrand.navy),
-                ),
-                const SiteCopyText(
-                  CalBookingConfig.contentKey,
-                  CalBookingConfig.bundledUrl,
-                  style: TextStyle(fontSize: 16, color: PactBrand.navy),
-                ),
-                if (event == null)
-                  const Text(
-                    'Use the consultant’s full event link: https://cal.com/username/event',
-                    style: TextStyle(color: PactBrand.navy),
-                  ),
-              ],
-            ],
-          ),
-        );
-      },
     ),
   );
 }

@@ -57,7 +57,10 @@ void main() {
           findsNothing,
         );
         expect(find.byType(WebinarSignupForm), findsNothing);
-        expect(find.text('06'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('webinar-programme-first-90-days')),
+          findsOneWidget,
+        );
         expect(find.text('What can a webinar help you do?'), findsOneWidget);
         final photo = find.byKey(const ValueKey('webinar-explanation-photo'));
         final words = find.byKey(const ValueKey('webinar-explanation-copy'));
