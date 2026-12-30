@@ -36,7 +36,6 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
   final _sort = <String, Map<String, String>>{};
   final _recent = <String, String>{};
   String? _hovered, _focused, _owner, _limitMessage;
-  bool _helpOpen = false;
   DiscoverQuestion get q => discoverQuestion(widget.screenId);
   LearningProfileController get c => widget.controller;
   static const track = LearningTrack.buying;
@@ -60,7 +59,6 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
       _hovered = null;
       _focused = null;
       _limitMessage = null;
-      _helpOpen = false;
     }
     if (mounted) setState(() {});
   }
@@ -161,17 +159,10 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
     color: Colors.white,
     child: LayoutBuilder(
       builder: (context, bounds) {
-        final inlineHelp = bounds.maxWidth >= 1040;
-        return Row(
+        final inset = bounds.maxWidth < 600 ? 20.0 : 36.0;
+        return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_helpOpen && inlineHelp) ...[
-              SizedBox(
-                width: 350,
-                child: _article(() => setState(() => _helpOpen = false)),
-              ),
-              const VerticalDivider(width: 1, color: Color(0xFFD2E3E5)),
-            ],
             Expanded(
               child: Scrollbar(
                 controller: _scroll,
@@ -179,7 +170,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                   controller: _scroll,
                   key: const Key('discover-question-scroll'),
                   padding: EdgeInsets.symmetric(
-                    horizontal: bounds.maxWidth < 600 ? 20 : 36,
+                    horizontal: inset,
                     vertical: 24,
                   ),
                   child: Center(
@@ -260,7 +251,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                                   backgroundColor: const Color(0xFFFC643D),
                                   foregroundColor: _ink,
                                 ),
-                                onPressed: () => _openHelp(inlineHelp),
+                                onPressed: _openHelp,
                                 icon: const Icon(Icons.question_mark, size: 26),
                               ),
                             ],
@@ -308,7 +299,16 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                                 child: _notice(message),
                               ),
                             const SizedBox(height: 22),
-                            _explanation(),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 120),
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: _explanation(),
+                                ),
+                              ),
+                            ),
                           ],
                           if (q.always.isNotEmpty &&
                               (q.kind != DiscoverQuestionKind.sort ||
@@ -317,9 +317,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                               padding: const EdgeInsets.only(top: 22),
                               child: copy('${q.copyPrefix}.always', q.always),
                             ),
-                          const SizedBox(height: 36),
-                          const Divider(color: Color(0xFFD9E5E6)),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 24),
                           const Text(
                             'Profile answers are private and optional. Quick checks are for learning, not a readiness score.',
                             style: TextStyle(
@@ -327,67 +325,16 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                               fontSize: 13,
                             ),
                           ),
-                          const SizedBox(height: 20),
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              OutlinedButton(
-                                onPressed: discoverQuestions.indexOf(q) > 0
-                                    ? () => widget.onNavigate(
-                                        discoverQuestions[discoverQuestions
-                                                    .indexOf(q) -
-                                                1]
-                                            .id,
-                                      )
-                                    : null,
-                                child: const Text('Back'),
-                              ),
-                              Text(
-                                '${discoverQuestions.indexOf(q) + 1} / ${discoverQuestions.length}',
-                                style: const TextStyle(
-                                  color: Color(0xFF546B70),
-                                ),
-                              ),
-                              if (c.dirty(track))
-                                TextButton(
-                                  onPressed: c.busy(track)
-                                      ? null
-                                      : () => c.save(track),
-                                  child: const Text('Save answers'),
-                                ),
-                              FilledButton(
-                                key: const Key('discover-continue'),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: _teal,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 24,
-                                    vertical: 18,
-                                  ),
-                                ),
-                                onPressed:
-                                    c.busy(track) ||
-                                        (!c.ready(track) &&
-                                            (q.kind ==
-                                                    DiscoverQuestionKind
-                                                        .profile ||
-                                                q.kind ==
-                                                    DiscoverQuestionKind
-                                                        .reflection))
+                          if (c.dirty(track))
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton(
+                                onPressed: c.busy(track)
                                     ? null
-                                    : _continue,
-                                child: Text(
-                                  q.kind == DiscoverQuestionKind.summary
-                                      ? 'Continue to Prepare'
-                                      : 'Continue',
-                                ),
+                                    : () => c.save(track),
+                                child: const Text('Save answers'),
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 30),
+                            ),
                         ],
                       ),
                     ),
@@ -395,11 +342,76 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                 ),
               ),
             ),
+            _navigationFooter(inset),
           ],
         );
       },
     ),
   );
+
+  Widget _navigationFooter(double inset) {
+    final index = discoverQuestions.indexOf(q);
+    final needsProfile =
+        q.kind == DiscoverQuestionKind.profile ||
+        q.kind == DiscoverQuestionKind.reflection;
+    return DecoratedBox(
+      key: const Key('discover-navigation-footer'),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Color(0xFFD9E5E6))),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: inset, vertical: 12),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                OutlinedButton(
+                  onPressed: index > 0
+                      ? () => widget.onNavigate(discoverQuestions[index - 1].id)
+                      : null,
+                  child: const Text('Back'),
+                ),
+                Flexible(
+                  child: Text(
+                    '${index + 1} / ${discoverQuestions.length}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Color(0xFF546B70)),
+                  ),
+                ),
+                Flexible(
+                  flex: 3,
+                  child: FilledButton(
+                    key: const Key('discover-continue'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _teal,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                    onPressed:
+                        c.busy(track) || (needsProfile && !c.ready(track))
+                        ? null
+                        : _continue,
+                    child: Text(
+                      q.kind == DiscoverQuestionKind.summary
+                          ? 'Continue to Prepare'
+                          : 'Continue',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _answers() => LayoutBuilder(
     builder: (context, bounds) {
@@ -859,37 +871,39 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
     }
   }
 
-  void _openHelp(bool inline) {
-    if (inline) {
-      setState(() => _helpOpen = !_helpOpen);
-      return;
-    }
+  void _openHelp() {
+    final question = q;
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Close article',
-      barrierColor: Colors.black38,
-      pageBuilder: (context, _, _) => Align(
-        alignment: Alignment.centerLeft,
-        child: Material(
-          child: SafeArea(
-            child: SizedBox(
-              width: MediaQuery.sizeOf(context).width.clamp(0, 440).toDouble(),
-              height: MediaQuery.sizeOf(context).height,
-              child: _article(() => Navigator.pop(context)),
+      barrierColor: const Color(0x700C252B),
+      transitionDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
+      pageBuilder: (context, _, _) => SafeArea(
+        minimum: const EdgeInsets.fromLTRB(44, 12, 12, 12),
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460, maxHeight: 840),
+            child: Material(
+              key: const Key('discover-reading-overlay'),
+              elevation: 18,
+              shadowColor: const Color(0x70133036),
+              borderRadius: BorderRadius.circular(22),
+              clipBehavior: Clip.antiAlias,
+              child: _DiscoverArticlePanel(
+                question: question,
+                onClose: () => Navigator.pop(context),
+                copy: copy,
+              ),
             ),
           ),
         ),
       ),
     );
   }
-
-  Widget _article(VoidCallback close) => _DiscoverArticlePanel(
-    key: ValueKey('article-${q.id}'),
-    question: q,
-    onClose: close,
-    copy: copy,
-  );
 }
 
 typedef _CopyBuilder =

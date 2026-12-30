@@ -102,26 +102,16 @@ void main() {
           find.text(discoverQuestionReferences['ownership-models']!),
           findsOneWidget,
         );
-        if (width > 1040) {
-          expect(
-            tester
-                .getRect(find.byKey(const Key('discover-article-scroll')))
-                .left,
-            lessThan(
-              tester
-                  .getRect(
-                    find.text(
-                      'Which ownership models would you be open to exploring?',
-                    ),
-                  )
-                  .left,
-            ),
-          );
-        }
+        final overlay = tester.getRect(
+          find.byKey(const Key('discover-reading-overlay')),
+        );
+        expect(overlay.right, greaterThan(width - 30));
+        expect(overlay.left, greaterThanOrEqualTo(44));
         final reading = find.byKey(const Key('discover-article-scroll'));
         await tester.drag(reading, const Offset(0, -500));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('discover-close-article')));
+        expect(find.byKey(const Key('discover-close-article')), findsOneWidget);
+        await tester.tapAt(Offset(overlay.left / 2, 350));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('discover-article-scroll')), findsNothing);
         expect(
@@ -152,6 +142,10 @@ void main() {
       final answer = find.byKey(
         const ValueKey('discover-answer-ownership-models-semi_absentee'),
       );
+      final next = find.byKey(const Key('discover-continue'));
+      final back = find.widgetWithText(OutlinedButton, 'Back');
+      final nextPosition = tester.getRect(next);
+      final backPosition = tester.getRect(back);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: const Offset(1, 1));
       await mouse.moveTo(tester.getCenter(answer));
@@ -160,6 +154,8 @@ void main() {
         find.text(discoverQuestion('ownership-models').answers[2].explanation),
         findsOneWidget,
       );
+      expect(tester.getRect(next), nextPosition);
+      expect(tester.getRect(back), backPosition);
       expect(c.profile(LearningTrack.buying).answers, isEmpty);
       await tester.tap(answer);
       await tester.pumpAndSettle();
@@ -167,6 +163,8 @@ void main() {
         c.profile(LearningTrack.buying).choices('discover.ownership_models'),
         ['semi_absentee'],
       );
+      expect(tester.getRect(next), nextPosition);
+      expect(tester.getRect(back), backPosition);
       await mouse.moveTo(const Offset(1, 1));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('discover-continue')));
