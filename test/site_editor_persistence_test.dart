@@ -1,3 +1,4 @@
+import 'package:dwelling_iq/widgets/discover_question_journey.dart';
 import 'package:dwelling_iq/widgets/learning_reading_passage.dart';
 import 'package:dwelling_iq/services/learning_profile_service.dart';
 import 'package:dwelling_iq/widgets/webinar_learning_sections.dart';
@@ -458,6 +459,55 @@ void main() {
       expect(rendered, ownerCopy);
       expect(find.text('Our saved priorities question'), findsOneWidget);
       expect(SiteContentService.published(bodyKey), ownerCopy);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      controller.dispose();
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
+    'question-led reading help retains published article and canonical question edits',
+    (tester) async {
+      tester.view.physicalSize = const Size(1300, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const articleKey =
+          'learning.curriculum.buying.discover.ownership-models.body';
+      published[articleKey] =
+          'Our published ownership article survives the question-led redesign.';
+      published['learning.question.discover.ownership_models.title'] =
+          'Our saved ownership question';
+      await tester.runAsync(SiteContentService.initialize);
+      final controller = LearningProfileController(
+        SupabaseLearningProfileRepository(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DiscoverQuestionJourney(
+              controller: controller,
+              screenId: 'ownership-models',
+              onNavigate: (_) {},
+              onPrepare: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Our saved ownership question'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('discover-reading-help')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Our published ownership article survives the question-led redesign.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        SiteContentService.published(articleKey),
+        'Our published ownership article survives the question-led redesign.',
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       controller.dispose();

@@ -1,3 +1,4 @@
+import '../models/discover_question_journey.dart';
 import 'profile_page.dart';
 import '../services/pika_visibility.dart';
 import '../services/nova_training_controller.dart';
@@ -145,6 +146,7 @@ class _LearningDashboardWorkspaceState
   LearningTrack? _track;
   int _trackRevision = 0;
   String? _lessonId;
+  String? _discoverQuestionId;
   late final LearningProfileController _profile;
   final _sidebarScroll = ScrollController();
   final _railScroll = ScrollController();
@@ -320,13 +322,31 @@ class _LearningDashboardWorkspaceState
     ),
   );
 
-  List<LearningLesson> _lessons(LearningView tab) =>
-      lessonsFor(_track ?? LearningTrack.buying, tab.name);
+  List<LearningLesson> _lessons(LearningView tab) {
+    if (tab == LearningView.discover &&
+        (_track ?? LearningTrack.buying) == LearningTrack.buying) {
+      return [
+        for (final stop in discoverStops)
+          LearningLesson(stop.id, stop.title, '', ''),
+      ];
+    }
+    return lessonsFor(_track ?? LearningTrack.buying, tab.name);
+  }
+
+  void _showDiscoverQuestion(String id) {
+    setState(() {
+      view = LearningView.discover;
+      _discoverQuestionId = id;
+      _lessonId = discoverQuestion(id).stopId;
+    });
+  }
 
   void _showLesson(LearningView tab, String id) {
     setState(() {
       view = tab;
       _lessonId = id;
+      if (tab == LearningView.discover)
+        _discoverQuestionId = discoverFirstQuestion(id);
     });
   }
 
@@ -363,6 +383,7 @@ class _LearningDashboardWorkspaceState
       _track = track;
       view = LearningView.discover;
       _lessonId = null;
+      _discoverQuestionId = null;
     });
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString('learning.selectedTrack', track.name);
@@ -613,6 +634,7 @@ class _LearningDashboardWorkspaceState
     setState(() {
       view = next;
       _lessonId = null;
+      _discoverQuestionId = null;
     });
   }
 
@@ -826,29 +848,7 @@ class _LearningDashboardWorkspaceState
                             ),
                             children: [
                               for (final lesson in _lessons(tab))
-                                ListTile(
-                                  key: ValueKey(
-                                    'learning-subsection-${tab.name}-${lesson.id}',
-                                  ),
-                                  dense: true,
-                                  selected:
-                                      view == tab &&
-                                      (_lessonId ?? _lessons(tab).first.id) ==
-                                          lesson.id,
-                                  selectedTileColor: _selectedSidebarColor,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  title: Text(
-                                    lesson.title,
-                                    style: const TextStyle(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  onTap: () => _showLesson(tab, lesson.id),
-                                ),
+                                _sidebarLesson(tab, lesson),
                             ],
                           )
                         else
@@ -884,6 +884,71 @@ class _LearningDashboardWorkspaceState
       ),
     ),
   );
+
+  Widget _sidebarLesson(LearningView tab, LearningLesson lesson) {
+    final journey =
+        tab == LearningView.discover &&
+        (_track ?? LearningTrack.buying) == LearningTrack.buying;
+    final selected =
+        view == tab && (_lessonId ?? _lessons(tab).first.id) == lesson.id;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          key: ValueKey('learning-subsection-${tab.name}-${lesson.id}'),
+          dense: true,
+          selected: selected,
+          selectedTileColor: _selectedSidebarColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          title: journey
+              ? copy(
+                  'learning.discover.stop.${lesson.id}.title',
+                  lesson.title,
+                  size: 13,
+                  weight: FontWeight.w700,
+                  color: Colors.black,
+                )
+              : Text(
+                  lesson.title,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+          onTap: () => _showLesson(tab, lesson.id),
+        ),
+        if (journey && selected)
+          for (final question in discoverQuestions.where(
+            (q) => q.stopId == lesson.id,
+          ))
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: ListTile(
+                key: ValueKey('learning-discover-question-${question.id}'),
+                dense: true,
+                selected:
+                    question.id ==
+                    (_discoverQuestionId ?? discoverFirstQuestion(lesson.id)),
+                selectedTileColor: _selectedSidebarColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                title: copy(
+                  '${question.copyPrefix}.screenTitle',
+                  question.title,
+                  size: 12,
+                  weight: FontWeight.w600,
+                  color: Colors.black,
+                ),
+                onTap: () => _showDiscoverQuestion(question.id),
+              ),
+            ),
+      ],
+    );
+  }
 
   Widget _compactNavigation() => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
@@ -979,6 +1044,10 @@ class _LearningDashboardWorkspaceState
             ? LearningTrackLesson(
                 key: ValueKey('learning-workspace-${view.name}-'),
                 profileController: _profile,
+                questionDriven: true,
+                questionId: _discoverQuestionId,
+                onQuestionChanged: _showDiscoverQuestion,
+                onPrepare: () => show(LearningView.prepare),
                 lessonId: _lessonId,
                 onNext: _nextLesson,
                 onResources: () => show(LearningView.resources),

@@ -65,12 +65,12 @@ void main() {
           lessThanOrEqualTo(tester.getRect(sidebar).right),
         );
         final finalLesson = find.byKey(
-          const ValueKey('learning-subsection-discover-ecosystem-and-team'),
+          const ValueKey('learning-subsection-discover-support-team'),
         );
         await tester.ensureVisible(finalLesson);
         await tester.tap(finalLesson);
         await tester.pumpAndSettle();
-        expect(find.text('Know who is on your side'), findsNWidgets(2));
+        expect(find.text('You find a listing with almost no details. What is the likely reason?'), findsOneWidget);
         await tester.ensureVisible(tabs.first);
         await tester.tap(tabs.first);
         await tester.pumpAndSettle();

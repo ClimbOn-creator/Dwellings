@@ -1,3 +1,5 @@
+import '../models/discover_question_journey.dart';
+import 'discover_question_journey.dart';
 import '../models/learning_curriculum.dart';
 import '../services/learning_profile_service.dart';
 import 'learning_lesson_template.dart';
@@ -18,6 +20,10 @@ class LearningTrackLesson extends StatelessWidget {
     this.lessonId,
     this.onNext,
     this.onResources,
+    this.questionDriven = false,
+    this.questionId,
+    this.onQuestionChanged,
+    this.onPrepare,
   });
 
   final LearningTrack track;
@@ -25,6 +31,10 @@ class LearningTrackLesson extends StatelessWidget {
   final bool videoOnLeft;
   final LearningProfileController? profileController;
   final String? lessonId;
+  final bool questionDriven;
+  final String? questionId;
+  final ValueChanged<String>? onQuestionChanged;
+  final VoidCallback? onPrepare;
   final VoidCallback? onNext, onResources;
 
   bool get _brandDiscover => section == 'discover';
@@ -44,6 +54,17 @@ class LearningTrackLesson extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (profileController != null &&
+        questionDriven &&
+        track == LearningTrack.buying &&
+        section == 'discover') {
+      return DiscoverQuestionJourney(
+        controller: profileController!,
+        screenId: questionId ?? discoverFirstQuestion(lessonId),
+        onNavigate: onQuestionChanged ?? (_) {},
+        onPrepare: onPrepare ?? () {},
+      );
+    }
     if (profileController != null) {
       final lessons = lessonsFor(track, section);
       final lesson = lessons.firstWhere(

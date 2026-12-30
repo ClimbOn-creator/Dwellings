@@ -38,9 +38,7 @@ void main() {
         expect(expandedWidth, lessThanOrEqualTo(width * .32));
         final expandedReading = tester.getSize(reading).width;
         final selected = tester.widget<ListTile>(
-          find.byKey(
-            const ValueKey('learning-subsection-discover-ownership-pathways'),
-          ),
+          find.byKey(const ValueKey('learning-subsection-discover-why-own')),
         );
         expect(selected.selected, isTrue);
         expect(selected.selectedTileColor, const Color(0xFFD6D7DA));
@@ -50,10 +48,12 @@ void main() {
         expect(tester.getSize(reading).width, greaterThan(expandedReading));
         await tester.tap(find.byTooltip('Discover'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Start with your reasons'));
+        await tester.tap(find.text('Why own a business?').last);
         await tester.pumpAndSettle();
         expect(
-          find.text('What motivates you to explore business ownership?'),
+          find.text(
+            'Three people are thinking about buying a business. Who sounds most like you?',
+          ),
           findsOneWidget,
         );
         expect(tester.getSize(sidebar).width, 72);

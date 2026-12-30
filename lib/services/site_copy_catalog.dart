@@ -1,3 +1,4 @@
+import '../models/discover_question_journey.dart';
 import '../models/learning_curriculum.dart';
 import '../models/consulting_content.dart';
 import '../models/home_pitch_content.dart';
@@ -3683,6 +3684,7 @@ final siteCopyCatalog = Map<String, String>.unmodifiable({
   ..._baseSiteCopyCatalog,
   ...homeSectionCopy,
   ...learningCurriculumCopy,
+  ...discoverJourneyCopy,
 });
 final siteCopyIdsByDefault = <String, String>{
   'Sign in to restore your calculator, saved analyses and selected team.':
@@ -3690,6 +3692,8 @@ final siteCopyIdsByDefault = <String, String>{
   for (final entry in _baseSiteCopyCatalog.entries)
     if (entry.value.isNotEmpty) entry.value: entry.key,
   for (final entry in learningCurriculumCopy.entries)
+    if (entry.value.isNotEmpty) entry.value: entry.key,
+  for (final entry in discoverJourneyCopy.entries)
     if (entry.value.isNotEmpty) entry.value: entry.key,
   for (final entry in homeSectionCopy.entries)
     if (entry.value.isNotEmpty) entry.value: entry.key,
