@@ -2,6 +2,8 @@
 
 Use `lib/models/learning_curriculum.dart` to add lessons and prompts. The dashboard renders them through `LearningLessonTemplate`; desktop navigation expands each stage into lessons and scrolls independently, while compact screens have a lesson picker. This first implementation adapts the supplied eight-page Discover buyer document into ten lessons with nine structured questions. Other stages and tracks have an overview and a reflection scaffold for their own curriculum.
 
+The desktop sidebar can collapse to a 72-pixel icon rail or resize between 216 pixels and the smaller of 360 pixels or 32% of the workspace width. A grey highlight identifies the selected lesson. Drag the divider, use the collapse/expand buttons, or double-click the divider to reset its width. The chosen width remains while browsing the current workspace.
+
 The reading surface is white. Questions appear between passages of the lesson body inside still, scalable glass bubbles with varied rounded silhouettes. Account controls sit in the desktop sidebar rather than a full-width top strip. The reading layout divides the current published body for display only: it keeps its original permanent copy key and never writes fragments back to the database. Optional question bridges use `learning.question.<question-id>.context` copy slots.
 
 ## Copy this structure for each stage

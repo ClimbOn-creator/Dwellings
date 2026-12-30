@@ -1,3 +1,7 @@
+import 'profile_page.dart';
+import '../services/pika_visibility.dart';
+import '../services/nova_training_controller.dart';
+import '../widgets/calculator_help_sidebar.dart';
 import '../models/learning_curriculum.dart';
 import '../services/learning_profile_service.dart';
 import '../theme/pact_brand.dart';
@@ -143,6 +147,178 @@ class _LearningDashboardWorkspaceState
   String? _lessonId;
   late final LearningProfileController _profile;
   final _sidebarScroll = ScrollController();
+  final _railScroll = ScrollController();
+  bool _sidebarCollapsed = false;
+  double _sidebarWidth = 232;
+  double _sidebarDragWidth = 232;
+  static const _selectedSidebarColor = Color(0xFFD6D7DA);
+
+  void _toggleSidebar() =>
+      setState(() => _sidebarCollapsed = !_sidebarCollapsed);
+
+  void _resizeSidebar(double delta, double maximum) {
+    setState(() {
+      _sidebarDragWidth = (_sidebarDragWidth + delta)
+          .clamp(72, maximum)
+          .toDouble();
+      _sidebarCollapsed = _sidebarDragWidth < 144;
+      if (!_sidebarCollapsed) {
+        _sidebarWidth = _sidebarDragWidth.clamp(216, maximum).toDouble();
+      }
+    });
+  }
+
+  Widget _sidebarHandle(double maximum) => Semantics(
+    label: 'Resize Learning sidebar',
+    value: _sidebarCollapsed
+        ? 'Collapsed'
+        : '${_sidebarWidth.clamp(216, maximum).round()} pixels',
+    increasedValue:
+        '${(_sidebarCollapsed ? 232 : _sidebarWidth + 16).clamp(216, maximum).round()} pixels',
+    decreasedValue: _sidebarCollapsed || _sidebarWidth <= 216
+        ? 'Collapsed'
+        : '${(_sidebarWidth.clamp(216, maximum) - 16).clamp(216, maximum).round()} pixels',
+    onIncrease: () {
+      _sidebarDragWidth = _sidebarCollapsed ? 216 : _sidebarWidth;
+      _resizeSidebar(16, maximum);
+    },
+    onDecrease: () {
+      _sidebarDragWidth = _sidebarCollapsed
+          ? 72
+          : (_sidebarWidth <= 216
+                ? 144
+                : _sidebarWidth.clamp(216, maximum).toDouble());
+      _resizeSidebar(-16, maximum);
+    },
+    child: Tooltip(
+      message: 'Drag to resize the sidebar. Double-click to reset.',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.resizeLeftRight,
+        child: GestureDetector(
+          key: const Key('learning-sidebar-resize'),
+          behavior: HitTestBehavior.opaque,
+          onDoubleTap: () => setState(() {
+            _sidebarCollapsed = false;
+            _sidebarWidth = 232;
+          }),
+          onHorizontalDragStart: (_) => _sidebarDragWidth = _sidebarCollapsed
+              ? 72
+              : _sidebarWidth.clamp(216, maximum).toDouble(),
+          onHorizontalDragUpdate: (details) =>
+              _resizeSidebar(details.delta.dx, maximum),
+          child: SizedBox(
+            width: 10,
+            child: Center(
+              child: Container(
+                width: 4,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF9D9EA5),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _sidebarRail() => Container(
+    key: const Key('learning-sidebar'),
+    width: 72,
+    decoration: const BoxDecoration(gradient: PactBrand.learningGradient),
+    child: Material(
+      color: Colors.transparent,
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          IconButton(
+            key: const Key('learning-sidebar-expand'),
+            tooltip: 'Expand sidebar',
+            onPressed: _toggleSidebar,
+            icon: const Icon(
+              Icons.keyboard_double_arrow_right,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: Scrollbar(
+              controller: _railScroll,
+              child: SingleChildScrollView(
+                controller: _railScroll,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  children: [
+                    for (final tab in _tabs)
+                      Container(
+                        margin: const EdgeInsets.symmetric(vertical: 4),
+                        decoration: BoxDecoration(
+                          color: view == tab ? _selectedSidebarColor : null,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: LearningView.teaching.contains(tab)
+                            ? PopupMenuButton<String>(
+                                tooltip: tab.label,
+                                icon: Icon(tab.icon, color: Colors.black),
+                                onSelected: (id) => _showLesson(tab, id),
+                                itemBuilder: (_) => [
+                                  for (final lesson in _lessons(tab))
+                                    PopupMenuItem(
+                                      value: lesson.id,
+                                      child: Text(
+                                        lesson.title,
+                                        style: const TextStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              )
+                            : IconButton(
+                                tooltip: tab.label,
+                                onPressed: () => show(tab),
+                                icon: Icon(tab.icon, color: Colors.black),
+                              ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (pikaAllowedOnPage(guide))
+            IconButton(
+              tooltip: 'Pika · guide to this page',
+              onPressed: () {
+                CalculatorHelpController.instance.close();
+                NovaTrainingController.instance.restoreDock();
+                NovaTrainingController.instance.startPage(guide);
+              },
+              icon: const Icon(Icons.help_outline, color: Colors.black),
+            ),
+          IconButton(
+            tooltip: 'Deal comparison quiz',
+            onPressed: _openQuiz,
+            icon: Icon(LearningView.quiz.icon, color: Colors.black),
+          ),
+          IconButton(
+            tooltip: BackendService.user == null ? 'Sign in' : 'My profile',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
+            ),
+            icon: const Icon(
+              Icons.person_outline,
+              color: Colors.black,
+              size: 30,
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    ),
+  );
 
   List<LearningLesson> _lessons(LearningView tab) =>
       lessonsFor(_track ?? LearningTrack.buying, tab.name);
@@ -325,6 +501,7 @@ class _LearningDashboardWorkspaceState
   void dispose() {
     _profile.dispose();
     _sidebarScroll.dispose();
+    _railScroll.dispose();
     auth?.cancel();
     clock?.cancel();
     if (eventChanges != null)
@@ -481,12 +658,22 @@ class _LearningDashboardWorkspaceState
               builder: (context, box) {
                 final compact = box.maxWidth < 900;
                 final sidebar = !compact && !_showingQuiz;
+                final maximumSidebarWidth = (box.maxWidth * .32)
+                    .clamp(232, 360)
+                    .toDouble();
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (sidebar) ...[
-                      _sidebar(),
-                      const VerticalDivider(width: 1, color: learningLine),
+                      if (_sidebarCollapsed)
+                        _sidebarRail()
+                      else
+                        _sidebar(
+                          _sidebarWidth
+                              .clamp(216, maximumSidebarWidth)
+                              .toDouble(),
+                        ),
+                      _sidebarHandle(maximumSidebarWidth),
                     ],
                     Expanded(
                       child: Column(
@@ -541,11 +728,11 @@ class _LearningDashboardWorkspaceState
     ),
   );
 
-  Widget _sidebar() => Material(
+  Widget _sidebar(double width) => Material(
     color: Colors.transparent,
     child: Container(
       key: const Key('learning-sidebar'),
-      width: 232,
+      width: width,
       decoration: const BoxDecoration(gradient: PactBrand.learningGradient),
       child: Material(
         color: Colors.transparent,
@@ -557,7 +744,25 @@ class _LearningDashboardWorkspaceState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const HomeBrandButton(size: 22, dark: false),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: HomeBrandButton(size: 22, dark: false),
+                        ),
+                      ),
+                      IconButton(
+                        key: const Key('learning-sidebar-collapse'),
+                        tooltip: 'Collapse sidebar',
+                        onPressed: _toggleSidebar,
+                        icon: const Icon(
+                          Icons.keyboard_double_arrow_left,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   copy(
                     'dashboard.header.learning',
@@ -630,9 +835,7 @@ class _LearningDashboardWorkspaceState
                                       view == tab &&
                                       (_lessonId ?? _lessons(tab).first.id) ==
                                           lesson.id,
-                                  selectedTileColor: Colors.white.withValues(
-                                    alpha: .65,
-                                  ),
+                                  selectedTileColor: _selectedSidebarColor,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -657,9 +860,7 @@ class _LearningDashboardWorkspaceState
                               color: Colors.black,
                             ),
                             selected: view == tab,
-                            selectedTileColor: Colors.white.withValues(
-                              alpha: .65,
-                            ),
+                            selectedTileColor: _selectedSidebarColor,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -700,7 +901,7 @@ class _LearningDashboardWorkspaceState
                 ),
               ),
               selected: view == v,
-              selectedColor: learningSelected,
+              selectedColor: _selectedSidebarColor,
               onSelected: (_) => show(v),
             ),
           ),
