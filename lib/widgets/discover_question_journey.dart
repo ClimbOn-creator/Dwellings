@@ -1,3 +1,4 @@
+import '../models/learning_curriculum.dart';
 import '../models/discover_question_references.dart';
 import 'package:flutter/material.dart';
 import '../models/discover_question_journey.dart';
@@ -81,9 +82,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
     }
     if (oldWidget.screenId != widget.screenId) {
       _editingProfile =
-          oldWidget.screenId == 'summary' &&
-          _stop == null &&
-          widget.screenId != 'summary';
+          oldWidget.screenId == 'summary' && widget.screenId != 'summary';
       _hovered = null;
       _focused = null;
       _limitMessage = null;
@@ -343,58 +342,73 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
     ),
   );
 
-  Widget _stopQuestions(DiscoverStop stop) {
-    final responseKey = stop.responseKey;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        copy('${stop.copyPrefix}.prompt', stop.prompt, size: 23, bold: true),
-        const SizedBox(height: 16),
-        _PrivateReflection(
-          key: ValueKey((c.repository.userId, responseKey)),
-          value: c.profile(track).note(responseKey),
-          hint: 'Write a private response (optional)',
-          enabled: c.ready(track) && !c.busy(track),
-          onChanged: (value) => c.answer(
-            track,
-            responseKey,
-            value,
-            'discover.journey.${stop.id}',
-          ),
-        ),
-        if (stop.check case final check?) ...[
-          const SizedBox(height: 24),
-          const Divider(),
-          const SizedBox(height: 16),
-          const Text(
-            'Quick check',
-            style: TextStyle(color: _teal, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
+  Widget _stopQuestions(DiscoverStop stop) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      copy('${stop.copyPrefix}.prompt', stop.prompt, size: 23, bold: true),
+      const SizedBox(height: 20),
+      for (final prompt in discoverStopPrompts[stop.id]!)
+        _choiceGroup(prompt, stop.id),
+    ],
+  );
+
+  Widget _choiceGroup(LearningPrompt prompt, String pageId) {
+    final selected = c.profile(track).choices(prompt.id);
+    final enabled = c.ready(track) && !c.busy(track);
+    final canAdd =
+        prompt.limit == 1 ||
+        selected.length < prompt.limit ||
+        prompt.choices.any(
+          (choice) => choice.exclusive && selected.contains(choice.id),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           copy(
-            '${stop.copyPrefix}.check.question',
-            check.question,
-            size: 19,
+            discoverPromptTitleKey(prompt),
+            prompt.title,
+            size: 17,
             bold: true,
           ),
-          const SizedBox(height: 8),
-          ExpansionTile(
-            key: ValueKey('discover-stop-check-${stop.id}'),
-            tilePadding: EdgeInsets.zero,
-            expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            title: const Text('Show suggested answer'),
+          const SizedBox(height: 4),
+          Text(
+            prompt.limit == 1 ? 'Choose one' : 'Choose up to ${prompt.limit}',
+            style: const TextStyle(color: Color(0xFF546B70)),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: copy(
-                  '${stop.copyPrefix}.check.feedback',
-                  check.feedback,
+              for (final choice in prompt.choices)
+                FilterChip(
+                  key: ValueKey('discover-choice-${prompt.id}-${choice.id}'),
+                  selected: selected.contains(choice.id),
+                  selectedColor: _wash,
+                  label: copy(
+                    'learning.question.${prompt.id}.option.${choice.id}',
+                    choice.label,
+                    size: 14,
+                  ),
+                  onSelected:
+                      enabled &&
+                          (canAdd ||
+                              selected.contains(choice.id) ||
+                              choice.exclusive)
+                      ? (_) => c.answer(
+                          track,
+                          prompt.id,
+                          prompt.toggle(selected, choice.id),
+                          'discover.journey.$pageId',
+                        )
+                      : null,
                 ),
-              ),
             ],
           ),
         ],
-      ],
+      ),
     );
   }
 
@@ -668,52 +682,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
   Widget _reflection() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _reflectionField(
-        'discover.personal_limits',
-        'limits',
-        'What are you not willing to contribute to a business?',
-        'For example: weekends, or relocating my family.',
-      ),
-      const SizedBox(height: 24),
-      _reflectionField(
-        'discover.three_year_picture',
-        'future',
-        'How do you see yourself 3 years from now?',
-        'A sentence is enough.',
-      ),
-    ],
-  );
-  Widget _reflectionField(
-    String id,
-    String slot,
-    String title,
-    String hint,
-  ) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      copy('learning.discover.reflection.$slot.title', title, bold: true),
-      const SizedBox(height: 10),
-      _PrivateReflection(
-        key: ValueKey('${c.repository.userId}-$id'),
-        value: c.profile(track).note(id),
-        hint: SiteContentService.text(
-          'learning.discover.reflection.$slot.hint',
-          hint,
-        ),
-        enabled: c.ready(track) && !c.busy(track),
-        onChanged: (value) =>
-            c.answer(track, id, value, 'discover.journey.limits-future'),
-      ),
-      if (c.profile(track).note(id).isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: copy(
-            'learning.discover.reflection.$slot.feedback',
-            slot == 'limits'
-                ? 'Knowing your limits is a good starting point. Use them to rule out businesses that would not fit you.'
-                : 'Keep this picture in mind. You can shape what you buy and how you run it so that it moves you in this direction.',
-          ),
-        ),
+      for (final prompt in discoverLimitsPrompts) _choiceGroup(prompt, q.id),
     ],
   );
 
@@ -787,6 +756,10 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
 
   Widget _summary() {
     final p = c.profile(track);
+    final mainPromptIds = discoverStopPrompts.values
+        .expand((prompts) => prompts)
+        .map((prompt) => prompt.id)
+        .toSet();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -795,39 +768,17 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
           style: TextStyle(color: _ink),
         ),
         const SizedBox(height: 18),
-        for (final screen in discoverQuestions.where(
-          (s) =>
-              s.profileKey != null || s.kind == DiscoverQuestionKind.reflection,
-        ))
-          ListTile(
-            key: ValueKey('discover-summary-${screen.id}'),
-            contentPadding: EdgeInsets.zero,
-            title: screen.profileLabel.isEmpty
-                ? const Text(
-                    'My limits and my 3-year picture',
-                    style: TextStyle(color: _ink, fontWeight: FontWeight.bold),
-                  )
-                : copy(
-                    '${screen.copyPrefix}.profileLabel',
-                    screen.profileLabel,
-                    bold: true,
-                  ),
-            subtitle: Text(
-              _summaryValue(screen, p),
-              style: const TextStyle(color: Color(0xFF546B70)),
-            ),
-            trailing: const Icon(Icons.edit_outlined, color: _teal, size: 20),
-            onTap: () => widget.onNavigate(screen.id),
-          ),
         for (final stop in discoverStops)
-          if (p.note(stop.responseKey).trim().isNotEmpty)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: copy('${stop.copyPrefix}.prompt', stop.prompt, bold: true),
-              subtitle: Text(p.note(stop.responseKey)),
-              trailing: const Icon(Icons.edit_outlined, color: _teal, size: 20),
-              onTap: () => widget.onNavigate(stop.id),
-            ),
+          for (final prompt in discoverStopPrompts[stop.id]!)
+            _summaryChoice(prompt, stop.id),
+        for (final prompt in discoverLimitsPrompts)
+          _summaryChoice(prompt, 'limits-future'),
+        for (final screen in discoverQuestions.where(
+          (screen) =>
+              screen.profileKey != null &&
+              !mainPromptIds.contains(screen.profileKey),
+        ))
+          _summaryChoice(screen.prompt, screen.id),
         const Divider(height: 36),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
@@ -850,26 +801,24 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
     );
   }
 
-  String _summaryValue(DiscoverQuestion screen, LearningProfile profile) {
-    final value = screen.kind == DiscoverQuestionKind.reflection
-        ? [
-            if (profile.note('discover.personal_limits').isNotEmpty)
-              'Limits: ${profile.note('discover.personal_limits')}',
-            if (profile.note('discover.three_year_picture').isNotEmpty)
-              '3-year picture: ${profile.note('discover.three_year_picture')}',
-          ].join('\n')
-        : profile
-              .choices(screen.profileKey!)
-              .map(
-                (id) =>
-                    screen.answers
-                        .where((a) => a.id == id)
-                        .firstOrNull
-                        ?.label ??
-                    'Previously saved preference',
-              )
-              .join(', ');
-    return value.isEmpty ? 'Not answered yet' : value;
+  Widget _summaryChoice(LearningPrompt prompt, String pageId) {
+    final selected = c.profile(track).choices(prompt.id);
+    final labels = [
+      for (final choice in prompt.choices)
+        if (selected.contains(choice.id))
+          SiteContentService.text(
+            'learning.question.${prompt.id}.option.${choice.id}',
+            choice.label,
+          ),
+    ];
+    return ListTile(
+      key: ValueKey('discover-summary-${prompt.id}'),
+      contentPadding: EdgeInsets.zero,
+      title: copy(discoverPromptTitleKey(prompt), prompt.title, bold: true),
+      subtitle: Text(labels.isEmpty ? 'Not answered yet' : labels.join(', ')),
+      trailing: const Icon(Icons.edit_outlined, color: _teal, size: 20),
+      onTap: () => widget.onNavigate(pageId),
+    );
   }
 
   Widget _notice(String text) => Container(
@@ -1137,48 +1086,4 @@ class _DiscoverArticlePanelState extends State<_DiscoverArticlePanel> {
       ],
     );
   }
-}
-
-class _PrivateReflection extends StatefulWidget {
-  const _PrivateReflection({
-    super.key,
-    required this.value,
-    required this.hint,
-    required this.enabled,
-    required this.onChanged,
-  });
-  final String value, hint;
-  final bool enabled;
-  final ValueChanged<String> onChanged;
-  @override
-  State<_PrivateReflection> createState() => _PrivateReflectionState();
-}
-
-class _PrivateReflectionState extends State<_PrivateReflection> {
-  late final _text = TextEditingController(text: widget.value);
-  @override
-  void didUpdateWidget(covariant _PrivateReflection oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (_text.text != widget.value) _text.text = widget.value;
-  }
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: _text,
-    enabled: widget.enabled,
-    maxLength: 800,
-    minLines: 3,
-    maxLines: 5,
-    onChanged: widget.onChanged,
-    decoration: InputDecoration(
-      hintText: widget.hint,
-      border: const OutlineInputBorder(),
-    ),
-  );
 }

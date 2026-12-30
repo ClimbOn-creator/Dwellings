@@ -25,17 +25,10 @@ class DiscoverAnswer {
 }
 
 class DiscoverStop {
-  const DiscoverStop(this.id, this.title, this.prompt, {this.check});
+  const DiscoverStop(this.id, this.title, this.prompt);
   final String id, title, prompt;
-  final DiscoverQuickCheck? check;
 
   String get copyPrefix => 'learning.discover.stop.$id';
-  String get responseKey => 'discover.reflection.$id';
-}
-
-class DiscoverQuickCheck {
-  const DiscoverQuickCheck(this.question, this.feedback);
-  final String question, feedback;
 }
 
 class DiscoverQuestion {
@@ -98,10 +91,6 @@ const discoverStops = <DiscoverStop>[
     'why-own',
     'Why own a business?',
     'What’s drawing you to business ownership, and what would you want it to change about your life?',
-    check: DiscoverQuickCheck(
-      'Before you start looking at listings, what would you need to prepare, and what options could you explore if you don’t have the full purchase price in cash?',
-      'Start with your goals, resources, buying criteria and the skills or support you’ll need. Then consider financing, partners or investors. Those are options to explore as you prepare, before you move into search and screening.',
-    ),
   ),
   DiscoverStop(
     'ownership-reality',
@@ -117,10 +106,6 @@ const discoverStops = <DiscoverStop>[
     'seller-side',
     'The seller’s side',
     'What would you want to understand about why the owner is selling, how ready they are, and what they want after the sale?',
-    check: DiscoverQuickCheck(
-      'A seller asks you to sign a confidentiality agreement and offers to help after the sale. What would you clarify before signing, and what would you still need to verify before buying?',
-      'Clarify what the agreement covers, who may see the information and what obligations you would take on. Talk through the seller’s proposed role and how long it would last. Verify the claims about the business through due diligence before deciding whether to buy.',
-    ),
   ),
   DiscoverStop(
     'buying-route',
@@ -1285,15 +1270,174 @@ DiscoverQuestion discoverQuestion(String id) => discoverQuestions.firstWhere(
 DiscoverStop? discoverStop(String id) =>
     discoverStops.where((stop) => stop.id == id).firstOrNull;
 
+// Reuse existing profile keys where a stop asks for the same signal.
+final discoverStopPrompts = <String, List<LearningPrompt>>{
+  'why-own': [
+    discoverQuestion('motivation').prompt,
+    discoverQuestion('life-priorities').prompt,
+  ],
+  'ownership-reality': [
+    discoverQuestion('experience').prompt,
+    discoverQuestion('working-role').prompt,
+    discoverQuestion('ownership-models').prompt,
+  ],
+  'business-fit': [
+    discoverQuestion('business-type').prompt,
+    const LearningPrompt(
+      'discover.business_fit_factors',
+      'What would make a business a good fit?',
+      [
+        LearningChoice('established_customers', 'Established customers'),
+        LearningChoice('experienced_team', 'Experienced team'),
+        LearningChoice(
+          'limited_owner_dependence',
+          'Limited dependence on the current owner',
+        ),
+        LearningChoice(
+          'opportunity_to_improve_systems',
+          'Room to improve systems',
+        ),
+        LearningChoice('growth_opportunity', 'Room to grow sales'),
+        LearningChoice('manageable_turnaround', 'A turnaround I can take on'),
+        LearningChoice('unsure', 'Not sure yet', exclusive: true),
+      ],
+      limit: 6,
+    ),
+  ],
+  'seller-side': [
+    const LearningPrompt(
+      'discover.seller_priorities',
+      'What would you want to clarify with the seller?',
+      [
+        LearningChoice('sale_reason', 'Why they’re selling'),
+        LearningChoice(
+          'timing_and_readiness',
+          'How ready they are and their preferred timeline',
+        ),
+        LearningChoice(
+          'employee_customer_legacy',
+          'What matters to them about employees, customers or the business’s legacy',
+        ),
+        LearningChoice(
+          'handover_role',
+          'Whether they want a role after the sale',
+        ),
+        LearningChoice('verification', 'What information I’d need to verify'),
+        LearningChoice('unsure', 'Not sure yet', exclusive: true),
+      ],
+      limit: 5,
+    ),
+  ],
+  'buying-route': [
+    discoverQuestion('buying-pathways').prompt,
+    discoverQuestion('transition').prompt,
+  ],
+  'support-team': [
+    const LearningPrompt('discover.search_channels', 'Where would you look?', [
+      LearningChoice('public_listings', 'Public listings'),
+      LearningChoice(
+        'confidential_listings',
+        'Confidential listings through a broker',
+      ),
+      LearningChoice(
+        'private_network',
+        'Private referrals or direct conversations',
+      ),
+      LearningChoice('unsure', 'Not sure yet', exclusive: true),
+    ], limit: 3),
+    const LearningPrompt(
+      'discover.advisor_needs',
+      'Who would you want on your team?',
+      [
+        LearningChoice('accountant', 'Accountant'),
+        LearningChoice('lawyer', 'Lawyer'),
+        LearningChoice('lender', 'Lender'),
+        LearningChoice('acquisition_advisor', 'Acquisition advisor'),
+        LearningChoice(
+          'industry_specialist',
+          'Industry or valuation specialist',
+        ),
+        LearningChoice('unsure', 'Not sure yet', exclusive: true),
+      ],
+      limit: 5,
+    ),
+    const LearningPrompt(
+      'discover.advisor_interest_checks',
+      'What would you ask an advisor about?',
+      [
+        LearningChoice('representation', 'Who they represent'),
+        LearningChoice('compensation', 'How they’re paid'),
+        LearningChoice(
+          'deal_incentive',
+          'Whether they benefit if the deal closes',
+        ),
+        LearningChoice('unsure', 'Not sure yet', exclusive: true),
+      ],
+      limit: 3,
+    ),
+  ],
+};
+
+const discoverLimitsPrompts = [
+  LearningPrompt(
+    'discover.personal_limit_choices',
+    'What are you not willing to contribute to a business?',
+    [
+      LearningChoice('relocation', 'Relocating'),
+      LearningChoice('weekends', 'Regular weekend work'),
+      LearningChoice('travel', 'Frequent travel'),
+      LearningChoice('daily_operations', 'Running daily operations'),
+      LearningChoice('unsure', 'Not sure yet', exclusive: true),
+    ],
+    limit: 4,
+  ),
+  LearningPrompt(
+    'discover.three_year_picture_choices',
+    'How do you see yourself 3 years from now?',
+    [
+      LearningChoice('hands_on', 'Working in the business day to day'),
+      LearningChoice('managing_team', 'Leading a team that runs the business'),
+      LearningChoice('strategic_oversight', 'Providing strategic oversight'),
+      LearningChoice(
+        'growing_business',
+        'Growing the business or buying another',
+      ),
+      LearningChoice('unsure', 'Not sure yet'),
+    ],
+    limit: 1,
+  ),
+];
+
+String discoverPromptTitleKey(LearningPrompt prompt) => switch (prompt.id) {
+  'discover.personal_limit_choices' =>
+    'learning.discover.reflection.limits.title',
+  'discover.three_year_picture_choices' =>
+    'learning.discover.reflection.future.title',
+  _ => 'learning.question.${prompt.id}.title',
+};
+
 final discoverJourneyCopy = <String, String>{
   for (final stop in discoverStops) ...{
     '${stop.copyPrefix}.title': stop.title,
     '${stop.copyPrefix}.prompt': stop.prompt,
-    if (stop.check case final check?) ...{
-      '${stop.copyPrefix}.check.question': check.question,
-      '${stop.copyPrefix}.check.feedback': check.feedback,
-    },
   },
+  for (final prompt in [
+    ...discoverStopPrompts.values.expand((p) => p),
+    ...discoverLimitsPrompts,
+  ]) ...{
+    discoverPromptTitleKey(prompt): prompt.title,
+    for (final choice in prompt.choices)
+      'learning.question.${prompt.id}.option.${choice.id}': choice.label,
+  },
+  // Retired copy slots remain registered for published owner content.
+  'learning.discover.stop.why-own.check.question':
+      'Before you start looking at listings, what would you need to prepare, and what options could you explore if you don’t have the full purchase price in cash?',
+  'learning.discover.stop.why-own.check.feedback':
+      'Start with your goals, resources, buying criteria and the skills or support you’ll need. Then consider financing, partners or investors. Those are options to explore as you prepare, before you move into search and screening.',
+  'learning.discover.stop.seller-side.check.question':
+      'A seller asks you to sign a confidentiality agreement and offers to help after the sale. What would you clarify before signing, and what would you still need to verify before buying?',
+  'learning.discover.stop.seller-side.check.feedback':
+      'Clarify what the agreement covers, who may see the information and what obligations you would take on. Talk through the seller’s proposed role and how long it would last. Verify the claims about the business through due diligence before deciding whether to buy.',
   for (final q in discoverQuestions) ...{
     '${q.copyPrefix}.screenTitle': q.title,
     '${q.copyPrefix}.profileLabel': q.profileLabel,

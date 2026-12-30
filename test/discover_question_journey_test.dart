@@ -91,18 +91,20 @@ void main() {
     for (final stop in discoverStops) {
       expect(find.text(stop.title), findsOneWidget);
       expect(find.text(stop.prompt), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Quick check'), findsNothing);
+      expect(find.text('Show suggested answer'), findsNothing);
       if (stop.id == 'why-own') {
-        await tester.enterText(
-          find.byType(TextField),
-          'More control over my work.',
-        );
+        for (final id in ['independence_control', 'flexibility']) {
+          final choice = find.byKey(
+            ValueKey('discover-choice-discover.ownership_goals-$id'),
+          );
+          await tester.ensureVisible(choice);
+          await tester.tap(choice);
+          await tester.pumpAndSettle();
+        }
+        await tester.ensureVisible(help);
       }
-      expect(
-        find.text('Quick check'),
-        ['why-own', 'seller-side'].contains(stop.id)
-            ? findsOneWidget
-            : findsNothing,
-      );
       final topics = discoverQuestions.where(
         (topic) =>
             topic.stopId == stop.id &&
@@ -121,21 +123,16 @@ void main() {
       }
       await tester.tap(find.byKey(const Key('discover-close-article')));
       await tester.pumpAndSettle();
-      if (stop.check case final check?) {
-        expect(find.text(check.question), findsOneWidget);
-        final reveal = find.text('Show suggested answer');
-        await tester.ensureVisible(reveal);
-        await tester.tap(reveal);
-        await tester.pumpAndSettle();
-        expect(find.text(check.feedback), findsOneWidget);
-      }
       await tester.tap(next);
       await tester.pumpAndSettle();
     }
     expect(find.text('Continue to Prepare'), findsOneWidget);
-    final answers = repo.records['account-a-buying']!.answers;
-    expect(answers.keys, [discoverStops.first.responseKey]);
-    expect(find.text('More control over my work.'), findsOneWidget);
+    final profile = repo.records['account-a-buying']!;
+    expect(profile.answers.keys, ['discover.ownership_goals']);
+    expect(profile.choices('discover.ownership_goals'), [
+      'independence_control',
+      'flexibility',
+    ]);
     await tester.pumpWidget(const SizedBox.shrink());
     controller.dispose();
     await repo.changes.close();
@@ -291,32 +288,42 @@ void main() {
   );
 
   testWidgets(
-    'reflection saves private notes; summary edits return to the original question',
+    'profile choices stay structured while legacy written responses remain saved',
     (tester) async {
       final repo = MemoryLearningRepository();
+      repo.records['account-a-buying'] = LearningProfile(
+        answers: {
+          'discover.personal_limits': {'value': 'No relocation'},
+        },
+      );
       final c = LearningProfileController(repo);
       await tester.pumpWidget(
         JourneyHarness(controller: c, initial: 'limits-future'),
       );
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, 'No relocation');
+      expect(find.byType(TextField), findsNothing);
+      final choice = find.byKey(
+        const ValueKey(
+          'discover-choice-discover.personal_limit_choices-relocation',
+        ),
+      );
+      await tester.ensureVisible(choice);
+      await tester.tap(choice);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('discover-continue')));
       await tester.tap(find.byKey(const Key('discover-continue')));
       await tester.pumpAndSettle();
-      expect(
-        repo.records['account-a-buying']!.note('discover.personal_limits'),
-        'No relocation',
-      );
-      await tester.ensureVisible(find.byTooltip('My learning profile'));
+      final saved = repo.records['account-a-buying']!;
+      expect(saved.note('discover.personal_limits'), 'No relocation');
+      expect(saved.choices('discover.personal_limit_choices'), ['relocation']);
       await tester.tap(find.byTooltip('My learning profile'));
       await tester.pumpAndSettle();
-      expect(find.text('Limits: No relocation'), findsOneWidget);
-      final edit = find.byKey(const ValueKey('discover-summary-limits-future'));
+      final edit = find.byKey(
+        const ValueKey('discover-summary-discover.personal_limit_choices'),
+      );
       await tester.ensureVisible(edit);
       await tester.tap(edit);
       await tester.pumpAndSettle();
-      expect(find.text('No relocation'), findsOneWidget);
+      expect(tester.widget<FilterChip>(choice).selected, isTrue);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       c.dispose();
