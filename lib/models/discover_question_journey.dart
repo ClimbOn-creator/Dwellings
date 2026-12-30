@@ -7,6 +7,7 @@ enum DiscoverQuestionKind {
   explore,
   sort,
   reflection,
+  planning,
   summary,
 }
 
@@ -47,6 +48,8 @@ class DiscoverQuestion {
     this.profileKey,
     this.profileLabel = '',
     this.limit = 1,
+    this.section = 'discover',
+    this.sortLabels = const {'strength': 'Strength', 'challenge': 'Challenge'},
   });
   final String id,
       number,
@@ -56,7 +59,9 @@ class DiscoverQuestion {
       articleId,
       helper,
       always,
-      profileLabel;
+      profileLabel,
+      section;
+  final Map<String, String> sortLabels;
   final DiscoverQuestionKind kind;
   final String? profileKey;
   final List<DiscoverAnswer> answers;
@@ -74,6 +79,7 @@ class DiscoverQuestion {
       LearningChoice(a.id, a.label, exclusive: a.exclusive),
   ], limit: limit);
   String get sourceLesson {
+    if (section != 'discover') return '\$section.journey.\$id';
     for (final lesson in discoverLessons) {
       if (lesson.prompts.any((p) => p.id == profileKey)) {
         return 'discover.${lesson.id}';

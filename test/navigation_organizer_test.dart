@@ -38,13 +38,20 @@ void main() {
 
         expect(bar.width, lessThanOrEqualTo(420));
         expect(find.byType(SliverAppBar), findsNothing);
-        expect(find.text('Home'), findsOneWidget);
+        final organizer = find.byKey(const Key('affinity-navigation-bar'));
+        expect(
+          find.descendant(of: organizer, matching: find.text('Home')),
+          findsOneWidget,
+        );
         expect(find.text('Dashboard'), findsOneWidget);
         expect(
           tester.getSize(find.text('Dashboard')).height,
           lessThan(width < 700 ? 20 : 26),
         );
-        expect(find.text('About us'), findsNothing);
+        expect(
+          find.descendant(of: organizer, matching: find.text('About us')),
+          findsNothing,
+        );
         expect(find.byType(AppNavigationPill), findsNothing);
         await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
         await tester.pumpAndSettle();

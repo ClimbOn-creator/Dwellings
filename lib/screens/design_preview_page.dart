@@ -13,9 +13,8 @@ import '../widgets/navigation_organizer.dart';
 import '../widgets/site_copy_text.dart';
 import '../widgets/site_parallax_image.dart';
 import '../widgets/site_image.dart';
-import '../widgets/site_text.dart';
+import '../widgets/public_site_footer.dart';
 import '../models/home_section_copy.dart';
-import 'footer_information_page.dart';
 
 const _forest = PactBrand.navy;
 const _muted = PactBrand.navy;
@@ -96,18 +95,6 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
   }
 
   void _dashboards() => _navigation.currentState?.openDashboardMenu();
-
-  void _backToTop() {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _scroll.jumpTo(0);
-    } else {
-      _scroll.animateTo(
-        0,
-        duration: const Duration(milliseconds: 1100),
-        curve: Curves.easeInOutCubic,
-      );
-    }
-  }
 
   @override
   void dispose() {
@@ -292,56 +279,9 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                         ],
                       ),
                     ),
-                    Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [PactBrand.blueWash, PactBrand.white],
-                        ),
-                      ),
-                      padding: EdgeInsets.fromLTRB(margin, 64, margin, 48),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const HomeBrandButton(size: 44, dark: false),
-                          const SizedBox(height: 36),
-                          _copy('preview.footer.note', size: 14, color: _muted),
-                          const SizedBox(height: 18),
-                          Wrap(
-                            spacing: 24,
-                            children: [
-                              for (final topic in [
-                                FooterTopic.contact,
-                                FooterTopic.privacy,
-                                FooterTopic.terms,
-                              ])
-                                TextButton(
-                                  key: Key('footer-link-${topic.slug}'),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: _muted,
-                                    padding: EdgeInsets.zero,
-                                  ),
-                                  onPressed: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => footerDestination(topic),
-                                    ),
-                                  ),
-                                  child: SiteText(
-                                    topic.content.label,
-                                    contentKey: 'copy.membership_footer.m4',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      color: _muted,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 28),
-                          _ArrowButton(label: 'preview.top', onTap: _backToTop),
-                        ],
-                      ),
+                    PublicSiteFooter(
+                      scrollController: _scroll,
+                      horizontalPadding: margin,
                     ),
                   ],
                 ),

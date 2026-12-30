@@ -1,3 +1,4 @@
+import 'package:dwelling_iq/models/buyer_question_journey.dart';
 import 'package:dwelling_iq/widgets/discover_question_journey.dart';
 import 'package:dwelling_iq/widgets/learning_reading_passage.dart';
 import 'package:dwelling_iq/services/learning_profile_service.dart';
@@ -336,6 +337,50 @@ void main() {
     },
     skip: !BackendService.configured,
   );
+  testWidgets(
+    'Prepare keeps published overview and guide copy under their original keys',
+    (tester) async {
+      const overviewKey = 'learning.track.buying.prepare.body';
+      final stage = prepareQuestionStage;
+      final section = stage.questionById[stage.firstQuestion(null)]!.articleId;
+      final articleKey = '${stage.articleKey(section)}.body';
+      published[overviewKey] = 'Owner’s Prepare introduction';
+      published[articleKey] = 'Owner’s revised Prepare guidance';
+      await tester.runAsync(SiteContentService.initialize);
+
+      final controller = LearningProfileController(
+        SupabaseLearningProfileRepository(),
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LearningTrackLesson(
+              track: LearningTrack.buying,
+              section: 'prepare',
+              videoOnLeft: false,
+              questionDriven: true,
+              profileController: controller,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(published[overviewKey]!), findsOneWidget);
+      await tester.tap(find.byKey(const Key('discover-reading-help')));
+      await tester.pumpAndSettle();
+      expect(find.text(published[articleKey]!), findsOneWidget);
+      expect(
+        SiteContentService.text(articleKey, 'New bundled fallback'),
+        published[articleKey],
+      );
+      published.remove(overviewKey);
+      published.remove(articleKey);
+      await tester.runAsync(SiteContentService.initialize);
+    },
+    skip: !BackendService.configured,
+  );
+
   testWidgets(
     'learning track overrides remain separate when switching tracks',
     (tester) async {

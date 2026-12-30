@@ -52,8 +52,10 @@ class LearningHomeQuestion extends StatelessWidget {
                 'What do you want to learn?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
+                  fontFamily: 'PactInter',
                   fontSize: 48,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w900,
+                  fontVariations: [FontVariation('wght', 900)],
                   color: Color(0xFF172817),
                   height: 1.2,
                 ),

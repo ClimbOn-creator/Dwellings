@@ -5,13 +5,36 @@ import '../widgets/webinar_story.dart';
 import '../widgets/app_navigation_menu.dart';
 import '../widgets/home_brand_button.dart';
 import '../widgets/partner_story.dart';
+import '../services/app_tunnel.dart';
+import '../services/nova_training_controller.dart';
+import '../widgets/calculator_help_sidebar.dart';
+import '../widgets/public_site_footer.dart';
 
-enum PublicHelpTopic { consultant, webinars, partners }
+enum PublicHelpTopic {
+  consultant('Advisory services'),
+  webinars('Webinars'),
+  partners('Partner with us');
+
+  const PublicHelpTopic(this.label);
+  final String label;
+}
 
 /// Public page foundations; content will be supplied separately by the owner.
 class PublicHelpPage extends StatefulWidget {
   const PublicHelpPage({super.key, required this.topic});
   final PublicHelpTopic topic;
+  static void open(BuildContext context, PublicHelpTopic topic) {
+    NovaTrainingController.instance.pause();
+    CalculatorHelpController.instance.close();
+    AppTunnelController.select(AppTunnel.landing);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: RouteSettings(name: 'public-${topic.name}'),
+        builder: (_) => PublicHelpPage(topic: topic),
+      ),
+    );
+  }
+
   @override
   State<PublicHelpPage> createState() => _PublicHelpPageState();
 }
@@ -55,25 +78,35 @@ class _PublicHelpPageState extends State<PublicHelpPage> {
         children: [
           SingleChildScrollView(
             controller: _scroll,
-            child: Container(
-              key: ValueKey('public-help-${topic.name}-background'),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: colours,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  key: ValueKey('public-help-${topic.name}-background'),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: colours,
+                    ),
+                  ),
+                  child: switch (topic) {
+                    PublicHelpTopic.consultant => ConsultingStory(
+                      controller: _scroll,
+                    ),
+                    PublicHelpTopic.webinars => WebinarStory(
+                      controller: _scroll,
+                    ),
+                    PublicHelpTopic.partners => PartnerStory(
+                      controller: _scroll,
+                    ),
+                  },
                 ),
-              ),
-              child: Stack(
-                children: [
-                  if (topic == PublicHelpTopic.consultant)
-                    ConsultingStory(controller: _scroll)
-                  else if (topic == PublicHelpTopic.webinars)
-                    WebinarStory(controller: _scroll)
-                  else
-                    PartnerStory(controller: _scroll),
-                ],
-              ),
+                PublicSiteFooter(
+                  scrollController: _scroll,
+                  currentTopic: topic,
+                ),
+              ],
             ),
           ),
           Positioned(

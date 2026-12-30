@@ -1,3 +1,4 @@
+import '../models/buyer_question_journey.dart';
 import '../models/discover_question_journey.dart';
 import 'discover_question_journey.dart';
 import '../models/learning_curriculum.dart';
@@ -24,6 +25,7 @@ class LearningTrackLesson extends StatelessWidget {
     this.questionId,
     this.onQuestionChanged,
     this.onPrepare,
+    this.onCompleteJourney,
   });
 
   final LearningTrack track;
@@ -35,6 +37,7 @@ class LearningTrackLesson extends StatelessWidget {
   final String? questionId;
   final ValueChanged<String>? onQuestionChanged;
   final VoidCallback? onPrepare;
+  final VoidCallback? onCompleteJourney;
   final VoidCallback? onNext, onResources;
 
   bool get _brandDiscover => section == 'discover';
@@ -54,6 +57,19 @@ class LearningTrackLesson extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stage = buyerStageFor(section);
+    if (profileController != null &&
+        questionDriven &&
+        track == LearningTrack.buying &&
+        stage != null) {
+      return DiscoverQuestionJourney(
+        controller: profileController!,
+        stage: stage,
+        screenId: questionId ?? stage.firstQuestion(lessonId),
+        onNavigate: onQuestionChanged ?? (_) {},
+        onPrepare: onCompleteJourney ?? () {},
+      );
+    }
     if (profileController != null &&
         questionDriven &&
         track == LearningTrack.buying &&

@@ -1,3 +1,4 @@
+import '../models/buyer_question_journey.dart';
 import '../models/discover_question_journey.dart';
 import '../models/learning_curriculum.dart';
 import '../models/consulting_content.dart';
@@ -58,6 +59,14 @@ const _baseSiteCopyCatalog = <String, String>{
   ...partnerCopy,
   ...homePitchCopy,
   'navigation.organizer.help': 'Connect',
+  'public.footer.quickLinks': 'Quick links',
+  'public.footer.pages': 'Pages',
+  'public.footer.connect': 'Connect',
+  'public.footer.dashboards': 'Dashboards',
+  'public.footer.about': 'About us',
+  'copy.membership_footer.m4.9435adcc': 'Terms of service',
+  'navigation.buyerDashboard': 'Buyer dashboard',
+  'navigation.sellerDashboard': 'Seller dashboard',
   'navigation.help.consultant': 'Advisory services',
   'navigation.help.webinars': 'Webinars',
   'navigation.help.partners': 'Partner with us',
@@ -3685,6 +3694,7 @@ final siteCopyCatalog = Map<String, String>.unmodifiable({
   ...homeSectionCopy,
   ...learningCurriculumCopy,
   ...discoverJourneyCopy,
+  ...buyerQuestionJourneyCopy,
 });
 final siteCopyIdsByDefault = <String, String>{
   'Sign in to restore your calculator, saved analyses and selected team.':

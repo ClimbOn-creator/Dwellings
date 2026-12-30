@@ -1,3 +1,5 @@
+import 'package:dwelling_iq/screens/public_help_page.dart';
+import 'package:dwelling_iq/screens/learning_dashboard_page.dart';
 import 'package:dwelling_iq/screens/design_preview_page.dart';
 import 'package:dwelling_iq/screens/tunnel_pages.dart';
 import 'package:dwelling_iq/services/app_tunnel.dart';
@@ -17,6 +19,120 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     AppTunnelController.select(AppTunnel.landing);
   });
+  final connectFooter = find.byKey(const Key('public-site-footer'));
+  final quickLinks = find.byKey(const Key('public-footer-quick-links'));
+
+  Future<void> scrollToFooter(WidgetTester tester) async {
+    await tester.ensureVisible(connectFooter);
+    await tester.pumpAndSettle();
+  }
+
+  for (final width in [390.0, 1440.0]) {
+    testWidgets('all Connect pages show responsive quick links at $width', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      for (final topic in PublicHelpTopic.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(topic),
+            home: PublicHelpPage(topic: topic),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await scrollToFooter(tester);
+        expect(quickLinks, findsOneWidget);
+        final note = find.text('Pactus · Your path to business ownership.');
+        expect(note, findsOneWidget);
+        if (width > 970) {
+          expect(
+            tester.getTopLeft(quickLinks).dx,
+            greaterThan(tester.getTopRight(note).dx),
+          );
+        } else {
+          expect(
+            tester.getTopLeft(quickLinks).dy,
+            greaterThan(tester.getBottomRight(note).dy),
+          );
+        }
+        expect(find.text('Terms of service'), findsOneWidget);
+        for (final page in PublicHelpTopic.values) {
+          expect(
+            find.byKey(ValueKey('footer-connect-${page.name}')),
+            findsOneWidget,
+          );
+        }
+        for (final route in [
+          'buyerDashboard',
+          'sellerDashboard',
+          'memberStudio',
+          'learningDashboard',
+        ]) {
+          expect(
+            find.byKey(ValueKey('footer-dashboard-$route')),
+            findsOneWidget,
+          );
+        }
+        final top = find.byKey(const Key('public-footer-back-to-top'));
+        await tester.ensureVisible(top);
+        await tester.tap(top);
+        await tester.pumpAndSettle();
+        final storyScroll = find
+            .ancestor(of: connectFooter, matching: find.byType(Scrollable))
+            .first;
+        expect(tester.state<ScrollableState>(storyScroll).position.pixels, 0);
+        expect(tester.takeException(), isNull);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
+  testWidgets('Connect footer opens Terms, another Connect page and Learning', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: PublicHelpPage(topic: PublicHelpTopic.partners)),
+    );
+    await tester.pumpAndSettle();
+    await scrollToFooter(tester);
+    final terms = find.byKey(const Key('footer-link-terms'));
+    await tester.ensureVisible(terms);
+    await tester.tap(terms);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FooterInformationPage>(find.byType(FooterInformationPage))
+          .topic,
+      FooterTopic.terms,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    final advisory = find.byKey(const ValueKey('footer-connect-consultant'));
+    await tester.ensureVisible(advisory);
+    await tester.tap(advisory);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<PublicHelpPage>(find.byType(PublicHelpPage)).topic,
+      PublicHelpTopic.consultant,
+    );
+    await scrollToFooter(tester);
+
+    final learning = find.byKey(
+      const ValueKey('footer-dashboard-learningDashboard'),
+    );
+    await tester.ensureVisible(learning);
+    await tester.tap(learning);
+    await tester.pumpAndSettle();
+    expect(find.byType(LearningDashboardPage), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   for (final width in [390.0, 1440.0]) {
     testWidgets(
       'About story shows the background film, pledge and editable team slots at $width',
@@ -112,7 +228,9 @@ void main() {
     expect(find.text('Allow usage counts'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('only the four Pactus links open dedicated pages', (tester) async {
+  testWidgets('only the four Pactus links open dedicated pages', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

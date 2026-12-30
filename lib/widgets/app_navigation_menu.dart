@@ -160,7 +160,7 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
     AppNavigationDestination.profile => 'My profile',
   };
 
-  Widget _page(
+  static Widget _page(
     BuildContext context,
     AppNavigationDestination destination,
   ) => switch (destination) {
@@ -199,14 +199,21 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
           : _profilePage(),
   };
 
-  Widget _profilePage() => const ProfilePage();
+  static Widget _profilePage() => const ProfilePage();
 
   void _open(BuildContext context, AppNavigationDestination destination) {
+    _organizerKey.currentState?.close();
+    openDestination(context, destination);
+  }
+
+  static void openDestination(
+    BuildContext context,
+    AppNavigationDestination destination,
+  ) {
     if (destination == AppNavigationDestination.usagePrivacy) {
       showUsagePrivacy(context);
       return;
     }
-    _organizerKey.currentState?.close();
     if ({
       AppNavigationDestination.buyerDashboard,
       AppNavigationDestination.sellerDashboard,
@@ -291,24 +298,12 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
           ),
           onPressed: () {
             _organizerKey.currentState?.close();
-            NovaTrainingController.instance.pause();
-            CalculatorHelpController.instance.close();
-            AppTunnelController.select(AppTunnel.landing);
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                settings: RouteSettings(name: 'public-${topic.name}'),
-                builder: (_) => PublicHelpPage(topic: topic),
-              ),
-            );
+            PublicHelpPage.open(context, topic);
           },
           child: _DropdownTitle(
             child: SiteCopyText(
               'navigation.help.${topic.name}',
-              switch (topic) {
-                PublicHelpTopic.consultant => 'Advisory services',
-                PublicHelpTopic.webinars => 'Webinars',
-                PublicHelpTopic.partners => 'Partner with us',
-              },
+              topic.label,
               textAlign: TextAlign.left,
               style: TextStyle(
                 fontSize: MediaQuery.sizeOf(context).width < 700 ? 14 : 16,

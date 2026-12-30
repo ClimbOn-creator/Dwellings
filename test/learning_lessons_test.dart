@@ -1,3 +1,4 @@
+import 'package:dwelling_iq/models/buyer_question_journey.dart';
 import 'package:dwelling_iq/models/discover_question_journey.dart';
 import 'package:dwelling_iq/widgets/site_copy_text.dart';
 import 'package:dwelling_iq/theme/pact_brand.dart';
@@ -38,12 +39,13 @@ void main() {
           }
           final layout = find.byType(LearningTrackLesson);
           expect(layout, findsOneWidget);
-          if (i == 0) {
+          final stage = buyerStageFor(pages[i].name);
+          final questionTitle =
+              stage?.groups.first.questions.first.question ??
+              (i == 0 ? discoverPromptPages.first.prompt.title : null);
+          if (questionTitle != null) {
             expect(
-              find.descendant(
-                of: layout,
-                matching: find.text(discoverPromptPages.first.prompt.title),
-              ),
+              find.descendant(of: layout, matching: find.text(questionTitle)),
               findsOneWidget,
             );
             expect(
@@ -62,7 +64,7 @@ void main() {
             expect(find.text('Save answers'), findsOneWidget);
           }
           expect(
-            i == 0
+            questionTitle != null
                 ? find.byTooltip('My learning profile')
                 : find.text('My learning profile'),
             findsOneWidget,
@@ -83,6 +85,44 @@ void main() {
       },
     );
   }
+  testWidgets('Buyer journeys continue to the next teaching stage', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: LearningDashboardWorkspace(initialView: LearningView.prepare),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final stage in [prepareQuestionStage, searchQuestionStage]) {
+      expect(
+        find.text(stage.groups.first.questions.first.question),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey('learning-subsection-${stage.id}-${stage.groups.first.id}'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('My learning profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(stage.continueLabel));
+      await tester.pumpAndSettle();
+    }
+    expect(
+      tester
+          .widget<LearningTrackLesson>(find.byType(LearningTrackLesson))
+          .section,
+      'evaluate',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   for (final track in LearningTrack.values) {
     testWidgets(
       'Discover uses the brand gradient and bold black text for ${track.name}',
@@ -154,7 +194,9 @@ void main() {
               .track,
           track,
         );
-        if (track == LearningTrack.buying && section == LearningView.discover) {
+        if (track == LearningTrack.buying &&
+            (section == LearningView.discover ||
+                buyerStageFor(section.name) != null)) {
           expect(
             find.byKey(const Key('discover-reading-help')),
             findsOneWidget,

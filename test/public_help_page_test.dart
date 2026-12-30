@@ -35,16 +35,29 @@ void main() {
         final mouse = width > 700
             ? await tester.createGesture(kind: PointerDeviceKind.mouse)
             : null;
+        final connect = find.byWidgetPredicate(
+          (widget) =>
+              widget is SiteCopyText &&
+              widget.contentKey == 'navigation.organizer.help',
+        );
         if (mouse != null) {
           await mouse.addPointer(location: Offset.zero);
-          await mouse.moveTo(tester.getCenter(find.text('Connect')));
+          await mouse.moveTo(tester.getCenter(connect));
         } else {
-          await tester.tap(find.text('Connect'));
+          await tester.tap(connect);
         }
         await tester.pumpAndSettle();
-        expect(find.byKey(const Key('help-navigation-panel')), findsOneWidget);
-        expect(find.text('Advisory services'), findsOneWidget);
-        expect(find.text('Partner with us'), findsOneWidget);
+        final panel = find.byKey(const Key('help-navigation-panel'));
+        final advisoryLabel = find.descendant(
+          of: panel,
+          matching: find.text('Advisory services'),
+        );
+        expect(panel, findsOneWidget);
+        expect(advisoryLabel, findsOneWidget);
+        expect(
+          find.descendant(of: panel, matching: find.text('Partner with us')),
+          findsOneWidget,
+        );
         final advisoryButton = tester.getRect(
           find.byKey(const ValueKey('help-consultant')),
         );
@@ -81,10 +94,7 @@ void main() {
             matching: find.byType(Icon),
           ),
         );
-        expect(
-          arrow.left,
-          greaterThan(tester.getRect(find.text('Advisory services')).right),
-        );
+        expect(arrow.left, greaterThan(tester.getRect(advisoryLabel).right));
         expect(
           tester.getSize(find.byKey(const Key('help-navigation-panel'))).height,
           lessThan(160),
@@ -154,7 +164,7 @@ void main() {
             );
           }
           if (topic != PublicHelpTopic.values.last) {
-            await tester.tap(find.text('Connect'));
+            await tester.tap(connect);
             await tester.pumpAndSettle();
           }
         }

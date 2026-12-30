@@ -1,3 +1,4 @@
+import '../models/buyer_question_journey.dart';
 import '../models/learning_curriculum.dart';
 import '../models/discover_question_references.dart';
 import 'package:flutter/material.dart';
@@ -21,11 +22,13 @@ class DiscoverQuestionJourney extends StatefulWidget {
     required this.screenId,
     required this.onNavigate,
     required this.onPrepare,
+    this.stage,
   });
   final LearningProfileController controller;
   final String screenId;
   final ValueChanged<String> onNavigate;
   final VoidCallback onPrepare;
+  final BuyerQuestionStage? stage;
   @override
   State<DiscoverQuestionJourney> createState() =>
       _DiscoverQuestionJourneyState();
@@ -36,16 +39,23 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
   final _practice = <String, String>{};
   final _sort = <String, Map<String, String>>{};
   final _recent = <String, String>{};
+  int _planningRevision = 0;
   String? _hovered, _focused, _owner, _limitMessage;
-  DiscoverQuestion get q => discoverQuestion(
-    widget.screenId == 'three-year-picture' ? 'limits-future' : widget.screenId,
-  );
+  BuyerQuestionStage? get stage => widget.stage;
+  String get _section => stage?.id ?? 'discover';
+  DiscoverQuestion get q =>
+      stage?.questionById[widget.screenId] ??
+      discoverQuestion(
+        widget.screenId == 'three-year-picture'
+            ? 'limits-future'
+            : widget.screenId,
+      );
   DiscoverPromptPage? get _promptPage =>
-      discoverPromptPageById[widget.screenId];
+      stage == null ? discoverPromptPageById[widget.screenId] : null;
   DiscoverStop? get _stop => _promptPage?.stop;
   LearningPrompt? get _pagePrompt {
     if (_promptPage case final page?) return page.prompt;
-    if (q.kind != DiscoverQuestionKind.reflection) return null;
+    if (stage != null || q.kind != DiscoverQuestionKind.reflection) return null;
     return widget.screenId == 'three-year-picture'
         ? discoverLimitsPrompts.last
         : discoverLimitsPrompts.first;
@@ -161,7 +171,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
     final id = widget.screenId;
     final owner = c.repository.userId;
     if (c.ready(track)) {
-      c.complete(track, 'discover.journey.$id', true);
+      c.complete(track, '$_section.journey.$id', true);
       if (c.dirty(track) && !await c.save(track)) return;
     } else if (_needsProfile) {
       return;
@@ -180,11 +190,16 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
   }
 
   bool get _needsProfile =>
+      stage == null &&
       _stop == null &&
       (q.kind == DiscoverQuestionKind.profile ||
           q.kind == DiscoverQuestionKind.reflection);
 
-  List<String> get _navigationIds => _stop != null || q.id == 'summary'
+  List<String> get _navigationIds =>
+      stage?.questions.map((question) => question.id).toList() ??
+      _discoverNavigationIds;
+
+  List<String> get _discoverNavigationIds => _stop != null || q.id == 'summary'
       ? _pageIds
       : [
           for (final question in discoverQuestions) ...[
@@ -202,7 +217,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
         bold: true,
       );
     }
-    if (q.kind == DiscoverQuestionKind.summary) {
+    if (q.kind == DiscoverQuestionKind.summary && stage == null) {
       return copy(
         'learning.discover.summary.title',
         'That’s Discover. Here is what you know about yourself so far.',
@@ -239,6 +254,17 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (stage case final buyerStage?) ...[
+                            if (q.id == buyerStage.questions.first.id)
+                              _publishedStageIntro(buyerStage),
+                            if (q.kind != DiscoverQuestionKind.summary) ...[
+                              Text(
+                                'Question ${_navigationIds.indexOf(q.id) + 1} of ${buyerStage.questions.length - 1}',
+                                style: const TextStyle(color: _teal),
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                          ],
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -295,6 +321,8 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                             _choiceGroup(prompt, widget.screenId)
                           else if (q.kind == DiscoverQuestionKind.summary)
                             _summary()
+                          else if (q.kind == DiscoverQuestionKind.planning)
+                            _planningAnswer()
                           else if (q.kind == DiscoverQuestionKind.sort)
                             _sorting()
                           else ...[
@@ -325,7 +353,15 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                               child: copy('${q.copyPrefix}.always', q.always),
                             ),
                           const SizedBox(height: 24),
-                          if (_stop == null)
+                          if (stage != null && q.profileKey != null)
+                            const Text(
+                              'Your answer is optional and private to your learning profile.',
+                              style: TextStyle(
+                                color: Color(0xFF546B70),
+                                fontSize: 13,
+                              ),
+                            )
+                          else if (_stop == null && stage == null)
                             const Text(
                               'Profile answers are private and optional. Quick checks are for learning, not a readiness score.',
                               style: TextStyle(
@@ -515,7 +551,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                         : _continue,
                     child: Text(
                       q.kind == DiscoverQuestionKind.summary
-                          ? 'Continue to Prepare'
+                          ? (stage?.continueLabel ?? 'Continue to Prepare')
                           : _editingProfile
                           ? 'Save and return'
                           : 'Continue',
@@ -753,16 +789,22 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                   spacing: 10,
                   runSpacing: 8,
                   children: [
-                    for (final value in ['strength', 'challenge'])
+                    for (final label in q.sortLabels.entries)
                       ChoiceChip(
-                        key: ValueKey('discover-sort-${answer.id}-$value'),
-                        label: Text(
-                          value == 'strength' ? 'Strength' : 'Challenge',
+                        key: ValueKey(
+                          'discover-sort-${answer.id}-${label.key}',
                         ),
-                        selected: values[answer.id] == value,
+                        label: stage == null
+                            ? Text(label.value)
+                            : copy(
+                                '${q.copyPrefix}.sort.${label.key}',
+                                label.value,
+                              ),
+                        selected: values[answer.id] == label.key,
                         selectedColor: _wash,
                         onSelected: (_) => setState(() {
-                          _sort.putIfAbsent(q.id, () => {})[answer.id] = value;
+                          _sort.putIfAbsent(q.id, () => {})[answer.id] =
+                              label.key;
                         }),
                       ),
                   ],
@@ -782,7 +824,9 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                           Text(
                             values[answer.id] == answer.sort
                                 ? 'That’s right'
-                                : 'More often a ${answer.sort}',
+                                : stage == null
+                                ? 'More often a ${answer.sort}'
+                                : 'Not quite',
                             style: const TextStyle(
                               color: _ink,
                               fontWeight: FontWeight.bold,
@@ -805,6 +849,52 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
     );
   }
 
+  Widget _planningAnswer() {
+    final key = q.profileKey!;
+    if (!c.ready(track)) return const SizedBox.shrink();
+    return TextFormField(
+      key: ValueKey((key, _owner, _planningRevision)),
+      initialValue: c.profile(track).note(key),
+      enabled: !c.busy(track),
+      minLines: 3,
+      maxLines: 7,
+      maxLength: 500,
+      decoration: const InputDecoration(
+        labelText: 'Your notes',
+        alignLabelWithHint: true,
+        border: OutlineInputBorder(),
+      ),
+      onChanged: (value) => c.answer(track, key, value, q.sourceLesson),
+    );
+  }
+
+  Widget _publishedStageIntro(BuyerQuestionStage stage) => _publishedStageCopy([
+    'learning.track.buying.${stage.id}.title',
+    'learning.track.buying.${stage.id}.body',
+    for (final part in ['title', 'body', 'next'])
+      'learning.curriculum.buying.${stage.id}.overview.$part',
+  ]);
+
+  // Keep the original lesson slots visible whenever an owner has published them.
+  Widget _publishedStageCopy(List<String> keys) => ValueListenableBuilder<int>(
+    valueListenable: SiteContentService.revision,
+    builder: (_, _, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final key in keys)
+          if (SiteContentService.published(key) != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: copy(
+                key,
+                learningTrackCopy[key] ?? learningCurriculumCopy[key] ?? '',
+                bold: key.endsWith('.title'),
+              ),
+            ),
+      ],
+    ),
+  );
+
   Widget _summary() {
     final p = c.profile(track);
     final mainPromptIds = discoverStopPrompts.values
@@ -819,16 +909,49 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
           style: TextStyle(color: _ink),
         ),
         const SizedBox(height: 18),
-        for (final page in discoverPromptPages)
-          _summaryChoice(page.prompt, page.id),
-        _summaryChoice(discoverLimitsPrompts.first, 'limits-future'),
-        _summaryChoice(discoverLimitsPrompts.last, 'three-year-picture'),
-        for (final screen in discoverQuestions.where(
-          (screen) =>
-              screen.profileKey != null &&
-              !mainPromptIds.contains(screen.profileKey),
-        ))
-          _summaryChoice(screen.prompt, screen.id),
+        if (stage case final buyerStage?) ...[
+          _publishedStageCopy([
+            for (final part in ['title', 'body', 'next'])
+              'learning.curriculum.buying.${buyerStage.id}.reflection.$part',
+          ]),
+          for (final question in buyerStage.questions.where(
+            (q) => q.profileKey != null,
+          ))
+            if (question.kind == DiscoverQuestionKind.planning)
+              ListTile(
+                key: ValueKey('discover-summary-${question.profileKey}'),
+                contentPadding: EdgeInsets.zero,
+                title: copy(
+                  question.questionCopyKey,
+                  question.question,
+                  bold: true,
+                ),
+                subtitle: Text(
+                  p.note(question.profileKey!).isEmpty
+                      ? 'Not answered yet'
+                      : p.note(question.profileKey!),
+                ),
+                trailing: const Icon(
+                  Icons.edit_outlined,
+                  color: _teal,
+                  size: 20,
+                ),
+                onTap: () => widget.onNavigate(question.id),
+              )
+            else
+              _summaryChoice(question.prompt, question.id),
+        ] else ...[
+          for (final page in discoverPromptPages)
+            _summaryChoice(page.prompt, page.id),
+          _summaryChoice(discoverLimitsPrompts.first, 'limits-future'),
+          _summaryChoice(discoverLimitsPrompts.last, 'three-year-picture'),
+          for (final screen in discoverQuestions.where(
+            (screen) =>
+                screen.profileKey != null &&
+                !mainPromptIds.contains(screen.profileKey),
+          ))
+            _summaryChoice(screen.prompt, screen.id),
+        ],
         const Divider(height: 36),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
@@ -900,7 +1023,9 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
         ],
       ),
     );
-    if (reload == true && mounted) await c.load(track, reload: true);
+    if (reload != true || !mounted) return;
+    await c.load(track, reload: true);
+    if (mounted) setState(() => _planningRevision++);
   }
 
   Future<void> _clear() async {
@@ -932,6 +1057,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
   void _openHelp() {
     final question = q;
     final stop = _stop;
+    final buyerStage = stage;
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -952,12 +1078,19 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
               shadowColor: const Color(0x70133036),
               borderRadius: BorderRadius.circular(22),
               clipBehavior: Clip.antiAlias,
-              child: _DiscoverArticlePanel(
-                question: question,
-                stop: stop,
-                onClose: () => Navigator.pop(context),
-                copy: copy,
-              ),
+              child: buyerStage != null
+                  ? _BuyerArticlePanel(
+                      stage: buyerStage,
+                      sectionId: question.articleId,
+                      onClose: () => Navigator.pop(context),
+                      copy: copy,
+                    )
+                  : _DiscoverArticlePanel(
+                      question: question,
+                      stop: stop,
+                      onClose: () => Navigator.pop(context),
+                      copy: copy,
+                    ),
             ),
           ),
         ),
@@ -1134,6 +1267,124 @@ class _DiscoverArticlePanelState extends State<_DiscoverArticlePanel> {
             child: widget.copy('$prefix.step.$i', article.steps[i], bold: true),
           ),
       ],
+    );
+  }
+}
+
+class _BuyerArticlePanel extends StatefulWidget {
+  const _BuyerArticlePanel({
+    required this.stage,
+    required this.sectionId,
+    required this.onClose,
+    required this.copy,
+  });
+
+  final BuyerQuestionStage stage;
+  final String sectionId;
+  final VoidCallback onClose;
+  final _CopyBuilder copy;
+
+  @override
+  State<_BuyerArticlePanel> createState() => _BuyerArticlePanelState();
+}
+
+class _BuyerArticlePanelState extends State<_BuyerArticlePanel> {
+  final _scroll = ScrollController(keepScrollOffset: false);
+  static const _anchor = Key('buyer-article-anchor');
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stage = widget.stage;
+    final article = stage.article;
+    final start = article.indexWhere(
+      (section) => section.id == widget.sectionId,
+    );
+    assert(start >= 0, 'Unknown Help section: ${widget.sectionId}');
+    final anchor = start < 0 ? 0 : start;
+    final inset = MediaQuery.sizeOf(context).width < 600 ? 22.0 : 36.0;
+    return Material(
+      color: const Color(0xFFF1F8F8),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 8, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: widget.copy(
+                    '${stage.articleKey(article.first.id)}.title',
+                    article.first.title,
+                    size: 18,
+                    bold: true,
+                    color: _teal,
+                  ),
+                ),
+                IconButton(
+                  key: const Key('discover-close-article'),
+                  tooltip: 'Close article',
+                  onPressed: widget.onClose,
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Scrollbar(
+              controller: _scroll,
+              child: CustomScrollView(
+                key: const Key('discover-article-scroll'),
+                controller: _scroll,
+                center: _anchor,
+                slivers: [
+                  SliverList.builder(
+                    itemCount: anchor,
+                    itemBuilder: (_, i) =>
+                        _articleSection(anchor - i - 1, inset),
+                  ),
+                  SliverList.builder(
+                    key: _anchor,
+                    itemCount: article.length - anchor,
+                    itemBuilder: (_, i) => _articleSection(anchor + i, inset),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _articleSection(int index, double inset) {
+    final section = widget.stage.article[index];
+    final key = widget.stage.articleKey(section.id);
+    return Padding(
+      key: ValueKey('buyer-article-section-${section.id}'),
+      padding: EdgeInsets.fromLTRB(inset, 14, inset, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: widget.copy(
+              '$key.title',
+              section.title,
+              size: 24,
+              bold: true,
+            ),
+          ),
+          if (section.body.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            widget.copy('$key.body', section.body),
+          ],
+        ],
+      ),
     );
   }
 }
