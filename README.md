@@ -132,7 +132,7 @@ DwellingIQ is a research and decision-support tool, not financial, mortgage, leg
 
 ## Visual page editor
 
-Verified `rw0882308@gmail.com` and `dfisch5@gmail.com` accounts can use **Edit this page** on the main pages, including Home, About us, the public Dashboard showcase and Member overview. The Learning dashboard and its tools are excluded from this visual editor for now. Click an outlined text block or image, choose **Edit**, then **Save**. Switch to **Done editing** to follow links and use ordinary controls. Content Studio now opens this visual workflow.
+Verified `rw0882308@gmail.com` and `dfisch5@gmail.com` accounts can use **Edit this page** on the main pages, including Home, About us, the public Dashboard showcase and Member overview. The Learning dashboard and its tools are excluded from the visual editor. Daniela’s account also has a database restriction on Learning-specific content slots. Click an outlined text block or image, choose **Edit**, then **Save**. Switch to **Done editing** to follow links and use ordinary controls. Content Studio now opens this visual workflow.
 
 - Changes are published in Supabase and load on other devices, including a refresh every 30 seconds for open pages.
 - Text edits support complete rewrites and line breaks. Live-value sentences expose placeholders rather than copying account data into public content. Empty text stays selectable in editing mode.
