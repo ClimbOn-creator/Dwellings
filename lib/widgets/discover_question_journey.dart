@@ -37,12 +37,24 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
   final _sort = <String, Map<String, String>>{};
   final _recent = <String, String>{};
   String? _hovered, _focused, _owner, _limitMessage;
-  DiscoverQuestion get q => discoverQuestion(widget.screenId);
-  DiscoverStop? get _stop => discoverStop(widget.screenId);
+  DiscoverQuestion get q => discoverQuestion(
+    widget.screenId == 'three-year-picture' ? 'limits-future' : widget.screenId,
+  );
+  DiscoverPromptPage? get _promptPage =>
+      discoverPromptPageById[widget.screenId];
+  DiscoverStop? get _stop => _promptPage?.stop;
+  LearningPrompt? get _pagePrompt {
+    if (_promptPage case final page?) return page.prompt;
+    if (q.kind != DiscoverQuestionKind.reflection) return null;
+    return widget.screenId == 'three-year-picture'
+        ? discoverLimitsPrompts.last
+        : discoverLimitsPrompts.first;
+  }
+
   bool _editingProfile = false;
 
   List<String> get _pageIds => [
-    for (final stop in discoverStops) stop.id,
+    for (final page in discoverPromptPages) page.id,
     'summary',
   ];
 
@@ -174,13 +186,18 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
 
   List<String> get _navigationIds => _stop != null || q.id == 'summary'
       ? _pageIds
-      : [for (final question in discoverQuestions) question.id];
+      : [
+          for (final question in discoverQuestions) ...[
+            question.id,
+            if (question.id == 'limits-future') 'three-year-picture',
+          ],
+        ];
 
   Widget _title() {
-    if (_stop case final stop?) {
+    if (_pagePrompt case final prompt?) {
       return copy(
-        'learning.discover.stop.${stop.id}.title',
-        stop.title,
+        discoverPromptTitleKey(prompt),
+        prompt.title,
         size: 30,
         bold: true,
       );
@@ -274,12 +291,10 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                                 child: const Text('Review saved version'),
                               ),
                           ],
-                          if (_stop case final stop?)
-                            _stopQuestions(stop)
+                          if (_pagePrompt case final prompt?)
+                            _choiceGroup(prompt, widget.screenId)
                           else if (q.kind == DiscoverQuestionKind.summary)
                             _summary()
-                          else if (q.kind == DiscoverQuestionKind.reflection)
-                            _reflection()
                           else if (q.kind == DiscoverQuestionKind.sort)
                             _sorting()
                           else ...[
@@ -342,16 +357,6 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
     ),
   );
 
-  Widget _stopQuestions(DiscoverStop stop) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      copy('${stop.copyPrefix}.prompt', stop.prompt, size: 23, bold: true),
-      const SizedBox(height: 20),
-      for (final prompt in discoverStopPrompts[stop.id]!)
-        _choiceGroup(prompt, stop.id),
-    ],
-  );
-
   Widget _choiceGroup(LearningPrompt prompt, String pageId) {
     final selected = c.profile(track).choices(prompt.id);
     final enabled = c.ready(track) && !c.busy(track);
@@ -366,51 +371,100 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          copy(
-            discoverPromptTitleKey(prompt),
-            prompt.title,
-            size: 17,
-            bold: true,
-          ),
-          const SizedBox(height: 4),
           Text(
             prompt.limit == 1 ? 'Choose one' : 'Choose up to ${prompt.limit}',
             style: const TextStyle(color: Color(0xFF546B70)),
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final choice in prompt.choices)
-                FilterChip(
-                  key: ValueKey('discover-choice-${prompt.id}-${choice.id}'),
-                  selected: selected.contains(choice.id),
-                  selectedColor: _wash,
-                  label: copy(
-                    'learning.question.${prompt.id}.option.${choice.id}',
-                    choice.label,
-                    size: 14,
-                  ),
-                  onSelected:
-                      enabled &&
-                          (canAdd ||
-                              selected.contains(choice.id) ||
-                              choice.exclusive)
-                      ? (_) => c.answer(
-                          track,
-                          prompt.id,
-                          prompt.toggle(selected, choice.id),
-                          'discover.journey.$pageId',
-                        )
-                      : null,
-                ),
-            ],
+          LayoutBuilder(
+            builder: (context, bounds) {
+              const gap = 12.0;
+              final width = bounds.maxWidth >= 560
+                  ? (bounds.maxWidth - gap) / 2
+                  : bounds.maxWidth;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final choice in prompt.choices)
+                    SizedBox(
+                      width: width,
+                      child: _choiceTile(
+                        prompt,
+                        choice,
+                        selected: selected.contains(choice.id),
+                        onTap:
+                            enabled &&
+                                (canAdd ||
+                                    selected.contains(choice.id) ||
+                                    choice.exclusive)
+                            ? () => c.answer(
+                                track,
+                                prompt.id,
+                                prompt.toggle(selected, choice.id),
+                                'discover.journey.$pageId',
+                              )
+                            : null,
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ],
       ),
     );
   }
+
+  Widget _choiceTile(
+    LearningPrompt prompt,
+    LearningChoice choice, {
+    required bool selected,
+    required VoidCallback? onTap,
+  }) => Semantics(
+    checked: selected,
+    child: Material(
+      color: selected ? _wash : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: selected ? _teal : const Color(0xFFBED4D8),
+          width: 2,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('discover-choice-${prompt.id}-${choice.id}'),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+            child: Row(
+              children: [
+                Icon(
+                  selected
+                      ? Icons.check_box_rounded
+                      : Icons.check_box_outline_blank_rounded,
+                  color: _teal,
+                  size: 26,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: copy(
+                    'learning.question.${prompt.id}.option.${choice.id}',
+                    choice.label,
+                    size: 17,
+                    bold: selected,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _navigationFooter(double inset) {
     final pages = _navigationIds;
@@ -561,7 +615,11 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                           if (q.kind != DiscoverQuestionKind.explore) ...[
                             Icon(
                               selected
-                                  ? Icons.check_circle
+                                  ? (q.limit > 1 &&
+                                            q.kind ==
+                                                DiscoverQuestionKind.profile
+                                        ? Icons.check_box_rounded
+                                        : Icons.check_circle)
                                   : (q.limit > 1 &&
                                             q.kind ==
                                                 DiscoverQuestionKind.profile
@@ -679,13 +737,6 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
     );
   }
 
-  Widget _reflection() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final prompt in discoverLimitsPrompts) _choiceGroup(prompt, q.id),
-    ],
-  );
-
   Widget _sorting() {
     final values = _sort[q.id] ?? const <String, String>{};
     return Column(
@@ -768,11 +819,10 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
           style: TextStyle(color: _ink),
         ),
         const SizedBox(height: 18),
-        for (final stop in discoverStops)
-          for (final prompt in discoverStopPrompts[stop.id]!)
-            _summaryChoice(prompt, stop.id),
-        for (final prompt in discoverLimitsPrompts)
-          _summaryChoice(prompt, 'limits-future'),
+        for (final page in discoverPromptPages)
+          _summaryChoice(page.prompt, page.id),
+        _summaryChoice(discoverLimitsPrompts.first, 'limits-future'),
+        _summaryChoice(discoverLimitsPrompts.last, 'three-year-picture'),
         for (final screen in discoverQuestions.where(
           (screen) =>
               screen.profileKey != null &&

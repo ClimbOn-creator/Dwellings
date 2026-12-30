@@ -1267,8 +1267,6 @@ DiscoverQuestion discoverQuestion(String id) => discoverQuestions.firstWhere(
   (q) => q.id == id,
   orElse: () => discoverQuestions.first,
 );
-DiscoverStop? discoverStop(String id) =>
-    discoverStops.where((stop) => stop.id == id).firstOrNull;
 
 // Reuse existing profile keys where a stop asks for the same signal.
 final discoverStopPrompts = <String, List<LearningPrompt>>{
@@ -1376,6 +1374,28 @@ final discoverStopPrompts = <String, List<LearningPrompt>>{
       limit: 3,
     ),
   ],
+};
+
+class DiscoverPromptPage {
+  const DiscoverPromptPage(this.id, this.stop, this.prompt);
+
+  final String id;
+  final DiscoverStop stop;
+  final LearningPrompt prompt;
+}
+
+final discoverPromptPages = <DiscoverPromptPage>[
+  for (final stop in discoverStops)
+    for (final (index, prompt) in discoverStopPrompts[stop.id]!.indexed)
+      DiscoverPromptPage(
+        index == 0 ? stop.id : '${stop.id}.${prompt.id}',
+        stop,
+        prompt,
+      ),
+];
+
+final discoverPromptPageById = {
+  for (final page in discoverPromptPages) page.id: page,
 };
 
 const discoverLimitsPrompts = [

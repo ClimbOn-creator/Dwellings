@@ -88,13 +88,18 @@ void main() {
     await tester.pumpAndSettle();
     final help = find.byKey(const Key('discover-reading-help'));
     final next = find.byKey(const Key('discover-continue'));
-    for (final stop in discoverStops) {
-      expect(find.text(stop.title), findsOneWidget);
-      expect(find.text(stop.prompt), findsOneWidget);
+    for (final page in discoverPromptPages) {
+      final stop = page.stop;
+      expect(find.text(page.prompt.title), findsOneWidget);
+      for (final other in discoverStopPrompts[stop.id]!.where(
+        (p) => p.id != page.prompt.id,
+      )) {
+        expect(find.text(other.title), findsNothing);
+      }
       expect(find.byType(TextField), findsNothing);
       expect(find.text('Quick check'), findsNothing);
       expect(find.text('Show suggested answer'), findsNothing);
-      if (stop.id == 'why-own') {
+      if (page.id == 'why-own') {
         for (final id in ['independence_control', 'flexibility']) {
           final choice = find.byKey(
             ValueKey('discover-choice-discover.ownership_goals-$id'),
@@ -102,6 +107,13 @@ void main() {
           await tester.ensureVisible(choice);
           await tester.tap(choice);
           await tester.pumpAndSettle();
+          expect(
+            find.descendant(
+              of: choice,
+              matching: find.byIcon(Icons.check_box_rounded),
+            ),
+            findsOneWidget,
+          );
         }
         await tester.ensureVisible(help);
       }
@@ -323,7 +335,13 @@ void main() {
       await tester.ensureVisible(edit);
       await tester.tap(edit);
       await tester.pumpAndSettle();
-      expect(tester.widget<FilterChip>(choice).selected, isTrue);
+      expect(
+        find.descendant(
+          of: choice,
+          matching: find.byIcon(Icons.check_box_rounded),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       c.dispose();
@@ -408,17 +426,45 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final repo = MemoryLearningRepository();
       final c = LearningProfileController(repo);
-      for (final q in discoverQuestions) {
+      for (final id in [
+        ...discoverQuestions.map((q) => q.id),
+        ...discoverPromptPages.map((page) => page.id),
+        'three-year-picture',
+      ]) {
         await tester.pumpWidget(
-          JourneyHarness(key: ValueKey(q.id), controller: c, initial: q.id),
+          JourneyHarness(key: ValueKey(id), controller: c, initial: id),
         );
         await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('discover-continue')),
           findsOneWidget,
-          reason: q.id,
+          reason: id,
         );
-        expect(tester.takeException(), isNull, reason: q.id);
+        if (discoverPromptPageById[id]?.prompt.id ==
+            'discover.ownership_models') {
+          final first = tester.getRect(
+            find.byKey(
+              const ValueKey(
+                'discover-choice-discover.ownership_models-owner_operator',
+              ),
+            ),
+          );
+          final second = tester.getRect(
+            find.byKey(
+              const ValueKey(
+                'discover-choice-discover.ownership_models-owner_manager',
+              ),
+            ),
+          );
+          if (width < 560) {
+            expect(second.left, first.left);
+            expect(second.top, greaterThan(first.bottom));
+          } else {
+            expect(second.top, first.top);
+            expect(second.left, greaterThan(first.right));
+          }
+        }
+        expect(tester.takeException(), isNull, reason: id);
       }
       await tester.pumpWidget(const SizedBox.shrink());
       c.dispose();

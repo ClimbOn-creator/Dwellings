@@ -1,3 +1,4 @@
+import 'package:dwelling_iq/models/discover_question_journey.dart';
 import 'package:dwelling_iq/widgets/site_copy_text.dart';
 import 'package:dwelling_iq/theme/pact_brand.dart';
 import 'package:dwelling_iq/screens/learning_dashboard_page.dart';
@@ -41,7 +42,7 @@ void main() {
             expect(
               find.descendant(
                 of: layout,
-                matching: find.text('Why own a business?'),
+                matching: find.text(discoverPromptPages.first.prompt.title),
               ),
               findsOneWidget,
             );

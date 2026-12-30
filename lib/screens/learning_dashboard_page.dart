@@ -337,7 +337,11 @@ class _LearningDashboardWorkspaceState
     setState(() {
       view = LearningView.discover;
       _discoverQuestionId = id;
-      _lessonId = discoverStop(id)?.id ?? discoverQuestion(id).stopId;
+      _lessonId =
+          discoverPromptPageById[id]?.stop.id ??
+          discoverQuestion(
+            id == 'three-year-picture' ? 'limits-future' : id,
+          ).stopId;
     });
   }
 

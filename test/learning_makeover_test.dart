@@ -70,7 +70,7 @@ void main() {
         await tester.ensureVisible(finalLesson);
         await tester.tap(finalLesson);
         await tester.pumpAndSettle();
-        expect(find.text('Who can help?'), findsNWidgets(2));
+        expect(find.text('Where would you look?'), findsOneWidget);
         await tester.ensureVisible(tabs.first);
         await tester.tap(tabs.first);
         await tester.pumpAndSettle();

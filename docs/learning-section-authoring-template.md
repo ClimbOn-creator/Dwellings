@@ -8,7 +8,7 @@ The reading surface is white. The legacy lesson template places questions betwee
 
 ## Question-led Discover (current interface)
 
-The Discover journey has six headline pages. Back and Continue move between the headlines, and each headline opens a right-side article containing its numbered topics. Each headline page collects answers through single-select or multi-select choices. The profile summary provides access to saved choices and their editing forms.
+The Discover journey groups individual question pages into six sections. Back and Continue move through one question at a time. Each question opens its section’s numbered topics in the right-side article. Answer tiles save single-select or multi-select choice IDs. The profile summary provides access to saved choices and their editing forms.
 
 The question-mark control opens the full article in a right-side overlay. Clicking the shaded area to the left closes it. Back and Continue stay pinned while the question and its explanation scroll. The article scrolls independently. Its numbered sections use their existing reference copy slots. Published edits under the original `learning.curriculum.buying.discover.<article>.title/body/example/step` keys take priority for the relevant sections. The first article also includes the existing Discover overview. The excerpt and tip copy slots remain registered for published content.
 
