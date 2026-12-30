@@ -25,8 +25,17 @@ class DiscoverAnswer {
 }
 
 class DiscoverStop {
-  const DiscoverStop(this.id, this.title);
-  final String id, title;
+  const DiscoverStop(this.id, this.title, this.prompt, {this.check});
+  final String id, title, prompt;
+  final DiscoverQuickCheck? check;
+
+  String get copyPrefix => 'learning.discover.stop.$id';
+  String get responseKey => 'discover.reflection.$id';
+}
+
+class DiscoverQuickCheck {
+  const DiscoverQuickCheck(this.question, this.feedback);
+  final String question, feedback;
 }
 
 class DiscoverQuestion {
@@ -85,12 +94,44 @@ class DiscoverQuestion {
 }
 
 const discoverStops = <DiscoverStop>[
-  DiscoverStop("why-own", "Why own a business?"),
-  DiscoverStop("ownership-reality", "What owning is really like"),
-  DiscoverStop("business-fit", "Which business fits you?"),
-  DiscoverStop("seller-side", "The seller’s side"),
-  DiscoverStop("buying-route", "How you would buy?"),
-  DiscoverStop("support-team", "Who can help?"),
+  DiscoverStop(
+    'why-own',
+    'Why own a business?',
+    'What’s drawing you to business ownership, and what would you want it to change about your life?',
+    check: DiscoverQuickCheck(
+      'Before you start looking at listings, what would you need to prepare, and what options could you explore if you don’t have the full purchase price in cash?',
+      'Start with your goals, resources, buying criteria and the skills or support you’ll need. Then consider financing, partners or investors. Those are options to explore as you prepare, before you move into search and screening.',
+    ),
+  ),
+  DiscoverStop(
+    'ownership-reality',
+    'What owning is really like',
+    'What skills would you bring to a business, and what work would you want to do yourself or delegate?',
+  ),
+  DiscoverStop(
+    'business-fit',
+    'Which business fits you?',
+    'What kind of business would you look for, and which strengths and challenges would make it a good fit for you?',
+  ),
+  DiscoverStop(
+    'seller-side',
+    'The seller’s side',
+    'What would you want to understand about why the owner is selling, how ready they are, and what they want after the sale?',
+    check: DiscoverQuickCheck(
+      'A seller asks you to sign a confidentiality agreement and offers to help after the sale. What would you clarify before signing, and what would you still need to verify before buying?',
+      'Clarify what the agreement covers, who may see the information and what obligations you would take on. Talk through the seller’s proposed role and how long it would last. Verify the claims about the business through due diligence before deciding whether to buy.',
+    ),
+  ),
+  DiscoverStop(
+    'buying-route',
+    'How you would buy?',
+    'Would you explore buying independently, with partners, or with investors, and how would you make the transition from your current work?',
+  ),
+  DiscoverStop(
+    'support-team',
+    'Who can help?',
+    'Where would you look for businesses, who would you want advising you, and how would you check whose interests they represent?',
+  ),
 ];
 // IDs and canonical profile keys survive changes to the presentation.
 const discoverQuestions = <DiscoverQuestion>[
@@ -1245,8 +1286,14 @@ DiscoverStop? discoverStop(String id) =>
     discoverStops.where((stop) => stop.id == id).firstOrNull;
 
 final discoverJourneyCopy = <String, String>{
-  for (final stop in discoverStops)
-    'learning.discover.stop.${stop.id}.title': stop.title,
+  for (final stop in discoverStops) ...{
+    '${stop.copyPrefix}.title': stop.title,
+    '${stop.copyPrefix}.prompt': stop.prompt,
+    if (stop.check case final check?) ...{
+      '${stop.copyPrefix}.check.question': check.question,
+      '${stop.copyPrefix}.check.feedback': check.feedback,
+    },
+  },
   for (final q in discoverQuestions) ...{
     '${q.copyPrefix}.screenTitle': q.title,
     '${q.copyPrefix}.profileLabel': q.profileLabel,

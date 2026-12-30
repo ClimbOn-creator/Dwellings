@@ -90,6 +90,19 @@ void main() {
     final next = find.byKey(const Key('discover-continue'));
     for (final stop in discoverStops) {
       expect(find.text(stop.title), findsOneWidget);
+      expect(find.text(stop.prompt), findsOneWidget);
+      if (stop.id == 'why-own') {
+        await tester.enterText(
+          find.byType(TextField),
+          'More control over my work.',
+        );
+      }
+      expect(
+        find.text('Quick check'),
+        ['why-own', 'seller-side'].contains(stop.id)
+            ? findsOneWidget
+            : findsNothing,
+      );
       final topics = discoverQuestions.where(
         (topic) =>
             topic.stopId == stop.id &&
@@ -108,10 +121,21 @@ void main() {
       }
       await tester.tap(find.byKey(const Key('discover-close-article')));
       await tester.pumpAndSettle();
+      if (stop.check case final check?) {
+        expect(find.text(check.question), findsOneWidget);
+        final reveal = find.text('Show suggested answer');
+        await tester.ensureVisible(reveal);
+        await tester.tap(reveal);
+        await tester.pumpAndSettle();
+        expect(find.text(check.feedback), findsOneWidget);
+      }
       await tester.tap(next);
       await tester.pumpAndSettle();
     }
     expect(find.text('Continue to Prepare'), findsOneWidget);
+    final answers = repo.records['account-a-buying']!.answers;
+    expect(answers.keys, [discoverStops.first.responseKey]);
+    expect(find.text('More control over my work.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     controller.dispose();
     await repo.changes.close();

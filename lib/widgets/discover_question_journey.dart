@@ -275,15 +275,8 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                                 child: const Text('Review saved version'),
                               ),
                           ],
-                          if (_stop != null)
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: OutlinedButton.icon(
-                                onPressed: _openHelp,
-                                icon: const Icon(Icons.menu_book_outlined),
-                                label: const Text('Read article'),
-                              ),
-                            )
+                          if (_stop case final stop?)
+                            _stopQuestions(stop)
                           else if (q.kind == DiscoverQuestionKind.summary)
                             _summary()
                           else if (q.kind == DiscoverQuestionKind.reflection)
@@ -349,6 +342,61 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
       },
     ),
   );
+
+  Widget _stopQuestions(DiscoverStop stop) {
+    final responseKey = stop.responseKey;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        copy('${stop.copyPrefix}.prompt', stop.prompt, size: 23, bold: true),
+        const SizedBox(height: 16),
+        _PrivateReflection(
+          key: ValueKey((c.repository.userId, responseKey)),
+          value: c.profile(track).note(responseKey),
+          hint: 'Write a private response (optional)',
+          enabled: c.ready(track) && !c.busy(track),
+          onChanged: (value) => c.answer(
+            track,
+            responseKey,
+            value,
+            'discover.journey.${stop.id}',
+          ),
+        ),
+        if (stop.check case final check?) ...[
+          const SizedBox(height: 24),
+          const Divider(),
+          const SizedBox(height: 16),
+          const Text(
+            'Quick check',
+            style: TextStyle(color: _teal, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          copy(
+            '${stop.copyPrefix}.check.question',
+            check.question,
+            size: 19,
+            bold: true,
+          ),
+          const SizedBox(height: 8),
+          ExpansionTile(
+            key: ValueKey('discover-stop-check-${stop.id}'),
+            tilePadding: EdgeInsets.zero,
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            title: const Text('Show suggested answer'),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: copy(
+                  '${stop.copyPrefix}.check.feedback',
+                  check.feedback,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
 
   Widget _navigationFooter(double inset) {
     final pages = _navigationIds;
@@ -771,6 +819,15 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
             trailing: const Icon(Icons.edit_outlined, color: _teal, size: 20),
             onTap: () => widget.onNavigate(screen.id),
           ),
+        for (final stop in discoverStops)
+          if (p.note(stop.responseKey).trim().isNotEmpty)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: copy('${stop.copyPrefix}.prompt', stop.prompt, bold: true),
+              subtitle: Text(p.note(stop.responseKey)),
+              trailing: const Icon(Icons.edit_outlined, color: _teal, size: 20),
+              onTap: () => widget.onNavigate(stop.id),
+            ),
         const Divider(height: 36),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
