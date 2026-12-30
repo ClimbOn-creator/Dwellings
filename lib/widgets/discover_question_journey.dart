@@ -1,4 +1,3 @@
-import '../models/discover_question_references.dart';
 import 'package:flutter/material.dart';
 import '../models/discover_question_journey.dart';
 import '../models/learning_track_content.dart';
@@ -886,7 +885,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
         child: Align(
           alignment: Alignment.centerRight,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460, maxHeight: 840),
+            constraints: const BoxConstraints(maxWidth: 900),
             child: Material(
               key: const Key('discover-reading-overlay'),
               elevation: 18,
@@ -931,8 +930,6 @@ class _DiscoverArticlePanel extends StatefulWidget {
 
 class _DiscoverArticlePanelState extends State<_DiscoverArticlePanel> {
   final _scroll = ScrollController();
-  final _full = GlobalKey();
-  int _tip = 0;
   @override
   void dispose() {
     _scroll.dispose();
@@ -940,13 +937,11 @@ class _DiscoverArticlePanelState extends State<_DiscoverArticlePanel> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<int>(
-    valueListenable: SiteContentService.revision,
-    builder: (context, _, _) => _buildPanel(context),
-  );
-  Widget _buildPanel(BuildContext context) {
-    final q = widget.question, article = q.article;
+  Widget build(BuildContext context) {
+    final q = widget.question;
+    final article = q.article;
     final prefix = 'learning.curriculum.buying.discover.${article.id}';
+    final inset = MediaQuery.sizeOf(context).width < 600 ? 22.0 : 36.0;
     return Material(
       color: const Color(0xFFF1F8F8),
       child: Column(
@@ -980,11 +975,15 @@ class _DiscoverArticlePanelState extends State<_DiscoverArticlePanel> {
               child: SingleChildScrollView(
                 key: const Key('discover-article-scroll'),
                 controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
+                padding: EdgeInsets.fromLTRB(inset, 12, inset, 36),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    _fullArticle(prefix),
                     if (q.id == 'meet-buyers') ...[
+                      const SizedBox(height: 32),
+                      const Divider(),
+                      const SizedBox(height: 24),
                       widget.copy(
                         'learning.track.buying.discover.title',
                         learningTrackCopy['learning.track.buying.discover.title']!,
@@ -996,87 +995,7 @@ class _DiscoverArticlePanelState extends State<_DiscoverArticlePanel> {
                         'learning.track.buying.discover.body',
                         learningTrackCopy['learning.track.buying.discover.body']!,
                       ),
-                      const SizedBox(height: 24),
                     ],
-                    if (q.snippets.isNotEmpty) ...[
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: _coral,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            widget.copy(
-                              '${q.copyPrefix}.snippet.$_tip',
-                              q.snippets[_tip],
-                              bold: true,
-                            ),
-                            if (q.snippets.length > 1)
-                              TextButton(
-                                onPressed: () => setState(
-                                  () => _tip = (_tip + 1) % q.snippets.length,
-                                ),
-                                child: Text(
-                                  'Next tip · ${_tip + 1}/${q.snippets.length}',
-                                ),
-                              ),
-                            TextButton(
-                              onPressed: () => Scrollable.ensureVisible(
-                                _full.currentContext!,
-                                duration: Duration.zero,
-                              ),
-                              child: const Text('Read the full section ↓'),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                    ],
-                    SizedBox(
-                      key: _full,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (SiteContentService.published('$prefix.body') !=
-                                  null ||
-                              discoverQuestionReferences[q.id] == null)
-                            _fullArticle(prefix)
-                          else ...[
-                            widget.copy(
-                              '${q.copyPrefix}.screenTitle',
-                              q.title,
-                              size: 23,
-                              bold: true,
-                            ),
-                            const SizedBox(height: 18),
-                            widget.copy(
-                              '${q.copyPrefix}.reference',
-                              discoverQuestionReferences[q.id]!,
-                            ),
-                            const SizedBox(height: 24),
-                            ExpansionTile(
-                              key: const Key('discover-original-article'),
-                              tilePadding: EdgeInsets.zero,
-                              title: const Text(
-                                'Read the original full article',
-                                style: TextStyle(
-                                  color: _teal,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 16),
-                                  child: _fullArticle(prefix),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ),

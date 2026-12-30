@@ -1,4 +1,3 @@
-import 'package:dwelling_iq/models/discover_question_references.dart';
 import 'dart:ui';
 import 'package:dwelling_iq/models/discover_question_journey.dart';
 import 'package:dwelling_iq/models/learning_curriculum.dart';
@@ -98,15 +97,20 @@ void main() {
           find.byKey(const Key('discover-article-scroll')),
           findsOneWidget,
         );
-        expect(
-          find.text(discoverQuestionReferences['ownership-models']!),
-          findsOneWidget,
-        );
+        final article = discoverQuestion('ownership-models').article;
+        expect(find.text(article.title).hitTestable(), findsOneWidget);
+        expect(find.text(article.body), findsOneWidget);
         final overlay = tester.getRect(
           find.byKey(const Key('discover-reading-overlay')),
         );
         expect(overlay.right, greaterThan(width - 30));
         expect(overlay.left, greaterThanOrEqualTo(44));
+        expect(overlay.height, greaterThan(950));
+        expect(overlay.width, greaterThan(width > 600 ? 800 : 300));
+        expect(
+          find.byKey(const Key('discover-original-article')),
+          findsNothing,
+        );
         final reading = find.byKey(const Key('discover-article-scroll'));
         await tester.drag(reading, const Offset(0, -500));
         await tester.pumpAndSettle();
