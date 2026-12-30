@@ -337,7 +337,7 @@ class _LearningDashboardWorkspaceState
     setState(() {
       view = LearningView.discover;
       _discoverQuestionId = id;
-      _lessonId = discoverQuestion(id).stopId;
+      _lessonId = discoverStop(id)?.id ?? discoverQuestion(id).stopId;
     });
   }
 
@@ -345,8 +345,7 @@ class _LearningDashboardWorkspaceState
     setState(() {
       view = tab;
       _lessonId = id;
-      if (tab == LearningView.discover)
-        _discoverQuestionId = discoverFirstQuestion(id);
+      if (tab == LearningView.discover) _discoverQuestionId = null;
     });
   }
 
@@ -891,62 +890,29 @@ class _LearningDashboardWorkspaceState
         (_track ?? LearningTrack.buying) == LearningTrack.buying;
     final selected =
         view == tab && (_lessonId ?? _lessons(tab).first.id) == lesson.id;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListTile(
-          key: ValueKey('learning-subsection-${tab.name}-${lesson.id}'),
-          dense: true,
-          selected: selected,
-          selectedTileColor: _selectedSidebarColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          title: journey
-              ? copy(
-                  'learning.discover.stop.${lesson.id}.title',
-                  lesson.title,
-                  size: 13,
-                  weight: FontWeight.w700,
-                  color: Colors.black,
-                )
-              : Text(
-                  lesson.title,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
-          onTap: () => _showLesson(tab, lesson.id),
-        ),
-        if (journey && selected)
-          for (final question in discoverQuestions.where(
-            (q) => q.stopId == lesson.id,
-          ))
-            Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: ListTile(
-                key: ValueKey('learning-discover-question-${question.id}'),
-                dense: true,
-                selected:
-                    question.id ==
-                    (_discoverQuestionId ?? discoverFirstQuestion(lesson.id)),
-                selectedTileColor: _selectedSidebarColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                title: copy(
-                  '${question.copyPrefix}.screenTitle',
-                  question.title,
-                  size: 12,
-                  weight: FontWeight.w600,
-                  color: Colors.black,
-                ),
-                onTap: () => _showDiscoverQuestion(question.id),
+    return ListTile(
+      key: ValueKey('learning-subsection-${tab.name}-${lesson.id}'),
+      dense: true,
+      selected: selected,
+      selectedTileColor: _selectedSidebarColor,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      title: journey
+          ? copy(
+              'learning.discover.stop.${lesson.id}.title',
+              lesson.title,
+              size: 13,
+              weight: FontWeight.w700,
+              color: Colors.black,
+            )
+          : Text(
+              lesson.title,
+              style: const TextStyle(
+                color: Colors.black,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
               ),
             ),
-      ],
+      onTap: () => _showLesson(tab, lesson.id),
     );
   }
 

@@ -51,8 +51,9 @@ void main() {
         await tester.tap(find.text('Why own a business?').last);
         await tester.pumpAndSettle();
         expect(
-          find.text(
-            'Three people are thinking about buying a business. Who sounds most like you?',
+          find.descendant(
+            of: reading,
+            matching: find.text('Why own a business?'),
           ),
           findsOneWidget,
         );

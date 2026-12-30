@@ -1,3 +1,4 @@
+import '../models/discover_question_references.dart';
 import 'package:flutter/material.dart';
 import '../models/discover_question_journey.dart';
 import '../models/learning_track_content.dart';
@@ -36,6 +37,14 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
   final _recent = <String, String>{};
   String? _hovered, _focused, _owner, _limitMessage;
   DiscoverQuestion get q => discoverQuestion(widget.screenId);
+  DiscoverStop? get _stop => discoverStop(widget.screenId);
+  bool _editingProfile = false;
+
+  List<String> get _pageIds => [
+    for (final stop in discoverStops) stop.id,
+    'summary',
+  ];
+
   LearningProfileController get c => widget.controller;
   static const track = LearningTrack.buying;
 
@@ -71,6 +80,10 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
       _profileChanged();
     }
     if (oldWidget.screenId != widget.screenId) {
+      _editingProfile =
+          oldWidget.screenId == 'summary' &&
+          _stop == null &&
+          widget.screenId != 'summary';
       _hovered = null;
       _focused = null;
       _limitMessage = null;
@@ -134,22 +147,54 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
 
   Future<void> _continue() async {
     if (c.busy(track)) return;
-    final id = q.id;
+    final id = widget.screenId;
     final owner = c.repository.userId;
     if (c.ready(track)) {
       c.complete(track, 'discover.journey.$id', true);
       if (c.dirty(track) && !await c.save(track)) return;
-    } else if (q.kind == DiscoverQuestionKind.profile ||
-        q.kind == DiscoverQuestionKind.reflection) {
+    } else if (_needsProfile) {
       return;
     }
-    if (!mounted || owner != c.repository.userId || q.id != id) return;
-    final index = discoverQuestions.indexOf(q);
-    if (index == discoverQuestions.length - 1) {
-      widget.onPrepare();
-    } else {
-      widget.onNavigate(discoverQuestions[index + 1].id);
+    if (!mounted || owner != c.repository.userId || widget.screenId != id) {
+      return;
     }
+    if (id == 'summary') {
+      widget.onPrepare();
+    } else if (_editingProfile) {
+      widget.onNavigate('summary');
+    } else {
+      final pages = _navigationIds;
+      widget.onNavigate(pages[pages.indexOf(id) + 1]);
+    }
+  }
+
+  bool get _needsProfile =>
+      _stop == null &&
+      (q.kind == DiscoverQuestionKind.profile ||
+          q.kind == DiscoverQuestionKind.reflection);
+
+  List<String> get _navigationIds => _stop != null || q.id == 'summary'
+      ? _pageIds
+      : [for (final question in discoverQuestions) question.id];
+
+  Widget _title() {
+    if (_stop case final stop?) {
+      return copy(
+        'learning.discover.stop.${stop.id}.title',
+        stop.title,
+        size: 30,
+        bold: true,
+      );
+    }
+    if (q.kind == DiscoverQuestionKind.summary) {
+      return copy(
+        'learning.discover.summary.title',
+        'That’s Discover. Here is what you know about yourself so far.',
+        size: 30,
+        bold: true,
+      );
+    }
+    return copy(q.questionCopyKey, q.question, size: 30, bold: true);
   }
 
   @override
@@ -178,91 +223,37 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            spacing: 16,
-                            runSpacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              copy(
-                                'learning.track.buying.label',
-                                'Buying a Business',
-                                size: 14,
-                                bold: true,
-                              ),
-                              TextButton.icon(
-                                onPressed: () => widget.onNavigate('summary'),
-                                icon: const Icon(
-                                  Icons.tune,
-                                  color: _teal,
-                                  size: 19,
-                                ),
-                                label: const Text(
-                                  'My learning profile',
-                                  style: TextStyle(
-                                    color: _teal,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    copy(
-                                      'learning.discover.stop.${q.stopId}.title',
-                                      discoverStops
-                                          .firstWhere((s) => s.id == q.stopId)
-                                          .title,
-                                      size: 14,
-                                      bold: true,
-                                      color: _teal,
-                                    ),
-                                    const SizedBox(height: 12),
-                                    if (q.kind == DiscoverQuestionKind.summary)
-                                      copy(
-                                        'learning.discover.summary.title',
-                                        'That’s Discover. Here is what you know about yourself so far.',
-                                        size: 30,
-                                        bold: true,
-                                      )
-                                    else
-                                      copy(
-                                        q.questionCopyKey,
-                                        q.question,
-                                        size: 30,
-                                        bold: true,
-                                      ),
-                                  ],
+                              Expanded(child: _title()),
+                              if (q.kind != DiscoverQuestionKind.summary) ...[
+                                const SizedBox(width: 16),
+                                IconButton.filled(
+                                  key: const Key('discover-reading-help'),
+                                  tooltip: 'Read the relevant article',
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: const Color(0xFFFC643D),
+                                    foregroundColor: _ink,
+                                  ),
+                                  onPressed: _openHelp,
+                                  icon: const Icon(
+                                    Icons.question_mark,
+                                    size: 26,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 16),
-                              IconButton.filled(
-                                key: const Key('discover-reading-help'),
-                                tooltip: 'Read the relevant article',
-                                style: IconButton.styleFrom(
-                                  backgroundColor: const Color(0xFFFC643D),
-                                  foregroundColor: _ink,
-                                ),
-                                onPressed: _openHelp,
-                                icon: const Icon(Icons.question_mark, size: 26),
-                              ),
+                              ],
                             ],
                           ),
                           const SizedBox(height: 12),
-                          if (q.helper.isNotEmpty)
+                          if (_stop == null && q.helper.isNotEmpty)
                             copy(
                               '${q.copyPrefix}.helper',
                               q.helper,
                               color: const Color(0xFF546B70),
                             ),
-                          if (q.kind == DiscoverQuestionKind.profile &&
+                          if (_stop == null &&
+                              q.kind == DiscoverQuestionKind.profile &&
                               q.limit > 1 &&
                               q.helper.isEmpty)
                             Text(
@@ -284,7 +275,16 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                                 child: const Text('Review saved version'),
                               ),
                           ],
-                          if (q.kind == DiscoverQuestionKind.summary)
+                          if (_stop != null)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: OutlinedButton.icon(
+                                onPressed: _openHelp,
+                                icon: const Icon(Icons.menu_book_outlined),
+                                label: const Text('Read article'),
+                              ),
+                            )
+                          else if (q.kind == DiscoverQuestionKind.summary)
                             _summary()
                           else if (q.kind == DiscoverQuestionKind.reflection)
                             _reflection()
@@ -309,7 +309,8 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                               ),
                             ),
                           ],
-                          if (q.always.isNotEmpty &&
+                          if (_stop == null &&
+                              q.always.isNotEmpty &&
                               (q.kind != DiscoverQuestionKind.sort ||
                                   _sort[q.id]?.length == q.answers.length))
                             Padding(
@@ -317,13 +318,14 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                               child: copy('${q.copyPrefix}.always', q.always),
                             ),
                           const SizedBox(height: 24),
-                          const Text(
-                            'Profile answers are private and optional. Quick checks are for learning, not a readiness score.',
-                            style: TextStyle(
-                              color: Color(0xFF546B70),
-                              fontSize: 13,
+                          if (_stop == null)
+                            const Text(
+                              'Profile answers are private and optional. Quick checks are for learning, not a readiness score.',
+                              style: TextStyle(
+                                color: Color(0xFF546B70),
+                                fontSize: 13,
+                              ),
                             ),
-                          ),
                           if (c.dirty(track))
                             Align(
                               alignment: Alignment.centerLeft,
@@ -349,10 +351,8 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
   );
 
   Widget _navigationFooter(double inset) {
-    final index = discoverQuestions.indexOf(q);
-    final needsProfile =
-        q.kind == DiscoverQuestionKind.profile ||
-        q.kind == DiscoverQuestionKind.reflection;
+    final pages = _navigationIds;
+    final index = pages.indexOf(widget.screenId);
     return DecoratedBox(
       key: const Key('discover-navigation-footer'),
       decoration: const BoxDecoration(
@@ -368,18 +368,19 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 OutlinedButton(
-                  onPressed: index > 0
-                      ? () => widget.onNavigate(discoverQuestions[index - 1].id)
+                  onPressed: _editingProfile
+                      ? () => widget.onNavigate('summary')
+                      : index > 0
+                      ? () => widget.onNavigate(pages[index - 1])
                       : null,
                   child: const Text('Back'),
                 ),
-                Flexible(
-                  child: Text(
-                    '${index + 1} / ${discoverQuestions.length}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Color(0xFF546B70)),
+                if (widget.screenId != 'summary')
+                  IconButton(
+                    tooltip: 'My learning profile',
+                    onPressed: () => widget.onNavigate('summary'),
+                    icon: const Icon(Icons.tune, color: _teal),
                   ),
-                ),
                 Flexible(
                   flex: 3,
                   child: FilledButton(
@@ -393,12 +394,14 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
                       ),
                     ),
                     onPressed:
-                        c.busy(track) || (needsProfile && !c.ready(track))
+                        c.busy(track) || (_needsProfile && !c.ready(track))
                         ? null
                         : _continue,
                     child: Text(
                       q.kind == DiscoverQuestionKind.summary
                           ? 'Continue to Prepare'
+                          : _editingProfile
+                          ? 'Save and return'
                           : 'Continue',
                       textAlign: TextAlign.center,
                     ),
@@ -872,6 +875,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
 
   void _openHelp() {
     final question = q;
+    final stop = _stop;
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -894,6 +898,7 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
               clipBehavior: Clip.antiAlias,
               child: _DiscoverArticlePanel(
                 question: question,
+                stop: stop,
                 onClose: () => Navigator.pop(context),
                 copy: copy,
               ),
@@ -918,10 +923,12 @@ class _DiscoverArticlePanel extends StatefulWidget {
   const _DiscoverArticlePanel({
     super.key,
     required this.question,
+    required this.stop,
     required this.onClose,
     required this.copy,
   });
   final DiscoverQuestion question;
+  final DiscoverStop? stop;
   final VoidCallback onClose;
   final _CopyBuilder copy;
   @override
@@ -939,8 +946,6 @@ class _DiscoverArticlePanelState extends State<_DiscoverArticlePanel> {
   @override
   Widget build(BuildContext context) {
     final q = widget.question;
-    final article = q.article;
-    final prefix = 'learning.curriculum.buying.discover.${article.id}';
     final inset = MediaQuery.sizeOf(context).width < 600 ? 22.0 : 36.0;
     return Material(
       color: const Color(0xFFF1F8F8),
@@ -979,7 +984,11 @@ class _DiscoverArticlePanelState extends State<_DiscoverArticlePanel> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _fullArticle(prefix),
+                    if (widget.stop case final stop?)
+                      _stopArticle(stop)
+                    else
+                      _fullArticle(q),
+
                     if (q.id == 'meet-buyers') ...[
                       const SizedBox(height: 32),
                       const Divider(),
@@ -1006,8 +1015,53 @@ class _DiscoverArticlePanelState extends State<_DiscoverArticlePanel> {
     );
   }
 
-  Widget _fullArticle(String prefix) {
-    final article = widget.question.article;
+  Widget _stopArticle(DiscoverStop stop) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      widget.copy(
+        'learning.discover.stop.${stop.id}.title',
+        stop.title,
+        size: 28,
+        bold: true,
+      ),
+      for (final topic in discoverQuestions.where(
+        (topic) =>
+            topic.stopId == stop.id &&
+            topic.kind != DiscoverQuestionKind.summary,
+      )) ...[
+        const SizedBox(height: 24),
+        Text(topic.number, style: const TextStyle(color: _teal)),
+        widget.copy(
+          '${topic.copyPrefix}.screenTitle',
+          topic.title,
+          size: 22,
+          bold: true,
+        ),
+        const SizedBox(height: 12),
+        _topicReading(topic),
+      ],
+    ],
+  );
+
+  Widget _topicReading(DiscoverQuestion topic) {
+    final prefix = 'learning.curriculum.buying.discover.${topic.articleId}';
+    final reference = discoverQuestionReferences[topic.id];
+    final article = topic.article;
+    final hasPublishedArticle = [
+      '$prefix.title',
+      '$prefix.body',
+      '$prefix.example',
+      for (var i = 0; i < article.steps.length; i++) '$prefix.step.$i',
+    ].any((key) => SiteContentService.published(key) != null);
+    if (reference == null || hasPublishedArticle) {
+      return _fullArticle(topic);
+    }
+    return widget.copy('${topic.copyPrefix}.reference', reference);
+  }
+
+  Widget _fullArticle(DiscoverQuestion question) {
+    final article = question.article;
+    final prefix = 'learning.curriculum.buying.discover.${article.id}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

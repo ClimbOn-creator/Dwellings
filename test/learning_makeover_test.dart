@@ -70,7 +70,7 @@ void main() {
         await tester.ensureVisible(finalLesson);
         await tester.tap(finalLesson);
         await tester.pumpAndSettle();
-        expect(find.text('You find a listing with almost no details. What is the likely reason?'), findsOneWidget);
+        expect(find.text('Who can help?'), findsNWidgets(2));
         await tester.ensureVisible(tabs.first);
         await tester.tap(tabs.first);
         await tester.pumpAndSettle();

@@ -11,64 +11,76 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final width in [390.0, 1440.0]) {
-    testWidgets('Teaching stages show reusable lessons and subsections at $width', (
-      tester,
-    ) async {
-      tester.view.physicalSize = Size(width, 1000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: LearningDashboardWorkspace(initialView: LearningView.discover),
-        ),
-      );
-      await tester.pumpAndSettle();
-      const pages = LearningView.teaching;
-      expect(pages.length, 7);
-      for (var i = 0; i < pages.length; i++) {
-        if (i > 0) {
-          final tab = find.text(pages[i].label);
-          await tester.ensureVisible(tab);
-          await tester.tap(tab);
-          await tester.pumpAndSettle();
-        }
-        final layout = find.byType(LearningTrackLesson);
-        expect(layout, findsOneWidget);
-        if (i == 0) {
-          expect(
-            find.text(
-              'Three people are thinking about buying a business. Who sounds most like you?',
+    testWidgets(
+      'Teaching stages show reusable lessons and subsections at $width',
+      (tester) async {
+        tester.view.physicalSize = Size(width, 1000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: LearningDashboardWorkspace(
+              initialView: LearningView.discover,
             ),
-            findsOneWidget,
-          );
+          ),
+        );
+        await tester.pumpAndSettle();
+        const pages = LearningView.teaching;
+        expect(pages.length, 7);
+        for (var i = 0; i < pages.length; i++) {
+          if (i > 0) {
+            final tab = find.text(pages[i].label);
+            await tester.ensureVisible(tab);
+            await tester.tap(tab);
+            await tester.pumpAndSettle();
+          }
+          final layout = find.byType(LearningTrackLesson);
+          expect(layout, findsOneWidget);
+          if (i == 0) {
+            expect(
+              find.descendant(
+                of: layout,
+                matching: find.text('Why own a business?'),
+              ),
+              findsOneWidget,
+            );
+            expect(
+              find.byKey(const Key('discover-reading-help')),
+              findsOneWidget,
+            );
+            expect(find.byKey(const Key('discover-continue')), findsOneWidget);
+          } else {
+            expect(
+              find.text(
+                learningTrackCopy['learning.track.buying.${pages[i].name}.body']!,
+              ),
+              findsOneWidget,
+            );
+            expect(find.text('Your next step'), findsOneWidget);
+            expect(find.text('Save answers'), findsOneWidget);
+          }
           expect(
-            find.byKey(const Key('discover-reading-help')),
+            i == 0
+                ? find.byTooltip('My learning profile')
+                : find.text('My learning profile'),
             findsOneWidget,
           );
-          expect(find.byKey(const Key('discover-continue')), findsOneWidget);
-        } else {
-          expect(
-            find.text(
-              learningTrackCopy['learning.track.buying.${pages[i].name}.body']!,
-            ),
-            findsOneWidget,
-          );
-          expect(find.text('Your next step'), findsOneWidget);
-          expect(find.text('Save answers'), findsOneWidget);
+          if (width < 900) {
+            expect(
+              find.byType(DropdownButtonFormField<String>),
+              findsOneWidget,
+            );
+          } else {
+            expect(
+              find.byKey(ValueKey('learning-sidebar-${pages[i].name}')),
+              findsOneWidget,
+            );
+          }
+          expect(tester.takeException(), isNull);
         }
-        expect(find.text('My learning profile'), findsOneWidget);
-        if (width < 900) {
-          expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
-        } else {
-          expect(
-            find.byKey(ValueKey('learning-sidebar-${pages[i].name}')),
-            findsOneWidget,
-          );
-        }
-        expect(tester.takeException(), isNull);
-      }
-    });
+      },
+    );
   }
   for (final track in LearningTrack.values) {
     testWidgets(

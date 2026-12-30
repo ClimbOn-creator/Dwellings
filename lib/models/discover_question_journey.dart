@@ -87,10 +87,10 @@ class DiscoverQuestion {
 const discoverStops = <DiscoverStop>[
   DiscoverStop("why-own", "Why own a business?"),
   DiscoverStop("ownership-reality", "What owning is really like"),
-  DiscoverStop("business-fit", "Which business fits you"),
+  DiscoverStop("business-fit", "Which business fits you?"),
   DiscoverStop("seller-side", "The seller’s side"),
-  DiscoverStop("buying-route", "How you would buy"),
-  DiscoverStop("support-team", "Who can help"),
+  DiscoverStop("buying-route", "How you would buy?"),
+  DiscoverStop("support-team", "Who can help?"),
 ];
 // IDs and canonical profile keys survive changes to the presentation.
 const discoverQuestions = <DiscoverQuestion>[
@@ -1241,9 +1241,8 @@ DiscoverQuestion discoverQuestion(String id) => discoverQuestions.firstWhere(
   (q) => q.id == id,
   orElse: () => discoverQuestions.first,
 );
-String discoverFirstQuestion(String? stop) => discoverQuestions
-    .firstWhere((q) => q.stopId == stop, orElse: () => discoverQuestions.first)
-    .id;
+DiscoverStop? discoverStop(String id) =>
+    discoverStops.where((stop) => stop.id == id).firstOrNull;
 
 final discoverJourneyCopy = <String, String>{
   for (final stop in discoverStops)

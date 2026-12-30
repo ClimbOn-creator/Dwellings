@@ -60,7 +60,7 @@ class LearningTrackLesson extends StatelessWidget {
         section == 'discover') {
       return DiscoverQuestionJourney(
         controller: profileController!,
-        screenId: questionId ?? discoverFirstQuestion(lessonId),
+        screenId: questionId ?? lessonId ?? discoverStops.first.id,
         onNavigate: onQuestionChanged ?? (_) {},
         onPrepare: onPrepare ?? () {},
       );

@@ -77,6 +77,46 @@ void main() {
     },
   );
 
+  testWidgets('headline pages keep numbered topics inside their articles', (
+    tester,
+  ) async {
+    final repo = MemoryLearningRepository();
+    final controller = LearningProfileController(repo);
+    await tester.pumpWidget(
+      JourneyHarness(controller: controller, initial: 'why-own'),
+    );
+    await tester.pumpAndSettle();
+    final help = find.byKey(const Key('discover-reading-help'));
+    final next = find.byKey(const Key('discover-continue'));
+    for (final stop in discoverStops) {
+      expect(find.text(stop.title), findsOneWidget);
+      final topics = discoverQuestions.where(
+        (topic) =>
+            topic.stopId == stop.id &&
+            topic.kind != DiscoverQuestionKind.summary,
+      );
+      for (final topic in topics) {
+        expect(find.text(topic.title), findsNothing);
+      }
+      expect(find.text('Buying a Business'), findsNothing);
+      expect(find.text('My learning profile'), findsNothing);
+      await tester.tap(help);
+      await tester.pumpAndSettle();
+      for (final topic in topics) {
+        expect(find.text(topic.number), findsOneWidget);
+        expect(find.text(topic.title), findsWidgets);
+      }
+      await tester.tap(find.byKey(const Key('discover-close-article')));
+      await tester.pumpAndSettle();
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Continue to Prepare'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    controller.dispose();
+    await repo.changes.close();
+  });
+
   for (final width in [390.0, 1300.0]) {
     testWidgets(
       'help opens relevant scrollable reading and returns to question at $width',
@@ -244,8 +284,8 @@ void main() {
         repo.records['account-a-buying']!.note('discover.personal_limits'),
         'No relocation',
       );
-      await tester.ensureVisible(find.text('My learning profile'));
-      await tester.tap(find.text('My learning profile'));
+      await tester.ensureVisible(find.byTooltip('My learning profile'));
+      await tester.tap(find.byTooltip('My learning profile'));
       await tester.pumpAndSettle();
       expect(find.text('Limits: No relocation'), findsOneWidget);
       final edit = find.byKey(const ValueKey('discover-summary-limits-future'));
