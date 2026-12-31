@@ -1,3 +1,6 @@
+import '../models/buyer_learning_report.dart';
+import 'buyer_report_download_button.dart';
+import 'buyer_learning_report.dart';
 import '../models/buyer_question_journey.dart';
 import '../models/learning_curriculum.dart';
 import '../models/discover_question_references.dart';
@@ -897,6 +900,8 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
 
   Widget _summary() {
     final p = c.profile(track);
+    final reportSection = BuyerReportSection.values.byName(_section);
+    final report = BuyerReportData.fromProfile(reportSection, p);
     final mainPromptIds = discoverStopPrompts.values
         .expand((prompts) => prompts)
         .map((prompt) => prompt.id)
@@ -904,54 +909,76 @@ class _DiscoverQuestionJourneyState extends State<DiscoverQuestionJourney> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Tap a line to change it. Unanswered questions stay optional.',
-          style: TextStyle(color: _ink),
-        ),
-        const SizedBox(height: 18),
-        if (stage case final buyerStage?) ...[
+        if (stage case final buyerStage?)
           _publishedStageCopy([
             for (final part in ['title', 'body', 'next'])
               'learning.curriculum.buying.${buyerStage.id}.reflection.$part',
           ]),
-          for (final question in buyerStage.questions.where(
-            (q) => q.profileKey != null,
-          ))
-            if (question.kind == DiscoverQuestionKind.planning)
-              ListTile(
-                key: ValueKey('discover-summary-${question.profileKey}'),
-                contentPadding: EdgeInsets.zero,
-                title: copy(
-                  question.questionCopyKey,
-                  question.question,
-                  bold: true,
-                ),
-                subtitle: Text(
-                  p.note(question.profileKey!).isEmpty
-                      ? 'Not answered yet'
-                      : p.note(question.profileKey!),
-                ),
-                trailing: const Icon(
-                  Icons.edit_outlined,
-                  color: _teal,
-                  size: 20,
-                ),
-                onTap: () => widget.onNavigate(question.id),
-              )
-            else
-              _summaryChoice(question.prompt, question.id),
-        ] else ...[
-          for (final page in discoverPromptPages)
-            _summaryChoice(page.prompt, page.id),
-          _summaryChoice(discoverLimitsPrompts.first, 'limits-future'),
-          _summaryChoice(discoverLimitsPrompts.last, 'three-year-picture'),
-          for (final screen in discoverQuestions.where(
-            (screen) =>
-                screen.profileKey != null &&
-                !mainPromptIds.contains(screen.profileKey),
-          ))
-            _summaryChoice(screen.prompt, screen.id),
-        ],
+        if (report.available)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: BuyerReportDownloadButton(
+                section: reportSection,
+                profile: p,
+                ownerId: _owner,
+                accountId: () => c.repository.userId,
+                enabled: c.ready(track) && !c.busy(track),
+                saveResponses: () async =>
+                    !c.dirty(track) || await c.save(track),
+              ),
+            ),
+          ),
+        BuyerLearningReport(section: _section, profile: p),
+        const SizedBox(height: 18),
+        ExpansionTile(
+          key: const Key('buyer-report-edit-responses'),
+          title: const Text('Review or edit responses'),
+          tilePadding: EdgeInsets.zero,
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (stage case final buyerStage?) ...[
+              for (final question in buyerStage.questions.where(
+                (q) => q.profileKey != null,
+              ))
+                if (question.kind == DiscoverQuestionKind.planning)
+                  ListTile(
+                    key: ValueKey('discover-summary-${question.profileKey}'),
+                    contentPadding: EdgeInsets.zero,
+                    title: copy(
+                      question.questionCopyKey,
+                      question.question,
+                      bold: true,
+                    ),
+                    subtitle: Text(
+                      p.note(question.profileKey!).isEmpty
+                          ? 'Not answered yet'
+                          : p.note(question.profileKey!),
+                    ),
+                    trailing: const Icon(
+                      Icons.edit_outlined,
+                      color: _teal,
+                      size: 20,
+                    ),
+                    onTap: () => widget.onNavigate(question.id),
+                  )
+                else
+                  _summaryChoice(question.prompt, question.id),
+            ] else ...[
+              for (final page in discoverPromptPages)
+                _summaryChoice(page.prompt, page.id),
+              _summaryChoice(discoverLimitsPrompts.first, 'limits-future'),
+              _summaryChoice(discoverLimitsPrompts.last, 'three-year-picture'),
+              for (final screen in discoverQuestions.where(
+                (screen) =>
+                    screen.profileKey != null &&
+                    !mainPromptIds.contains(screen.profileKey),
+              ))
+                _summaryChoice(screen.prompt, screen.id),
+            ],
+          ],
+        ),
         const Divider(height: 36),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

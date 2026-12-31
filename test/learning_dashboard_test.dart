@@ -99,6 +99,7 @@ void main() {
         'Acquire',
         'Manage and grow',
         'Resources',
+        'Calculators',
       ]) {
         expect(find.text(tab), findsOneWidget);
       }
@@ -121,6 +122,7 @@ void main() {
         'Acquire',
         'Manage and grow',
         'Resources',
+        'Calculators',
       ]);
       expect(find.byKey(const Key('affinity-navigation-bar')), findsNothing);
       expect(find.text('Welcome to your Learning workspace'), findsNothing);

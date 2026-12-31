@@ -1,3 +1,6 @@
+import 'package:dwelling_iq/screens/my_learning_profile_page.dart';
+import 'package:dwelling_iq/services/learning_profile_service.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dwelling_iq/services/marketplace_service.dart';
 import 'package:dwelling_iq/screens/member_profile_page.dart';
@@ -14,6 +17,8 @@ import 'package:dwelling_iq/widgets/pact_desktop_profile_header.dart';
 import 'package:dwelling_iq/widgets/pact_professional_profile.dart';
 import 'package:dwelling_iq/widgets/member_roi_dashboard.dart';
 import 'package:dwelling_iq/widgets/affinity_button_gradients.dart';
+
+import 'learning_profile_test.dart' show MemoryLearningRepository;
 
 class RoiFixture extends MemberRoiService {
   bool fail = false;
@@ -80,10 +85,12 @@ void main() {
     await tester.pumpAndSettle();
     // Image decoding happens outside fake test time. Wait for the actual banner
     // so a busy full-suite run cannot capture its loading placeholder.
-    await tester.runAsync(() => precacheImage(
-      const AssetImage('assets/images/pact-river.jpg'),
-      tester.element(find.byType(Scaffold).first),
-    ));
+    await tester.runAsync(
+      () => precacheImage(
+        const AssetImage('assets/images/pact-river.jpg'),
+        tester.element(find.byType(Scaffold).first),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -122,6 +129,68 @@ void main() {
       },
     );
   }
+  for (final width in [390.0, 1440.0]) {
+    testWidgets('personal profile cover and subpages work at $width', (
+      tester,
+    ) async {
+      final repository = MemoryLearningRepository()
+        ..records['account-a-buying'] = const LearningProfile(
+          answers: {
+            'prepare.industry-shortlist': {'value': 'Local HVAC companies'},
+          },
+        );
+      addTearDown(repository.changes.close);
+      var privacyOpened = false;
+      await frame(
+        tester,
+        width,
+        PactProfilePanel(
+          personalWorkspace: true,
+          load: () async => PactProfileSnapshot(account: account),
+          learningProfile: LearningReportsLibrary(
+            embedded: true,
+            repository: repository,
+          ),
+          actions: [
+            ListTile(
+              title: const Text('Usage privacy'),
+              onTap: () => privacyOpened = true,
+            ),
+          ],
+        ),
+      );
+      final cover = find.byKey(const Key('pactus-profile-cover'));
+      expect(tester.getSize(cover).width, width);
+      expect(tester.getSize(cover).height, greaterThan(290));
+      expect(find.text('Alex Morgan'), findsOneWidget);
+      expect(find.byTooltip('Change profile photo'), findsOneWidget);
+      expect(find.text('Change cover photo'), findsOneWidget);
+      expect(find.text(account.bio), findsOneWidget);
+
+      Future<void> open(String id) async {
+        final tab = find.byKey(ValueKey('personal-profile-$id'));
+        await tester.ensureVisible(tab);
+        await tester.tap(tab);
+        await tester.pumpAndSettle();
+      }
+
+      await open('learning');
+      final blueprint = find.text('Your Buyer Blueprint');
+      await tester.ensureVisible(blueprint);
+      await tester.tap(blueprint);
+      await tester.pumpAndSettle();
+      expect(find.text('Local HVAC companies'), findsOneWidget);
+      expect(find.text('Download PDF'), findsOneWidget);
+
+      await open('account');
+      expect(find.text('Local HVAC companies'), findsNothing);
+      await tester.ensureVisible(find.text('Usage privacy'));
+      await tester.tap(find.text('Usage privacy'));
+      expect(privacyOpened, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets(
     'desktop dashboard profile keeps the desktop layout in a 760 pixel pane',
     (tester) async {

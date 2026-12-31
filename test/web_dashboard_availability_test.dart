@@ -43,13 +43,12 @@ void main() {
     expect(panel, findsOneWidget);
     expect(
       find.descendant(of: panel, matching: find.text('Coming soon!')),
-      findsNWidgets(2),
+      findsNWidgets(3),
     );
-    for (final name in ['buyerDashboard', 'sellerDashboard']) {
+    for (final name in ['buyerDashboard', 'sellerDashboard', 'memberStudio']) {
       final button = find.byKey(ValueKey('navigation-$name'));
       expect(tester.widget<InkWell>(button).onTap, isNull);
     }
-    expect(find.byKey(const ValueKey('navigation-memberStudio')), findsNothing);
     await tester.tap(
       find.byKey(const ValueKey('navigation-learningDashboard')),
     );

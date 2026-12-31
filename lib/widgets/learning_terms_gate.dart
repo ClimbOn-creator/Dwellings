@@ -4,6 +4,7 @@ import '../models/footer_page_content.dart';
 import '../models/learning_terms_content.dart';
 import '../services/learning_terms_service.dart';
 import 'home_brand_button.dart';
+import 'learning_loading_screen.dart';
 
 /// Mounted inside the Google account gate, separately for each signed-in user.
 class LearningTermsGate extends StatefulWidget {
@@ -118,10 +119,13 @@ class _LearningTermsGateState extends State<LearningTermsGate> {
   Widget build(BuildContext context) => FutureBuilder<bool>(
     future: _status,
     builder: (context, snapshot) {
-      if (_accepted || snapshot.data == true) return widget.builder(context);
+      if (_accepted) return widget.builder(context);
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const LearningLoadingScreen();
+      }
+      if (snapshot.data == true) return widget.builder(context);
 
-      final checking = snapshot.connectionState != ConnectionState.done;
-      final checkFailed = !checking && snapshot.hasError;
+      final checkFailed = snapshot.hasError;
       return Scaffold(
         backgroundColor: const Color(0xff515151),
         body: SafeArea(
@@ -155,13 +159,7 @@ class _LearningTermsGateState extends State<LearningTermsGate> {
                   ),
                 ),
                 Expanded(
-                  child: checking
-                      ? const Center(
-                          child: CircularProgressIndicator(
-                            semanticsLabel: 'Checking your acknowledgment',
-                          ),
-                        )
-                      : checkFailed
+                  child: checkFailed
                       ? const Center(
                           child: Padding(
                             padding: EdgeInsets.all(16),
@@ -203,7 +201,7 @@ class _LearningTermsGateState extends State<LearningTermsGate> {
                                 );
                               });
                             })
-                          else if (!checking)
+                          else
                             _button(
                               _saving ? 'Saving…' : 'I understand',
                               _saving ? null : _acknowledge,

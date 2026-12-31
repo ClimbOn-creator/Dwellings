@@ -7,7 +7,6 @@ import 'package:dwelling_iq/screens/acquisition_support_page.dart';
 import 'package:dwelling_iq/widgets/pika_introduction.dart';
 import 'package:dwelling_iq/widgets/affinity_cinematic.dart';
 import 'package:dwelling_iq/screens/member_deal_marketplace_page.dart';
-import 'package:dwelling_iq/screens/auth_page.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -43,10 +42,11 @@ void main() {
       expect(find.text('Explore personal consulting'), findsNothing);
       await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('navigation-memberStudio')));
+      final member = find.byKey(const ValueKey('navigation-memberStudio'));
+      expect(tester.widget<InkWell>(member).onTap, isNull);
+      await tester.tap(member);
       await tester.pumpAndSettle();
-      expect(find.byType(MemberDashboardPage), findsOneWidget);
-      expect(find.byType(AuthPage), findsOneWidget);
+      expect(find.byType(MemberDashboardPage), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

@@ -47,6 +47,14 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
         expect(find.byType(BuyerResourcesPanel), findsOneWidget);
+        final calculators = find.text('Calculators');
+        await tester.ensureVisible(calculators);
+        await tester.tap(calculators);
+        await tester.pumpAndSettle();
+        final blankPage = find.byKey(const Key('learning-calculators-page'));
+        expect(tester.widget<SizedBox>(blankPage).child, isNull);
+        expect(find.byType(BuyerResourcesPanel), findsNothing);
+        expect(find.byType(LearningDashboardWorkspace), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
       },

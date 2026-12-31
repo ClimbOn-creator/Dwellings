@@ -71,6 +71,29 @@ void main() {
           find.byKey(const ValueKey('home-guided-path-image')),
           findsNothing,
         );
+        final community = find
+            .ancestor(
+              of: find.byKey(const Key('about-section-5-copy')),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Container &&
+                    widget.decoration is BoxDecoration &&
+                    (widget.decoration as BoxDecoration).gradient
+                        is LinearGradient,
+              ),
+            )
+            .first;
+        final closing = find.byKey(const Key('preview-close-section'));
+        LinearGradient gradient(Finder section) =>
+            (tester.widget<Container>(section).decoration as BoxDecoration)
+                    .gradient!
+                as LinearGradient;
+        expect(gradient(closing).colors.first, gradient(community).colors.last);
+        expect(gradient(closing).colors.toSet().length, greaterThan(1));
+        expect(
+          tester.getRect(closing).top,
+          closeTo(tester.getRect(community).bottom, .01),
+        );
         final scroll = tester
             .widget<SingleChildScrollView>(
               find.byType(SingleChildScrollView).first,

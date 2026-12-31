@@ -1,3 +1,4 @@
+import 'package:dwelling_iq/screens/learning_dashboard_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,7 +47,7 @@ void main() {
   });
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'Dashboard pill opens workspaces directly without a public showcase at $width',
+      'Dashboard pill opens Learning directly without a public showcase at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1000);
         tester.view.devicePixelRatio = 1;
@@ -73,10 +74,13 @@ void main() {
         );
         await tester.tap(find.text('Dashboard'));
         await tester.pumpAndSettle();
-        final member = find.byKey(const ValueKey('navigation-memberStudio'));
-        await tester.ensureVisible(member);
-        await tester.tap(member);
+        final learning = find.byKey(
+          const ValueKey('navigation-learningDashboard'),
+        );
+        await tester.ensureVisible(learning);
+        await tester.tap(learning);
         await tester.pumpAndSettle();
+        expect(find.byType(LearningDashboardPage), findsOneWidget);
         expect(find.byType(AuthPage), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());

@@ -1,3 +1,4 @@
+import 'my_learning_profile_page.dart';
 import '../widgets/dashboard_coming_soon.dart';
 import '../widgets/member_roi_dashboard.dart';
 import '../widgets/pact_profile_panel.dart';
@@ -2535,7 +2536,10 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
   );
 
   Widget _profilePanel() => PactProfilePanel(
-    desktopLayout: true,
+    personalWorkspace: true,
+    learningProfile: BackendService.hasGoogleAccount
+        ? const LearningReportsLibrary(embedded: true)
+        : null,
     actions: [
       ListTile(
         leading: const Icon(Icons.manage_accounts_outlined),

@@ -1,5 +1,7 @@
 import '../services/app_tunnel.dart';
 import 'learning_dashboard_page.dart';
+import 'my_learning_profile_page.dart';
+import '../widgets/company_data_access.dart';
 import 'seller_dashboard_page.dart';
 import '../widgets/nova_target.dart';
 import '../widgets/nova_training_status.dart';
@@ -1192,7 +1194,7 @@ class ProfilePage extends StatelessWidget {
     builder: (context, _) {
       if (BackendService.user == null) return const AuthPage();
       return Scaffold(
-        backgroundColor: const Color(0xFFF7F6FA),
+        backgroundColor: const Color(0xFFF5F7F6),
         appBar: AppBar(
           title: const Text('Your profile'),
           backgroundColor: Colors.white,
@@ -1202,31 +1204,35 @@ class ProfilePage extends StatelessWidget {
             SizedBox(width: 12),
           ],
         ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1200),
-            child: PactProfilePanel(
-              desktopLayout: true,
-              key: ValueKey(BackendService.user!.id),
-              actions: [
-                ListTile(
-                  leading: const Icon(Icons.manage_accounts_outlined),
-                  title: const Text('Account details & tools'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const _LegacyProfilePage(),
-                    ),
-                  ),
+        body: PactProfilePanel(
+          personalWorkspace: true,
+          key: ValueKey(BackendService.user!.id),
+          learningProfile: BackendService.hasGoogleAccount
+              ? const LearningReportsLibrary(embedded: true)
+              : null,
+          actions: [
+            ListTile(
+              leading: const Icon(Icons.manage_accounts_outlined),
+              title: const Text('Account details & tools'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const _LegacyProfilePage(),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.logout),
-                  title: const Text('Sign out'),
-                  onTap: BackendService.signOut,
-                ),
-              ],
+              ),
             ),
-          ),
+            ListTile(
+              leading: const Icon(Icons.shield_outlined),
+              title: const Text('Usage privacy'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showUsagePrivacy(context),
+            ),
+            ListTile(
+              leading: const Icon(Icons.logout),
+              title: const Text('Sign out'),
+              onTap: BackendService.signOut,
+            ),
+          ],
         ),
       );
     },

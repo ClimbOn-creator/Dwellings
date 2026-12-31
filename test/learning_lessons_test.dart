@@ -9,6 +9,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+DateTime _afterRollout() => DateTime(2027, 1, 26);
+DateTime _beforeRollout() => DateTime(2026, 12, 30);
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -24,6 +27,7 @@ void main() {
           const MaterialApp(
             home: LearningDashboardWorkspace(
               initialView: LearningView.discover,
+              now: _afterRollout,
             ),
           ),
         );
@@ -94,7 +98,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       const MaterialApp(
-        home: LearningDashboardWorkspace(initialView: LearningView.prepare),
+        home: LearningDashboardWorkspace(
+          initialView: LearningView.prepare,
+          now: _beforeRollout,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -114,14 +121,47 @@ void main() {
       await tester.tap(find.text(stage.continueLabel));
       await tester.pumpAndSettle();
     }
-    expect(
-      tester
-          .widget<LearningTrackLesson>(find.byType(LearningTrackLesson))
-          .section,
-      'evaluate',
-    );
+    expect(find.byType(LearningTrackLesson), findsNothing);
+    expect(find.text('Coming soon · Monday, January 4, 2027'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final (stage, day) in const [
+    (LearningView.evaluate, 4),
+    (LearningView.validate, 11),
+    (LearningView.acquire, 18),
+    (LearningView.manageAndGrow, 25),
+  ]) {
+    testWidgets('${stage.label} opens on its scheduled Monday', (tester) async {
+      var now = DateTime(2027, 1, day - 1, 23, 59, 59);
+      expect(stage.releaseDate, DateTime(2027, 1, day));
+      expect(stage.releaseDate!.weekday, DateTime.monday);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LearningDashboardWorkspace(initialView: stage, now: () => now),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(LearningTrackLesson), findsNothing);
+      expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+      expect(
+        find.text('Coming soon · Monday, January $day, 2027'),
+        findsOneWidget,
+      );
+
+      now = stage.releaseDate!;
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('learning-coming-soon')), findsNothing);
+      expect(
+        tester
+            .widget<LearningTrackLesson>(find.byType(LearningTrackLesson))
+            .section,
+        stage.name,
+      );
+      expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+    });
+  }
 
   for (final track in LearningTrack.values) {
     testWidgets(
@@ -178,7 +218,7 @@ void main() {
     }
 
     await tester.pumpWidget(
-      const MaterialApp(home: LearningDashboardWorkspace()),
+      const MaterialApp(home: LearningDashboardWorkspace(now: _afterRollout)),
     );
     await tester.pumpAndSettle();
     for (final track in LearningTrack.values) {

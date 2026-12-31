@@ -42,13 +42,19 @@ void main() {
           for (final tab in LearningView.navigation)
             find.byKey(ValueKey('learning-sidebar-${tab.name}')),
         ];
-        for (final tab in tabs) {
+        for (final (index, tab) in tabs.indexed) {
           final tile = tester.widget(tab);
           final title = tile is ListTile
               ? tile.title!
               : (tile as ExpansionTile).title;
           final text = title as Text;
-          expect(text.style!.color, Colors.black);
+          final release = LearningView.navigation[index].releaseDate;
+          final isUpcoming =
+              release != null && DateTime.now().isBefore(release);
+          expect(
+            text.style!.color,
+            isUpcoming ? PactBrand.slate : Colors.black,
+          );
           expect(text.style!.fontWeight, FontWeight.w700);
         }
         await tester.ensureVisible(tabs[1]);

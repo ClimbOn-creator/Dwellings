@@ -155,6 +155,10 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       body: LayoutBuilder(
         builder: (context, bounds) {
           final mobile = bounds.maxWidth < 600;
+          final projectIndices = [
+            for (var i = 0; i < designPreviewImages.length; i++)
+              if (!widget.homeContent || i != 6) i,
+          ];
           final margin = mobile ? 24.0 : bounds.maxWidth * .09;
           final logoLeft = mobile
               ? 12.0
@@ -231,18 +235,18 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       key: _gallery,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (var i = 0; i < designPreviewImages.length; i++)
-                          if (!widget.homeContent || i != 6)
-                            _project(i, mobile, margin),
+                        for (final i in projectIndices)
+                          _project(i, mobile, margin),
                       ],
                     ),
                     Container(
+                      key: const Key('preview-close-section'),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Color.lerp(_sectionTints.last, PactBrand.mint, .5)!,
+                            _projectBottomColor(projectIndices.last),
                             PactBrand.mint,
                             PactBrand.coral,
                             PactBrand.lilac,
@@ -309,10 +313,16 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       large,
                       ((margin - logoLeft - 12) / ratio).clamp(6.0, 25.0),
                     );
-                    return HomeBrandButton(
-                      key: const Key('home-scrolling-logo'),
-                      size: large + (small - large) * progress,
-                      dark: false,
+                    return Transform.translate(
+                      offset: Offset(
+                        -math.min(14.0, logoLeft - 8.0) * progress,
+                        0,
+                      ),
+                      child: HomeBrandButton(
+                        key: const Key('home-scrolling-logo'),
+                        size: large + (small - large) * progress,
+                        dark: false,
+                      ),
                     );
                   },
                 ),
@@ -502,6 +512,14 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     },
   );
 
+  Color _projectBottomColor(int index) => Color.lerp(
+    _sectionTints[index],
+    index == _sectionTints.length - 1
+        ? PactBrand.mint
+        : _sectionTints[index + 1],
+    .5,
+  )!;
+
   Widget _project(int i, bool mobile, double margin) {
     final photo = KeyedSubtree(
       key: ValueKey('about-section-$i-media'),
@@ -576,13 +594,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
               .5,
             )!,
             _sectionTints[i],
-            Color.lerp(
-              _sectionTints[i],
-              i == _sectionTints.length - 1
-                  ? PactBrand.mint
-                  : _sectionTints[i + 1],
-              .5,
-            )!,
+            _projectBottomColor(i),
           ],
         ),
       ),

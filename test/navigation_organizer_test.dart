@@ -1,3 +1,4 @@
+import 'package:dwelling_iq/theme/pact_brand.dart';
 import 'package:dwelling_iq/screens/design_preview_page.dart';
 import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
@@ -56,6 +57,38 @@ void main() {
         await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
         await tester.pumpAndSettle();
         expect(find.byType(AppNavigationPill), findsNWidgets(4));
+        final panel = find.byKey(const Key('dashboard-navigation-panel'));
+        final titles = [
+          for (final label in [
+            'Learning dashboard',
+            'Buyer dashboard',
+            'Seller dashboard',
+            'Member dashboard',
+          ])
+            find.descendant(of: panel, matching: find.text(label)),
+        ];
+        final learning = tester.widget<Text>(titles.first);
+        expect(learning.style!.fontWeight, FontWeight.w800);
+        expect(learning.style!.color, PactBrand.navy);
+        final positions = titles.map(tester.getTopLeft).toList();
+        expect(positions[0].dx, lessThan(positions[1].dx));
+        expect(positions[2].dx, lessThan(positions[3].dx));
+        if (width < 700) {
+          expect(positions[1].dy, lessThan(positions[2].dy));
+        } else {
+          expect(positions[1].dx, lessThan(positions[2].dx));
+        }
+        for (final title in titles.skip(1)) {
+          expect(tester.widget<Text>(title).style!.color, PactBrand.slate);
+          final button = tester.widget<InkWell>(
+            find.ancestor(of: title, matching: find.byType(InkWell)).first,
+          );
+          expect(button.onTap, isNull);
+        }
+        expect(
+          find.descendant(of: panel, matching: find.text('Coming soon!')),
+          findsNWidgets(3),
+        );
         final menuIcons = tester.widgetList<Icon>(
           find.descendant(
             of: find.byKey(const Key('dashboard-navigation-panel')),

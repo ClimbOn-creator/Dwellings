@@ -1,3 +1,5 @@
+import '../theme/pact_brand.dart';
+import 'pact_workspace_profile_header.dart';
 import '../services/profile_snapshot_service.dart';
 import 'pact_desktop_profile_header.dart';
 import 'member_friends_preview.dart';
@@ -14,19 +16,35 @@ import '../screens/pact_professional_editor.dart';
 const _green = Color(0xFF6255DC);
 const _ink = Color(0xFF222332);
 
+enum _PersonalSection {
+  overview('Overview', Icons.person_outline),
+  learning('My Learning Profile', Icons.school_outlined),
+  experience('Experience', Icons.work_outline),
+  friends('Friends', Icons.people_outline),
+  account('Account & privacy', Icons.tune);
+
+  const _PersonalSection(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
 class PactProfilePanel extends StatefulWidget {
   const PactProfilePanel({
     super.key,
     this.initialProfile,
     this.actions = const [],
+    this.learningProfile,
     this.onChanged,
     this.desktopLayout = false,
+    this.personalWorkspace = false,
     this.load,
   });
   final AccountProfile? initialProfile;
   final List<Widget> actions;
+  final Widget? learningProfile;
   final VoidCallback? onChanged;
   final bool desktopLayout;
+  final bool personalWorkspace;
   final Future<PactProfileSnapshot> Function()? load;
   @override
   State<PactProfilePanel> createState() => _PactProfilePanelState();
@@ -35,6 +53,7 @@ class PactProfilePanel extends StatefulWidget {
 class _PactProfilePanelState extends State<PactProfilePanel>
     with WidgetsBindingObserver {
   int _sectionIndex = 0;
+  _PersonalSection _personalSection = _PersonalSection.overview;
   bool _isMember = false, _settingsOpen = false;
   int _generation = 0;
   StreamSubscription<dynamic>? _auth;
@@ -160,6 +179,9 @@ class _PactProfilePanelState extends State<PactProfilePanel>
         ? p!.fullName
         : 'Your Pactus profile';
     final description = professional?.personalExperience ?? p?.bio ?? '';
+    if (widget.personalWorkspace) {
+      return _personalWorkspace(p, professional, name, description);
+    }
     return LayoutBuilder(
       builder: (context, c) =>
           widget.desktopLayout &&
@@ -169,6 +191,244 @@ class _PactProfilePanelState extends State<PactProfilePanel>
           : _phone(p, professional, name, description),
     );
   }
+
+  Widget _personalWorkspace(
+    AccountProfile? profile,
+    MarketplaceProvider? professional,
+    String name,
+    String description,
+  ) => LayoutBuilder(
+    builder: (context, bounds) {
+      final wide = bounds.maxWidth >= 850;
+      final sections = [
+        _PersonalSection.overview,
+        if (widget.learningProfile != null) _PersonalSection.learning,
+        if (professional != null) _PersonalSection.experience,
+        if (_isMember) _PersonalSection.friends,
+        _PersonalSection.account,
+      ];
+      final selected = sections.contains(_personalSection)
+          ? _personalSection
+          : _PersonalSection.overview;
+      void choose(_PersonalSection section) =>
+          setState(() => _personalSection = section);
+      final content = switch (selected) {
+        _PersonalSection.overview => _personalOverview(
+          profile,
+          professional,
+          description,
+          wide,
+        ),
+        _PersonalSection.learning => widget.learningProfile!,
+        _PersonalSection.experience => PactProfessionalExperience(
+          provider: professional!,
+        ),
+        _PersonalSection.friends => const MemberFriendsPreview(),
+        _PersonalSection.account => _personalAccount(),
+      };
+      return ColoredBox(
+        color: pactWorkspaceSurface,
+        child: RefreshIndicator(
+          onRefresh: _reload,
+          child: ListView(
+            key: const PageStorageKey('pactus-personal-workspace'),
+            padding: const EdgeInsets.only(bottom: 36),
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              if (_error case final error?)
+                MaterialBanner(
+                  content: Text(error),
+                  actions: [
+                    TextButton(onPressed: _reload, child: const Text('Retry')),
+                  ],
+                ),
+              if (_loading || _uploading)
+                const LinearProgressIndicator(minHeight: 2),
+              PactWorkspaceProfileHeader(
+                name: name,
+                photoUrl: profile?.photoUrl ?? '',
+                coverUrl: profile?.coverUrl ?? '',
+                headline: [
+                  profile?.jobTitle ?? '',
+                  profile?.companyName ?? '',
+                ].where((value) => value.isNotEmpty).join(' · '),
+                verified: professional?.verified ?? false,
+                onAvatar: _uploading ? null : () => _photo('avatar'),
+                onCover: _uploading ? null : () => _photo('cover'),
+                actions: [
+                  OutlinedButton.icon(
+                    onPressed: profile == null || _uploading ? null : _edit,
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: const Text('Edit profile'),
+                  ),
+                  if (professional != null)
+                    FilledButton(
+                      onPressed: _uploading ? null : _editExperience,
+                      child: const Text('Edit experience'),
+                    ),
+                ],
+              ),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1240),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: wide ? 36 : 20),
+                    child: wide
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 232,
+                                child: Material(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(22),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8),
+                                    child: Column(
+                                      children: [
+                                        for (final section in sections)
+                                          ListTile(
+                                            key: ValueKey(
+                                              'personal-profile-${section.name}',
+                                            ),
+                                            leading: Icon(
+                                              section.icon,
+                                              size: 21,
+                                            ),
+                                            title: Text(section.label),
+                                            selected: selected == section,
+                                            selectedColor: PactBrand.navy,
+                                            selectedTileColor: PactBrand.mint,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                            ),
+                                            onTap: () => choose(section),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 22),
+                              Expanded(child: content),
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 2,
+                                children: [
+                                  for (final section in sections)
+                                    ChoiceChip(
+                                      key: ValueKey(
+                                        'personal-profile-${section.name}',
+                                      ),
+                                      label: Text(section.label),
+                                      selected: selected == section,
+                                      selectedColor: PactBrand.mint,
+                                      onSelected: (_) => choose(section),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              content,
+                            ],
+                          ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _personalOverview(
+    AccountProfile? profile,
+    MarketplaceProvider? professional,
+    String description,
+    bool wide,
+  ) {
+    final about = _desktopCard('About', [
+      Text(
+        description.isEmpty
+            ? 'Add a short introduction with Edit profile.'
+            : description,
+        style: const TextStyle(height: 1.6, color: PactBrand.slate),
+      ),
+    ]);
+    final work = _desktopCard('Work', [
+      if (profile?.jobTitle case final title? when title.isNotEmpty)
+        Text(title),
+      if (profile?.companyName case final company? when company.isNotEmpty)
+        Text(company),
+      if (professional?.serviceMarkets case final markets?
+          when markets.isNotEmpty)
+        Text(markets.join(' · ')),
+      if (professional?.specialties case final specialties?
+          when specialties.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final specialty in specialties) Chip(label: Text(specialty)),
+          ],
+        ),
+      ],
+      if ((profile?.jobTitle.isEmpty ?? true) &&
+          (profile?.companyName.isEmpty ?? true) &&
+          (professional?.serviceMarkets.isEmpty ?? true))
+        const Text('Add your role or company with Edit profile.'),
+    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (wide)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 3, child: about),
+              const SizedBox(width: 14),
+              Expanded(flex: 2, child: work),
+            ],
+          )
+        else ...[
+          about,
+          const SizedBox(height: 14),
+          work,
+        ],
+        if (_reviews.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _desktopCard(
+            'Client reviews',
+            _reviews.take(3).map(_review).toList(),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _personalAccount() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (BackendService.user?.email case final email?
+          when email.isNotEmpty) ...[
+        _desktopCard('Sign-in email', [SelectableText(email)]),
+        const SizedBox(height: 14),
+      ],
+      _desktopCard('Account & privacy', [
+        Material(
+          color: Colors.transparent,
+          child: Column(children: widget.actions),
+        ),
+      ]),
+    ],
+  );
 
   Widget _phone(
     AccountProfile? p,
@@ -252,6 +512,16 @@ class _PactProfilePanelState extends State<PactProfilePanel>
                 style: const TextStyle(height: 1.6, fontSize: 15),
               ),
             ]),
+          if (_sectionIndex == 0)
+            if (widget.learningProfile case final entry?)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  child: entry,
+                ),
+              ),
           if (professional != null && _sectionIndex == 1) ...[
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -481,6 +751,15 @@ class _PactProfilePanelState extends State<PactProfilePanel>
                         style: const TextStyle(fontSize: 16, height: 1.7),
                       ),
                     ]),
+                    if (widget.learningProfile case final entry?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: Material(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          child: entry,
+                        ),
+                      ),
                     if (_isMember)
                       const Padding(
                         padding: EdgeInsets.only(top: 16),

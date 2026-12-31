@@ -56,10 +56,10 @@ enum AppNavigationDestination {
 List<AppNavigationDestination> destinationsForTunnel(AppTunnel tunnel) =>
     switch (tunnel) {
       AppTunnel.landing => [
+        AppNavigationDestination.learningDashboard,
         AppNavigationDestination.buyerDashboard,
         AppNavigationDestination.sellerDashboard,
         AppNavigationDestination.memberStudio,
-        AppNavigationDestination.learningDashboard,
       ],
       AppTunnel.buyer => [
         AppNavigationDestination.buyerDashboard,
@@ -254,11 +254,6 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
     NovaTrainingController.instance.startPage(_guidePage());
   }
 
-  bool _dashboardComingSoon(AppNavigationDestination destination) =>
-      !privateDashboardsAvailable &&
-      (destination == AppNavigationDestination.buyerDashboard ||
-          destination == AppNavigationDestination.sellerDashboard);
-
   void openDashboardMenu() => _organizerKey.currentState?.toggleMenu();
 
   Widget _organizer() => NavigationOrganizer(
@@ -316,134 +311,96 @@ class AppNavigationMenuState extends State<AppNavigationMenu> {
         ),
     ],
     dashboards: [
-      for (final (destination, description) in const [
-        (
-          AppNavigationDestination.buyerDashboard,
-          'Track private deals and build your team.',
-        ),
-        (
-          AppNavigationDestination.sellerDashboard,
-          'Plan your succession or business transfer.',
-        ),
-        if (privateDashboardsAvailable)
-          (
-            AppNavigationDestination.memberStudio,
-            'Your professional profile and deal workspace.',
+      for (final destination in destinationsForTunnel(AppTunnel.landing))
+        _dashboardEntry(destination),
+    ],
+  );
+
+  Widget _dashboardEntry(AppNavigationDestination destination) {
+    final live = destination == AppNavigationDestination.learningDashboard;
+    final compact = MediaQuery.sizeOf(context).width < 700;
+    final description = switch (destination) {
+      AppNavigationDestination.buyerDashboard =>
+        'Track private deals and build your team.',
+      AppNavigationDestination.sellerDashboard =>
+        'Plan your succession or business transfer.',
+      AppNavigationDestination.memberStudio =>
+        'Your professional profile and deal workspace.',
+      _ => 'Learn, compare opportunities and explore events.',
+    };
+    final title = SiteCopyText(
+      'navigation.${destination.name}',
+      _label(destination),
+      maxLines: 4,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: compact ? 14 : 16,
+        fontWeight: live ? FontWeight.w800 : FontWeight.w600,
+        color: live ? PactBrand.navy : PactBrand.slate,
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppNavigationPill(
+          destination: destination,
+          label: _label(destination),
+          descriptionContentKey:
+              'navigation.organizer.${destination.name}.description',
+          description: description,
+          selected: false,
+          onPressed: live ? () => _open(context, destination) : null,
+          child: SizedBox(
+            height: compact ? 68 : 44,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: live ? _DropdownTitle(child: title) : title,
+            ),
           ),
-        (
-          AppNavigationDestination.learningDashboard,
-          'Learn, compare opportunities and explore events.',
         ),
-      ])
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppNavigationPill(
-              destination: destination,
-              label: _label(destination),
-              descriptionContentKey:
-                  'navigation.organizer.${destination.name}.description',
-              description: description,
-              selected: false,
-              onPressed: _dashboardComingSoon(destination)
-                  ? null
-                  : () => _open(context, destination),
-              child: SizedBox(
-                height: MediaQuery.sizeOf(context).width < 700 ? 68 : 44,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: _DropdownTitle(
-                    child: SiteCopyText(
-                      'navigation.${destination.name}',
-                      _label(destination),
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: MediaQuery.sizeOf(context).width < 700
-                            ? 14
-                            : 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+        if (live)
+          TextButton(
+            key: const ValueKey('navigation-learningMap'),
+            onPressed: () {
+              AppTunnelController.select(AppTunnel.learning);
+              _open(context, AppNavigationDestination.learningMap);
+            },
+            style: TextButton.styleFrom(
+              alignment: Alignment.centerLeft,
+              foregroundColor: PactBrand.navy,
+              minimumSize: const Size(0, 36),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 12 : 16,
+                vertical: 4,
+              ),
+              overlayColor: PactBrand.lilac,
+            ),
+            child: _DropdownTitle(
+              child: SiteText(
+                contentKey: 'copy.app_navigation_menu.m2',
+                literal: false,
+                _label(AppNavigationDestination.learningMap),
+                style: const TextStyle(fontSize: 15),
+              ),
+            ),
+          )
+        else
+          SizedBox(
+            height: 36,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16),
+              child: const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  dashboardComingSoon,
+                  style: TextStyle(fontSize: 13, color: PactBrand.slate),
                 ),
               ),
             ),
-            if (_dashboardComingSoon(destination))
-              SizedBox(
-                height: 36,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: MediaQuery.sizeOf(context).width < 700
-                        ? 12
-                        : 16,
-                  ),
-                  child: const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      dashboardComingSoon,
-                      style: TextStyle(fontSize: 13),
-                    ),
-                  ),
-                ),
-              ),
-            for (final link in switch (destination) {
-              _ when _dashboardComingSoon(destination) =>
-                <AppNavigationDestination>[],
-              AppNavigationDestination.buyerDashboard => [
-                AppNavigationDestination.resources,
-                AppNavigationDestination.businessesForSale,
-                AppNavigationDestination.transactionRoom,
-              ],
-              AppNavigationDestination.sellerDashboard => [
-                AppNavigationDestination.sellerPosts,
-              ],
-              AppNavigationDestination.memberStudio => [
-                AppNavigationDestination.memberPricing,
-                AppNavigationDestination.memberMarketing,
-              ],
-              AppNavigationDestination.learningDashboard => [
-                AppNavigationDestination.learningMap,
-              ],
-              _ => <AppNavigationDestination>[],
-            })
-              TextButton(
-                key: ValueKey('navigation-${link.name}'),
-                onPressed: () {
-                  AppTunnelController.select(switch (destination) {
-                    AppNavigationDestination.buyerDashboard => AppTunnel.buyer,
-                    AppNavigationDestination.sellerDashboard =>
-                      AppTunnel.seller,
-                    AppNavigationDestination.memberStudio => AppTunnel.member,
-                    _ => AppTunnel.learning,
-                  });
-                  _open(context, link);
-                },
-                style: TextButton.styleFrom(
-                  alignment: Alignment.centerLeft,
-                  foregroundColor: PactBrand.navy,
-                  minimumSize: const Size(0, 36),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: MediaQuery.sizeOf(context).width < 700
-                        ? 12
-                        : 16,
-                    vertical: 4,
-                  ),
-                  overlayColor: PactBrand.lilac,
-                ),
-                child: _DropdownTitle(
-                  child: SiteText(
-                    contentKey: 'copy.app_navigation_menu.m2',
-                    literal: false,
-                    _label(link),
-                    style: const TextStyle(fontSize: 15),
-                  ),
-                ),
-              ),
-          ],
-        ),
-    ],
-  );
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

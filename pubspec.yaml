@@ -24,6 +24,7 @@ dependencies:
   flutter_secure_storage: 10.3.4
   firebase_core: 5.0.0
   firebase_messaging: 17.0.0
+  pdf: ^3.14.0
 
 dev_dependencies:
   flutter_test:
@@ -55,6 +56,7 @@ flutter:
           weight: 700
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/Inter-ReportBold.ttf
     - assets/fonts/InterTight-OFL.txt
     - assets/product_tours/
     - assets/images/

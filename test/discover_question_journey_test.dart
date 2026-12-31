@@ -329,6 +329,10 @@ void main() {
       expect(saved.choices('discover.personal_limit_choices'), ['relocation']);
       await tester.tap(find.byTooltip('My learning profile'));
       await tester.pumpAndSettle();
+      final review = find.byKey(const Key('buyer-report-edit-responses'));
+      await tester.ensureVisible(review);
+      await tester.tap(review);
+      await tester.pumpAndSettle();
       final edit = find.byKey(
         const ValueKey('discover-summary-discover.personal_limit_choices'),
       );

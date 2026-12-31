@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -9,6 +10,8 @@ import 'backend_service.dart';
 /// No tracking is attempted until this account opts in on this browser.
 class UsageAnalyticsService {
   static final consent = ValueNotifier<bool?>(null);
+  static final _showConsentPrompt = ValueNotifier<bool>(false);
+  static ValueListenable<bool> get showConsentPrompt => _showConsentPrompt;
   static String? _user;
   static bool _owner = true; // Fail closed until the owner check finishes.
   static int _generation = 0;
@@ -27,6 +30,7 @@ class UsageAnalyticsService {
     final user = BackendService.user?.id;
     _user = user;
     _owner = true;
+    _showConsentPrompt.value = false;
     consent.value = null;
     _last.clear();
     if (user == null) return;
@@ -37,8 +41,8 @@ class UsageAnalyticsService {
       );
       if (generation != _generation || user != BackendService.user?.id) return;
       _owner = owner == true;
-      consent.value = preferences.getBool(_key);
-      if (_owner) consent.value = false;
+      consent.value = _owner ? false : preferences.getBool(_key);
+      _showConsentPrompt.value = consent.value == null;
       unawaited(visit(_feature));
     } catch (_) {
       /* No telemetry if auth, preferences or authorization is unavailable. */
@@ -51,6 +55,7 @@ class UsageAnalyticsService {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool(key, enabled);
     if (generation != _generation) return;
+    _showConsentPrompt.value = false;
     consent.value = enabled;
     if (enabled) unawaited(visit(_feature));
   }

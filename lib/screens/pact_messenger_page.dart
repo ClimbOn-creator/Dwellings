@@ -1,3 +1,4 @@
+import 'my_learning_profile_page.dart';
 import 'auth_page.dart';
 import 'package:flutter/cupertino.dart';
 import '../widgets/pact_profile_panel.dart';
@@ -931,6 +932,10 @@ class _PactMessengerPageState extends State<PactMessengerPage>
   );
 
   Widget _profilePage() => PactProfilePanel(
+    personalWorkspace: true,
+    learningProfile: BackendService.hasGoogleAccount
+        ? const LearningReportsLibrary(embedded: true)
+        : null,
     initialProfile: _profile,
     onChanged: _initializeAccount,
     actions: [

@@ -1,5 +1,6 @@
 import 'package:dwelling_iq/services/app_tunnel.dart';
 import 'dart:convert';
+import 'dart:async';
 import 'package:dwelling_iq/screens/company_data_page.dart';
 import 'package:dwelling_iq/services/backend_service.dart';
 import 'package:dwelling_iq/services/usage_analytics_service.dart';
@@ -13,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   var owner = true;
+  Completer<bool>? pendingOwner;
   final recorded = <Map<String, dynamic>>[];
   final mock = MockClient((request) async {
     final path = request.url.path;
@@ -44,7 +46,7 @@ void main() {
         },
       };
     } else if (path.endsWith('/is_affinity_data_owner')) {
-      result = owner;
+      result = await pendingOwner?.future ?? owner;
     } else if (path.endsWith('/load_affinity_data_explorer')) {
       result = {
         'totals': {'Registered accounts': 13},
@@ -102,10 +104,31 @@ void main() {
     () async {
       owner = false;
       await signIn();
-      await UsageAnalyticsService.initialize();
+      final check = pendingOwner = Completer<bool>();
+      final promptReady = Completer<void>();
+      final prompt = UsageAnalyticsService.showConsentPrompt;
+      void onPromptChanged() {
+        if (prompt.value && !promptReady.isCompleted) promptReady.complete();
+      }
+
+      prompt.addListener(onPromptChanged);
+      addTearDown(() => prompt.removeListener(onPromptChanged));
+      final initialLoad = UsageAnalyticsService.initialize();
+      expect(prompt.value, isFalse);
+      check.complete(false);
+      await initialLoad;
+      await promptReady.future.timeout(const Duration(seconds: 2));
+      pendingOwner = null;
       await UsageAnalyticsService.visit('buyer');
       expect(recorded, isEmpty);
       await UsageAnalyticsService.choose(false);
+      final recheck = pendingOwner = Completer<bool>();
+      final reload = UsageAnalyticsService.initialize();
+      expect(UsageAnalyticsService.showConsentPrompt.value, isFalse);
+      recheck.complete(false);
+      await reload;
+      expect(UsageAnalyticsService.showConsentPrompt.value, isFalse);
+      pendingOwner = null;
       await UsageAnalyticsService.visit('seller');
       expect(recorded, isEmpty);
       await UsageAnalyticsService.choose(true);

@@ -86,10 +86,10 @@ class UsagePrivacyHost extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       Positioned.fill(child: child),
-      ValueListenableBuilder<bool?>(
-        valueListenable: UsageAnalyticsService.consent,
-        builder: (context, value, _) =>
-            value != null || BackendService.user == null
+      ValueListenableBuilder<bool>(
+        valueListenable: UsageAnalyticsService.showConsentPrompt,
+        builder: (context, showPrompt, _) =>
+            !showPrompt || BackendService.user == null
             ? const SizedBox.shrink()
             : Positioned(
                 left: 12,

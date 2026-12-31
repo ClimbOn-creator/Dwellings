@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:dwelling_iq/screens/auth_page.dart';
 import 'package:dwelling_iq/screens/learning_dashboard_page.dart';
 import 'package:dwelling_iq/services/backend_service.dart';
+import 'package:dwelling_iq/services/learning_profile_service.dart';
+import 'package:dwelling_iq/widgets/learning_loading_screen.dart';
 import 'package:dwelling_iq/widgets/google_account_gate.dart';
 import 'package:dwelling_iq/widgets/learning_terms_gate.dart';
 import 'package:flutter/material.dart';
@@ -9,8 +11,72 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'learning_profile_test.dart' show MemoryLearningRepository;
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets(
+    'returning learners see a spinning ring while terms are checked',
+    (tester) async {
+      final status = Completer<bool>();
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: false),
+            child: child!,
+          ),
+          home: LearningTermsGate(
+            userId: 'returning',
+            readAcknowledgment: (_) => status.future,
+            builder: (_) => const Text('Private learning'),
+          ),
+        ),
+      );
+      final loading = find.byType(LearningLoadingScreen);
+      expect(loading, findsOneWidget);
+      expect(find.text('Terms and Conditions'), findsNothing);
+      expect(find.text('Private learning'), findsNothing);
+      final rotation = find.byKey(const Key('learning-loading-ring'));
+      final turns = tester.widget<RotationTransition>(rotation).turns;
+      expect(turns.isAnimating, isTrue);
+      await tester.pump(const Duration(milliseconds: 180));
+      expect(find.text('Privacy Policy'), findsNothing);
+
+      status.complete(true);
+      await tester.pumpAndSettle();
+      expect(loading, findsNothing);
+      expect(find.text('Terms and Conditions'), findsNothing);
+      expect(find.text('Private learning'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Learning keeps the loader visible until saved answers arrive', (
+    tester,
+  ) async {
+    final saved = Completer<LearningProfile>();
+    final repo = MemoryLearningRepository()..pendingLoad = saved;
+    addTearDown(repo.changes.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LearningDashboardWorkspace(
+          initialView: LearningView.discover,
+          profileRepository: repo,
+        ),
+      ),
+    );
+    final loading = find.byType(LearningLoadingScreen);
+    expect(loading, findsOneWidget);
+    expect(find.byKey(const Key('learning-reading-surface')), findsNothing);
+    await tester.pump(const Duration(milliseconds: 180));
+    expect(loading, findsOneWidget);
+
+    saved.complete(const LearningProfile());
+    await tester.pumpAndSettle();
+    expect(loading, findsNothing);
+    expect(find.byKey(const Key('learning-reading-surface')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('Learning acknowledgment is required once for each account', (
     tester,

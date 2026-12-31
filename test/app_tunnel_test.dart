@@ -37,10 +37,10 @@ void main() {
   });
   for (final tunnel in AppTunnel.values) {
     const destinations = [
+      'learningDashboard',
       'buyerDashboard',
       'sellerDashboard',
       'memberStudio',
-      'learningDashboard',
     ];
     testWidgets('$tunnel menu contains only its permitted destinations', (
       tester,

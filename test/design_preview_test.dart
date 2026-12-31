@@ -62,6 +62,7 @@ void main() {
       final logo = find.byKey(const Key('home-scrolling-logo'));
       final navigation = find.byKey(const Key('affinity-navigation-bar'));
       final initial = tester.getSize(logo).width;
+      final initialLeft = tester.getTopLeft(logo).dx;
       expect(
         tester.getRect(logo).right,
         lessThan(tester.getRect(navigation).left),
@@ -70,6 +71,7 @@ void main() {
       await Scrollable.ensureVisible(tester.element(photo), alignment: .3);
       await tester.pumpAndSettle();
       expect(tester.getSize(logo).width, lessThan(initial));
+      expect(tester.getTopLeft(logo).dx, lessThan(initialLeft));
       if (width >= 600) {
         expect(
           tester.getRect(logo).right,

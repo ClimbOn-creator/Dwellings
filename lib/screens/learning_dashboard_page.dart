@@ -9,6 +9,7 @@ import '../services/learning_profile_service.dart';
 import '../theme/pact_brand.dart';
 import '../widgets/google_account_gate.dart';
 import '../widgets/learning_terms_gate.dart';
+import '../widgets/learning_loading_screen.dart';
 import '../services/device_location_service.dart';
 import '../widgets/learning_track_lesson.dart';
 import '../widgets/site_inline_editor.dart';
@@ -60,6 +61,7 @@ enum LearningView {
   faq('FAQ', Icons.help_outline),
   seminars('Seminars', Icons.videocam_outlined),
   resources('Resources', Icons.public),
+  calculators('Calculators', Icons.calculate_outlined),
   quiz('Deal comparison quiz', Icons.compare_arrows);
 
   const LearningView(this.label, this.icon);
@@ -76,7 +78,15 @@ enum LearningView {
     acquire,
     manageAndGrow,
   ];
-  static const navigation = [home, ...teaching, resources];
+  static const navigation = [home, ...teaching, resources, calculators];
+
+  DateTime? get releaseDate => switch (this) {
+    evaluate => DateTime(2027, 1, 4),
+    validate => DateTime(2027, 1, 11),
+    acquire => DateTime(2027, 1, 18),
+    manageAndGrow => DateTime(2027, 1, 25),
+    _ => null,
+  };
 
   // Keep retired IDs for compatibility without exposing their old pages.
   LearningView get destination => switch (this) {
@@ -134,8 +144,10 @@ class LearningDashboardWorkspace extends StatefulWidget {
     this.profileRepository,
     this.loadPermissions,
     this.locate = DeviceLocationService.locate,
+    this.now = DateTime.now,
   });
   final LearningView initialView;
+  final DateTime Function() now;
   final LearningProfileRepository? profileRepository;
   final Future<List<LearningSeminar>> Function()? loadSeminars;
   final Future<LearningPermissions> Function()? loadPermissions;
@@ -149,7 +161,20 @@ class _LearningDashboardWorkspaceState
     extends State<LearningDashboardWorkspace> {
   late LearningView view;
   LearningTrack? _track;
-  int _trackRevision = 0;
+  bool _starting = true;
+  late DateTime _lastReleaseCheck;
+
+  DateTime? _pendingRelease(LearningView tab) {
+    final release = tab.releaseDate;
+    return release != null && widget.now().isBefore(release) ? release : null;
+  }
+
+  Color _tabColor(LearningView tab) =>
+      _pendingRelease(tab) == null ? Colors.black : PactBrand.slate;
+
+  String _releaseSubtitle(DateTime date) =>
+      'Coming soon · ${DateFormat('EEE, MMM d').format(date)}';
+
   String? _lessonId;
   String? _journeyQuestionId;
   late final LearningProfileController _profile;
@@ -265,7 +290,9 @@ class _LearningDashboardWorkspaceState
                           color: view == tab ? _selectedSidebarColor : null,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: LearningView.teaching.contains(tab)
+                        child:
+                            LearningView.teaching.contains(tab) &&
+                                _pendingRelease(tab) == null
                             ? PopupMenuButton<String>(
                                 tooltip: tab.label,
                                 icon: Icon(tab.icon, color: Colors.black),
@@ -285,9 +312,13 @@ class _LearningDashboardWorkspaceState
                                 ],
                               )
                             : IconButton(
-                                tooltip: tab.label,
+                                tooltip: switch (_pendingRelease(tab)) {
+                                  final date? =>
+                                    '${tab.label}. ${_releaseSubtitle(date)}',
+                                  null => tab.label,
+                                },
                                 onPressed: () => show(tab),
-                                icon: Icon(tab.icon, color: Colors.black),
+                                icon: Icon(tab.icon, color: _tabColor(tab)),
                               ),
                       ),
                   ],
@@ -386,18 +417,30 @@ class _LearningDashboardWorkspaceState
     }
   }
 
-  Future<void> _restoreTrack() async {
-    final revision = _trackRevision;
-    final preferences = await SharedPreferences.getInstance();
-    final saved = preferences.getString('learning.selectedTrack');
-    if (!mounted || revision != _trackRevision) return;
-    for (final track in LearningTrack.values) {
-      if (track.name == saved) setState(() => _track = track);
+  Future<void> _loadInitialWorkspace() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final saved = preferences.getString('learning.selectedTrack');
+      if (!mounted) return;
+      for (final track in LearningTrack.values) {
+        if (track.name == saved) _track = track;
+      }
+    } catch (_) {
+      // The workspace can open with the default track if preferences are unavailable.
     }
+
+    if (!mounted) return;
+    if (LearningView.teaching.contains(view) && _pendingRelease(view) == null) {
+      // Give the first lesson time to restore saved answers. If it takes longer,
+      // the lesson's existing loading state can take over without blocking navigation.
+      await _profile
+          .load(_track ?? LearningTrack.buying)
+          .timeout(const Duration(seconds: 8), onTimeout: () {});
+    }
+    if (mounted) setState(() => _starting = false);
   }
 
   Future<void> _chooseTrack(LearningTrack track) async {
-    _trackRevision++;
     setState(() {
       _track = track;
       view = LearningView.discover;
@@ -499,7 +542,8 @@ class _LearningDashboardWorkspaceState
       widget.profileRepository ?? SupabaseLearningProfileRepository(),
     );
     view = widget.initialView.destination;
-    _restoreTrack();
+    _lastReleaseCheck = widget.now();
+    _loadInitialWorkspace();
     refresh();
     auth = BackendService.authChanges?.listen((_) {
       if (mounted) {
@@ -529,11 +573,13 @@ class _LearningDashboardWorkspaceState
     // Polling also handles revoked hosts and rows that become invisible to RLS,
     // and keeps the map current after a dropped realtime connection.
     clock = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) _loadPermissions();
-      if (mounted && view == LearningView.seminars) {
-        _refreshEvents();
-        setState(() {});
-      }
+      if (!mounted) return;
+      _loadPermissions();
+      final now = widget.now();
+      final dateChanged = !DateUtils.isSameDay(_lastReleaseCheck, now);
+      _lastReleaseCheck = now;
+      if (view == LearningView.seminars) _refreshEvents();
+      if (dateChanged || view == LearningView.seminars) setState(() {});
     });
   }
 
@@ -678,6 +724,7 @@ class _LearningDashboardWorkspaceState
 
   @override
   Widget build(BuildContext context) {
+    if (_starting) return const LearningLoadingScreen();
     final base = DashboardUi.theme(Theme.of(context));
     return SiteEditorReadOnly(
       child: Theme(
@@ -836,7 +883,8 @@ class _LearningDashboardWorkspaceState
                   child: Column(
                     children: [
                       for (final tab in _tabs)
-                        if (LearningView.teaching.contains(tab))
+                        if (LearningView.teaching.contains(tab) &&
+                            _pendingRelease(tab) == null)
                           KeyedSubtree(
                             key: ValueKey((
                               tab,
@@ -879,10 +927,15 @@ class _LearningDashboardWorkspaceState
                         else
                           ListTile(
                             key: ValueKey('learning-sidebar-${tab.name}'),
+                            dense: _pendingRelease(tab) != null,
+                            minLeadingWidth: 20,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                            ),
                             leading: Icon(
                               tab.icon,
                               size: 19,
-                              color: Colors.black,
+                              color: _tabColor(tab),
                             ),
                             selected: view == tab,
                             selectedTileColor: _selectedSidebarColor,
@@ -891,11 +944,21 @@ class _LearningDashboardWorkspaceState
                             ),
                             title: Text(
                               tab.label,
-                              style: const TextStyle(
-                                color: Colors.black,
+                              style: TextStyle(
+                                color: _tabColor(tab),
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
+                            subtitle: switch (_pendingRelease(tab)) {
+                              final date? => Text(
+                                _releaseSubtitle(date),
+                                style: const TextStyle(
+                                  color: PactBrand.slate,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              null => null,
+                            },
                             onTap: () => show(tab),
                           ),
                     ],
@@ -949,24 +1012,64 @@ class _LearningDashboardWorkspaceState
   Widget _compactNavigation() => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final v in _tabs)
+        for (final tab in _tabs)
           Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: ChoiceChip(
-              label: Text(
-                v.label,
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontWeight: FontWeight.w700,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ChoiceChip(
+                  key: ValueKey('learning-chip-${tab.name}'),
+                  label: Text(
+                    tab.label,
+                    style: TextStyle(
+                      color: _tabColor(tab),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  selected: view == tab,
+                  selectedColor: _selectedSidebarColor,
+                  onSelected: (_) => show(tab),
                 ),
-              ),
-              selected: view == v,
-              selectedColor: _selectedSidebarColor,
-              onSelected: (_) => show(v),
+                if (_pendingRelease(tab) case final date?)
+                  Text(
+                    _releaseSubtitle(date),
+                    style: const TextStyle(
+                      color: PactBrand.slate,
+                      fontSize: 11,
+                    ),
+                  ),
+              ],
             ),
           ),
       ],
+    ),
+  );
+
+  Widget _comingSoon(DateTime date) => Center(
+    child: SingleChildScrollView(
+      key: const Key('learning-coming-soon'),
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(view.icon, size: 38, color: PactBrand.slate),
+          const SizedBox(height: 16),
+          Text(
+            view.label,
+            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Coming soon · ${DateFormat('EEEE, MMMM d, y').format(date)}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16, color: PactBrand.slate),
+          ),
+        ],
+      ),
     ),
   );
 
@@ -978,7 +1081,9 @@ class _LearningDashboardWorkspaceState
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
           child: _compactNavigation(),
         ),
-      if (compact && LearningView.teaching.contains(view))
+      if (compact &&
+          LearningView.teaching.contains(view) &&
+          _pendingRelease(view) == null)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: DropdownButtonFormField<String>(
@@ -1010,76 +1115,78 @@ class _LearningDashboardWorkspaceState
           ),
         ),
       Expanded(
-        child: view == LearningView.home
-            ? LayoutBuilder(
-                builder: (context, bounds) => SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: bounds.maxHeight),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 20 : 56,
-                        vertical: 40,
-                      ),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: (bounds.maxHeight - 80).clamp(
-                            440,
-                            double.infinity,
-                          ),
-                        ),
-                        child: LearningHomeQuestion(
-                          selected: _track,
-                          onSelected: _chooseTrack,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              )
-            : LearningView.teaching.contains(view)
-            ? LearningTrackLesson(
-                key: ValueKey('learning-workspace-${view.name}-'),
-                profileController: _profile,
-                questionDriven: true,
-                questionId: _journeyQuestionId,
-                onQuestionChanged: _showJourneyQuestion,
-                onCompleteJourney: () => show(
-                  view == LearningView.prepare
-                      ? LearningView.search
-                      : LearningView.evaluate,
-                ),
-                onPrepare: () => show(LearningView.prepare),
-                lessonId: _lessonId,
-                onNext: _nextLesson,
-                onResources: () => show(LearningView.resources),
-                track: _track ?? LearningTrack.buying,
-                section: view.name,
-                videoOnLeft: LearningView.teaching.indexOf(view).isOdd,
-              )
-            : view == LearningView.seminars
-            ? Padding(
-                padding: EdgeInsets.all(compact ? 8 : 12),
-                child: _seminars(),
-              )
-            : SingleChildScrollView(
-                key: ValueKey('learning-workspace-${view.name}-'),
-                padding: EdgeInsets.all(compact ? 12 : 28),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1220),
-                    child: switch (view) {
-                      LearningView.resources => const BuyerResourcesPanel(),
-                      LearningView.quiz => const DealComparisonPage(
-                        embedded: true,
-                      ),
-                      _ => const SizedBox.shrink(),
-                    },
-                  ),
-                ),
-              ),
+        child: switch (_pendingRelease(view)) {
+          final date? => _comingSoon(date),
+          null => _availableWorkspace(compact),
+        },
       ),
     ],
   );
+
+  Widget _availableWorkspace(bool compact) => view == LearningView.home
+      ? LayoutBuilder(
+          builder: (context, bounds) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: bounds.maxHeight),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 20 : 56,
+                  vertical: 40,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: (bounds.maxHeight - 80).clamp(
+                      440,
+                      double.infinity,
+                    ),
+                  ),
+                  child: LearningHomeQuestion(
+                    selected: _track,
+                    onSelected: _chooseTrack,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        )
+      : LearningView.teaching.contains(view)
+      ? LearningTrackLesson(
+          key: ValueKey('learning-workspace-${view.name}-'),
+          profileController: _profile,
+          questionDriven: true,
+          questionId: _journeyQuestionId,
+          onQuestionChanged: _showJourneyQuestion,
+          onCompleteJourney: () => show(
+            view == LearningView.prepare
+                ? LearningView.search
+                : LearningView.evaluate,
+          ),
+          onPrepare: () => show(LearningView.prepare),
+          lessonId: _lessonId,
+          onNext: _nextLesson,
+          onResources: () => show(LearningView.resources),
+          track: _track ?? LearningTrack.buying,
+          section: view.name,
+          videoOnLeft: LearningView.teaching.indexOf(view).isOdd,
+        )
+      : view == LearningView.seminars
+      ? Padding(padding: EdgeInsets.all(compact ? 8 : 12), child: _seminars())
+      : view == LearningView.calculators
+      ? const SizedBox.expand(key: Key('learning-calculators-page'))
+      : SingleChildScrollView(
+          key: ValueKey('learning-workspace-${view.name}-'),
+          padding: EdgeInsets.all(compact ? 12 : 28),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1220),
+              child: switch (view) {
+                LearningView.resources => const BuyerResourcesPanel(),
+                LearningView.quiz => const DealComparisonPage(embedded: true),
+                _ => const SizedBox.shrink(),
+              },
+            ),
+          ),
+        );
 
   Widget _error(String message) => DashboardUi.panel(
     child: Column(
