@@ -10,6 +10,7 @@ import 'site_inline_editor.dart';
 const brandInk = Color(0xFF050510);
 const brandPurple = Color(0xFF252525);
 const brandLilac = Color(0xFF9B9B98);
+const pactWordmarkAspectRatio = 2065 / 387;
 
 /// Historical widget names and editor IDs remain stable across the rebrand.
 class AffinityLogo extends StatelessWidget {
@@ -28,7 +29,7 @@ class AffinityLogo extends StatelessWidget {
   Widget build(BuildContext context) => _PactLogo(
     contentKey: 'image.brand_logo.m1',
     // Aspect ratio of the supplied PACTUS wordmark.
-    width: size * (2065 / 387),
+    width: size * pactWordmarkAspectRatio,
     height: size,
     light: dark,
   );
@@ -42,7 +43,7 @@ class AffinityFooterLogo extends StatelessWidget {
   Widget build(BuildContext context) => _PactLogo(
     contentKey: 'image.brand_logo.m2',
     width: width,
-    height: width * (387 / 2065),
+    height: width / pactWordmarkAspectRatio,
     light: dark,
   );
 }
@@ -73,6 +74,15 @@ class _PactLogo extends StatelessWidget {
       );
       final published = url == null
           ? null
+          : contentKey == 'image.brand_logo.m1' &&
+                Uri.tryParse(url)?.pathSegments.lastOrNull ==
+                    '1798746441471000-367091062.png'
+          ? _UploadedPactusWordmark(
+              url: url,
+              width: width,
+              height: height,
+              fallback: artwork,
+            )
           : Image.network(
               url,
               width: width,
@@ -80,6 +90,7 @@ class _PactLogo extends StatelessWidget {
               fit: url.contains('/${RequestedPactusLogoUpdate.filePrefix}')
                   ? BoxFit.cover
                   : BoxFit.contain,
+              filterQuality: FilterQuality.high,
               semanticLabel: 'Pactus',
               errorBuilder: (_, _, _) => artwork,
             );
@@ -95,6 +106,61 @@ class _PactLogo extends StatelessWidget {
             : published,
       );
     },
+  );
+}
+
+/// The published wordmark includes a transparent border around the artwork.
+/// Keep its original pixels and fit the visible artwork to the header slot.
+class _UploadedPactusWordmark extends StatelessWidget {
+  const _UploadedPactusWordmark({
+    required this.url,
+    required this.width,
+    required this.height,
+    required this.fallback,
+  });
+
+  static const _source = Size(2172, 724);
+  static const _artwork = Rect.fromLTRB(323, 130, 1850, 642);
+
+  final String url;
+  final double width, height;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: height,
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = math.min(
+          constraints.maxWidth / _artwork.width,
+          constraints.maxHeight / _artwork.height,
+        );
+        return Image.network(
+          url,
+          fit: BoxFit.fill,
+          filterQuality: FilterQuality.high,
+          semanticLabel: 'Pactus',
+          errorBuilder: (_, _, _) => fallback,
+          frameBuilder: (context, child, frame, synchronous) => frame == null
+              ? fallback
+              : Stack(
+                  children: [
+                    Positioned(
+                      left: -_artwork.left * scale,
+                      top:
+                          (constraints.maxHeight - _artwork.height * scale) /
+                              2 -
+                          _artwork.top * scale,
+                      width: _source.width * scale,
+                      height: _source.height * scale,
+                      child: child,
+                    ),
+                  ],
+                ),
+        );
+      },
+    ),
   );
 }
 
@@ -161,6 +227,7 @@ class _PactArtwork extends StatelessWidget {
           width: width,
           height: height,
           fit: BoxFit.cover,
+          filterQuality: FilterQuality.high,
           color: Colors.black,
           colorBlendMode: BlendMode.srcIn,
         ),
