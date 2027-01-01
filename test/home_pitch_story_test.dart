@@ -2,6 +2,8 @@ import 'package:dwelling_iq/models/about_story_content.dart';
 import 'package:dwelling_iq/models/home_section_copy.dart';
 import 'package:dwelling_iq/screens/acquisition_support_page.dart';
 import 'package:dwelling_iq/screens/design_preview_page.dart';
+import 'package:dwelling_iq/screens/learning_dashboard_page.dart';
+import 'package:dwelling_iq/services/auth_return_location.dart';
 import 'package:dwelling_iq/services/site_copy_catalog.dart';
 import 'package:dwelling_iq/widgets/home_pitch_story.dart';
 import 'package:dwelling_iq/widgets/site_copy_text.dart';
@@ -28,9 +30,41 @@ void main() {
     },
   );
 
+  testWidgets('Home study cards keep their destination through sign-in', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: AcquisitionSupportPage()));
+    await tester.pumpAndSettle();
+    for (final (label, view, module) in [
+      ('Prepare', LearningView.prepare, 'learning-prepare'),
+      ('Search and screen', LearningView.search, 'learning-search'),
+    ]) {
+      final card = find.widgetWithText(OutlinedButton, label);
+      await Scrollable.ensureVisible(tester.element(card));
+      await tester.pumpAndSettle();
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<LearningDashboardPage>(find.byType(LearningDashboardPage))
+            .initialView,
+        view,
+      );
+      expect(
+        AuthReturnLocation.web(
+          Uri.parse('https://pactus.ca/'),
+          module: module,
+        ).queryParameters['module'],
+        module,
+      );
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'Home rewrites its existing sections without added pitch blocks or pictures at $width',
+      'Home uses full-width banners and keeps the original story available at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1000);
         tester.view.devicePixelRatio = 1;
@@ -47,11 +81,37 @@ void main() {
           final copy = find.byWidgetPredicate(
             (widget) =>
                 widget is SiteCopyText && widget.contentKey == entry.key,
+            skipOffstage: false,
           );
-          expect(copy, findsOneWidget);
-          expect(tester.widget<SiteCopyText>(copy).fallback, entry.value);
-          expect(find.text(entry.value), findsOneWidget);
+          expect(copy, findsWidgets);
+          for (final widget in tester.widgetList<SiteCopyText>(copy)) {
+            expect(widget.fallback, entry.value);
+          }
         }
+        for (final id in ['home-full-width-banner', 'home-learning-banner']) {
+          expect(tester.getSize(find.byKey(Key(id))).width, width);
+        }
+        expect(find.byKey(const Key('home-story-collage')), findsOneWidget);
+        final storyTile = find.ancestor(
+          of: find.byWidgetPredicate(
+            (widget) =>
+                widget is SiteCopyText &&
+                widget.contentKey == 'preview.project.1.body',
+            skipOffstage: false,
+          ),
+          matching: find.byType(ExpansionTile),
+        );
+        await Scrollable.ensureVisible(
+          tester.element(storyTile),
+          alignment: .35,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(storyTile);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(homeSectionCopy['preview.project.1.body']!),
+          findsOneWidget,
+        );
         for (var i = 0; i < 6; i++) {
           expect(
             find.byKey(ValueKey('about-section-$i-media')),

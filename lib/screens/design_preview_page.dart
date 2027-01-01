@@ -15,6 +15,8 @@ import '../widgets/site_parallax_image.dart';
 import '../widgets/site_image.dart';
 import '../widgets/public_site_footer.dart';
 import '../models/home_section_copy.dart';
+import '../services/app_tunnel.dart';
+import 'learning_dashboard_page.dart';
 
 const _forest = PactBrand.navy;
 const _muted = PactBrand.navy;
@@ -35,6 +37,14 @@ const _sectionTints = [
   PactBrand.lilac,
   PactBrand.blueWash,
 ];
+const _homeStorySummaries = [
+  'home.story.purposeSummary',
+  'home.story.originSummary',
+  'home.story.teamSummary',
+  'home.story.pledgeSummary',
+  'home.story.approachSummary',
+  'home.story.communitySummary',
+];
 
 /// About Pactus, retaining the approved animation design and published slot IDs.
 class DesignPreviewPage extends StatelessWidget {
@@ -50,9 +60,10 @@ class DesignPreviewPage extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: SiteContentService.editing,
     builder: (context, editing, _) => MediaQuery(
-      // The owner requires always-on motion for this preview. Keep the
-      // override local; inline editing still holds content steady for selection.
-      data: MediaQuery.of(context).copyWith(disableAnimations: editing),
+      data: MediaQuery.of(context).copyWith(
+        disableAnimations:
+            editing || (homeContent && MediaQuery.disableAnimationsOf(context)),
+      ),
       child: _DesignPreviewBody(
         openDashboardMenu: openDashboardMenu,
         homeContent: homeContent,
@@ -95,6 +106,16 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
   }
 
   void _dashboards() => _navigation.currentState?.openDashboardMenu();
+
+  void _openLearning(LearningView section) {
+    AppTunnelController.select(AppTunnel.learning);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'learning-dashboard'),
+        builder: (_) => LearningDashboardPage(initialView: section),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -172,7 +193,11 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _hero(margin, mobile),
+                    if (widget.homeContent) ...[
+                      _homeHero(margin, mobile),
+                      _learningBanner(margin),
+                    ] else
+                      _hero(margin, mobile),
                     Container(
                       key: _intro,
                       decoration: BoxDecoration(
@@ -192,7 +217,9 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                       ),
                       padding: EdgeInsets.symmetric(
                         horizontal: margin,
-                        vertical: mobile ? 88 : 140,
+                        vertical: widget.homeContent
+                            ? (mobile ? 54 : 76)
+                            : (mobile ? 88 : 140),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,19 +235,24 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 30),
-                          _reveal(
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 600),
-                              child: _copy(
-                                'footer.page.approach.intro',
-                                size: mobile ? 18 : 22,
-                                color: _muted,
-                              ),
-                            ),
-                            delay: 100,
+                          const SizedBox(height: 20),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 650),
+                            child: widget.homeContent
+                                ? _homeDetails(
+                                    'home.story.overview',
+                                    _copy('footer.page.approach.intro'),
+                                  )
+                                : _reveal(
+                                    _copy(
+                                      'footer.page.approach.intro',
+                                      size: mobile ? 18 : 22,
+                                      color: _muted,
+                                    ),
+                                    delay: 100,
+                                  ),
                           ),
-                          const SizedBox(height: 56),
+                          SizedBox(height: widget.homeContent ? 20 : 56),
                           _ArrowButton(
                             label: 'preview.scroll',
                             down: true,
@@ -290,6 +322,25 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                   ],
                 ),
               ),
+              if (widget.homeContent)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: MediaQuery.paddingOf(context).top + 86,
+                  child: const IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [PactBrand.white, Color(0x00FFFFFF)],
+                          stops: [0.68, 1],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 20,
                 left: logoLeft,
@@ -345,6 +396,246 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
         },
       ),
     ),
+  );
+
+  Widget _homeHero(double margin, bool mobile) {
+    final viewport = MediaQuery.sizeOf(context);
+    return Padding(
+      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 82),
+      child: DecoratedBox(
+        key: const Key('home-full-width-banner'),
+        decoration: const BoxDecoration(color: PactBrand.navy),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: SiteParallaxImage(
+                controller: _scroll,
+                contentKey: 'image.home.ownership_banner',
+                asset: 'assets/images/commercial-atrium.jpg',
+                maxTravel: 35,
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: mobile
+                          ? Alignment.bottomCenter
+                          : Alignment.centerLeft,
+                      end: mobile ? Alignment.topCenter : Alignment.centerRight,
+                      colors: const [
+                        Color(0xFF102332),
+                        Color(0xED152E3D),
+                        Color(0x48245157),
+                        Color(0x18DDD4F0),
+                      ],
+                      stops: mobile
+                          ? const [0, .35, .70, 1]
+                          : const [0, .40, .76, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                margin,
+                mobile ? 155 : 120,
+                margin,
+                mobile ? 50 : 110,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: mobile ? double.infinity : viewport.width * .52,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: _reveal(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final id in [
+                              'preview.hero.first',
+                              'preview.hero.second',
+                            ])
+                              SiteCopyText(
+                                id,
+                                _fallback(id),
+                                style: TextStyle(
+                                  color: PactBrand.white,
+                                  fontSize: mobile
+                                      ? 44
+                                      : (viewport.width * .061).clamp(48, 94),
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.02,
+                                  letterSpacing: -2.6,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    _reveal(
+                      SiteCopyText(
+                        'home.banner.summary',
+                        _fallback('home.banner.summary'),
+                        style: const TextStyle(
+                          color: Color(0xFFE4EFEB),
+                          fontSize: 19,
+                          height: 1.35,
+                        ),
+                      ),
+                      delay: 80,
+                    ),
+                    const SizedBox(height: 30),
+                    _reveal(
+                      Wrap(
+                        spacing: 14,
+                        runSpacing: 12,
+                        children: [
+                          _ArrowButton(
+                            label: 'home.banner.learning',
+                            onTap: () => _openLearning(LearningView.home),
+                            dark: false,
+                          ),
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: PactBrand.white,
+                              minimumSize: const Size(0, 50),
+                            ),
+                            onPressed: () => _jump(_projects[1]),
+                            icon: const Icon(Icons.south_rounded, size: 17),
+                            label: SiteCopyText(
+                              'home.banner.story',
+                              _fallback('home.banner.story'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      delay: 150,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _learningBanner(double margin) => Container(
+    key: const Key('home-learning-banner'),
+    padding: EdgeInsets.symmetric(horizontal: margin, vertical: 48),
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        colors: [PactBrand.blueWash, PactBrand.lilac, PactBrand.mint],
+      ),
+      border: Border(bottom: BorderSide(color: Color(0x24102332))),
+    ),
+    child: LayoutBuilder(
+      builder: (context, bounds) {
+        const paths = [
+          (LearningView.discover, Icons.explore_outlined, 'discover'),
+          (LearningView.prepare, Icons.checklist_outlined, 'prepare'),
+          (LearningView.search, Icons.manage_search_outlined, 'search'),
+        ];
+        final cardWidth = bounds.maxWidth < 520
+            ? bounds.maxWidth
+            : (bounds.maxWidth - 28) / 3;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: _copy(
+                'home.learningPaths.heading',
+                size: 34,
+                weight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 22),
+            Wrap(
+              spacing: 14,
+              runSpacing: 12,
+              children: [
+                for (var i = 0; i < paths.length; i++)
+                  SizedBox(
+                    width: cardWidth,
+                    child: _reveal(
+                      OutlinedButton(
+                        onPressed: () => _openLearning(paths[i].$1),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.all(16),
+                          foregroundColor: PactBrand.navy,
+                          backgroundColor: const Color(0xF4FFFFFF),
+                          side: const BorderSide(color: Color(0x27102332)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(paths[i].$2, size: 24),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    paths[i].$1.label,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  _copy(
+                                    'home.learningPaths.${paths[i].$3}',
+                                    size: 14,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.arrow_forward, size: 17),
+                          ],
+                        ),
+                      ),
+                      delay: i * 90,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  Widget _homeDetails(String summary, Widget details) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _copy(summary, size: 17, height: 1.45),
+      if (SiteContentService.editing.value)
+        details
+      else
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          maintainState: true,
+          title: _copy(
+            'home.story.readMore',
+            size: 14,
+            weight: FontWeight.w600,
+          ),
+          children: [details],
+        ),
+    ],
   );
 
   Widget _hero(double margin, bool mobile) {
@@ -521,19 +812,62 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     .5,
   )!;
 
+  Widget _storyCollage(Widget workshop) => LayoutBuilder(
+    key: const Key('home-story-collage'),
+    builder: (context, box) {
+      const photos = [
+        ('city', 'assets/images/hero-city.jpg'),
+        ('river', 'assets/images/pact-river.jpg'),
+        ('courtyard', 'assets/images/residential-courtyard.jpg'),
+        ('facade', 'assets/images/affinity-reflection-facade.jpg'),
+      ];
+      final tileWidth = (box.maxWidth - 10) / 2;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          workshop,
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (var i = 0; i < photos.length; i++)
+                SizedBox(
+                  width: tileWidth,
+                  child: _reveal(
+                    AspectRatio(
+                      aspectRatio: i < 2 ? 1.6 : 2,
+                      child: SiteParallaxImage(
+                        controller: _scroll,
+                        contentKey: 'image.home.story.${photos[i].$1}',
+                        asset: photos[i].$2,
+                        maxTravel: 18,
+                        scrollFactor: i.isEven ? .10 : .06,
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                    delay: i * 55,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+
   Widget _project(int i, bool mobile, double margin) {
+    final artwork = _reveal(
+      _HoverPhoto(scroll: _scroll, index: i, interactive: !widget.homeContent),
+      fromX: i.isEven ? -48 : 48,
+    );
     final photo = KeyedSubtree(
       key: ValueKey('about-section-$i-media'),
-      child: i == 2
-          ? _teamPortraits()
-          : _reveal(
-              _HoverPhoto(
-                scroll: _scroll,
-                index: i,
-                interactive: !widget.homeContent,
-              ),
-              fromX: i.isEven ? -48 : 48,
-            ),
+      child: switch (i) {
+        2 => _teamPortraits(),
+        1 when widget.homeContent => _storyCollage(artwork),
+        _ => artwork,
+      },
     );
     final words = Column(
       key: ValueKey('about-section-$i-copy'),
@@ -564,15 +898,27 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
           ),
         ),
         const SizedBox(height: 20),
-        _reveal(
-          _copy(aboutSectionBodyIds[i], size: 19, color: _muted, height: 1.5),
-        ),
+        if (widget.homeContent)
+          _homeDetails(
+            _homeStorySummaries[i],
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _copy(aboutSectionBodyIds[i], size: 19, height: 1.5),
+                if (i == 4) _approachDetails(),
+              ],
+            ),
+          )
+        else
+          _reveal(
+            _copy(aboutSectionBodyIds[i], size: 19, color: _muted, height: 1.5),
+          ),
         const SizedBox(height: 24),
         if (i == 3) ...[
           _reveal(_copy('about.story.pledge.note', size: 15, color: _forest)),
           const SizedBox(height: 14),
           _copy('about.story.photo.credit', size: 11, color: _muted),
-        ] else if (i == 4)
+        ] else if (i == 4 && !widget.homeContent)
           _approachDetails()
         else if (i == 6)
           _ArrowButton(label: 'preview.project.action', onTap: _dashboards),
@@ -582,9 +928,12 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       key: _projects[i],
       padding: EdgeInsets.symmetric(
         horizontal: margin,
-        vertical: mobile ? 64 : 112,
+        vertical: widget.homeContent ? (mobile ? 44 : 70) : (mobile ? 64 : 112),
       ),
       decoration: BoxDecoration(
+        border: widget.homeContent
+            ? const Border(top: BorderSide(color: Color(0x17102332)))
+            : null,
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -899,7 +1248,8 @@ class _ArrowButtonState extends State<_ArrowButton> {
                 Flexible(
                   child: SiteCopyText(
                     widget.label,
-                    designPreviewCopy[widget.label]!,
+                    (homeSectionCopy[widget.label] ??
+                        designPreviewCopy[widget.label])!,
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w500,

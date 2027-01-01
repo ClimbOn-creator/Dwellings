@@ -120,6 +120,8 @@ class LearningDashboardPage extends StatelessWidget {
     returnModule: switch (initialView) {
       LearningView.quiz => 'learning-quiz',
       LearningView.discover => 'learning-map',
+      LearningView.prepare => 'learning-prepare',
+      LearningView.search => 'learning-search',
       LearningView.room => 'learning-transaction-room',
       LearningView.seminars => 'learning-seminars',
       _ => 'learning-dashboard',
