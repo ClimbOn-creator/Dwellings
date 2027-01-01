@@ -1,6 +1,29 @@
 /// Home-only defaults adapted from the owner's non-financial pitch material.
 /// Existing slot IDs and published overrides remain unchanged.
 const homeSectionCopy = <String, String>{
+  'home.banner.summary':
+      'Learn how to buy a business and prepare for its next chapter.',
+  'home.banner.learning': 'Explore Learning',
+  'home.banner.story': 'Read our story',
+  'home.learningPaths.heading': 'Start where you are.',
+  'home.learningPaths.discover': 'Find the right fit',
+  'home.learningPaths.prepare': 'Get ready to buy',
+  'home.learningPaths.search': 'Screen opportunities',
+  'home.story.readMore': 'Read more',
+  'home.story.overview':
+      'Learning, practical tools and professional connections for Canadian business buyers.',
+  'home.story.purposeSummary':
+      'Help good businesses carry their work, jobs and relationships into new ownership.',
+  'home.story.originSummary':
+      'Pactus brings buyers, owners and advisers together around a clearer path to ownership.',
+  'home.story.teamSummary':
+      'Meet the team building Pactus, from acquisition experience to product development.',
+  'home.story.pledgeSummary':
+      'We pledge to donate 1% of our profits to water conservation.',
+  'home.story.approachSummary':
+      'Define what fits, build your knowledge and compare opportunities with your goals in view.',
+  'home.story.communitySummary':
+      'Find the organisations, advisers and resources that can help a business move forward.',
   'footer.page.approach.intro':
       'Pactus is a buyer-first platform for people preparing to acquire a small or medium-sized business. It brings learning, acquisition tools and professional connections into one journey, helping buyers understand the process while keeping owners, their teams and their communities in view.',
   'about.story.purpose.body':

@@ -10,6 +10,8 @@ class AppTunnelController {
   static AppTunnel forModule(String? module) => switch (module) {
     'deal-comparison' ||
     'learning-dashboard' ||
+    'learning-prepare' ||
+    'learning-search' ||
     'learning-seminars' ||
     'learning-pipeline' ||
     'learning-quiz' ||

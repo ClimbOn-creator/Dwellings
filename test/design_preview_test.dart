@@ -32,6 +32,7 @@ void main() {
         expect(
           find.byWidgetPredicate(
             (w) => w is SiteCopyText && w.contentKey == key,
+            skipOffstage: false,
           ),
           findsOneWidget,
         );
@@ -78,13 +79,11 @@ void main() {
           lessThanOrEqualTo(tester.getRect(photo).left),
         );
       }
-      final copy = tester.widget<Text>(
-        find.descendant(
-          of: find.byWidgetPredicate(
-            (w) =>
-                w is SiteCopyText && w.contentKey == 'about.story.purpose.body',
-          ),
-          matching: find.byType(Text),
+      final copy = tester.widget<SiteCopyText>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is SiteCopyText && w.contentKey == 'about.story.purpose.body',
+          skipOffstage: false,
         ),
       );
       expect(copy.style!.fontSize, 21);

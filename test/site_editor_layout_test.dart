@@ -52,7 +52,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final title = find.text('A shared purpose.');
-      await tester.ensureVisible(title);
+      await Scrollable.ensureVisible(tester.element(title), alignment: .28);
       await tester.tap(title);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Edit'));
