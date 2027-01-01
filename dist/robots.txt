@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://pactus.ca/sitemap.xml
