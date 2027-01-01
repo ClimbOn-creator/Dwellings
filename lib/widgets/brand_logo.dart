@@ -227,7 +227,6 @@ class _PactArtwork extends StatelessWidget {
           width: width,
           height: height,
           fit: BoxFit.cover,
-          filterQuality: FilterQuality.high,
           color: Colors.black,
           colorBlendMode: BlendMode.srcIn,
         ),
