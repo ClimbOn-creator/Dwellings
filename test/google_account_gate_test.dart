@@ -3,6 +3,7 @@ import 'package:dwelling_iq/screens/auth_page.dart';
 import 'package:dwelling_iq/screens/learning_dashboard_page.dart';
 import 'package:dwelling_iq/services/backend_service.dart';
 import 'package:dwelling_iq/services/learning_profile_service.dart';
+import 'package:dwelling_iq/services/learning_service.dart';
 import 'package:dwelling_iq/widgets/learning_loading_screen.dart';
 import 'package:dwelling_iq/widgets/google_account_gate.dart';
 import 'package:dwelling_iq/widgets/learning_terms_gate.dart';
@@ -51,31 +52,80 @@ void main() {
     },
   );
 
-  testWidgets('Learning keeps the loader visible until saved answers arrive', (
+  testWidgets('Learning startup covers the terms check and Home data load', (
     tester,
   ) async {
+    final terms = Completer<bool>();
     final saved = Completer<LearningProfile>();
+    final permissions = Completer<LearningPermissions>();
     final repo = MemoryLearningRepository()..pendingLoad = saved;
     addTearDown(repo.changes.close);
     await tester.pumpWidget(
       MaterialApp(
-        home: LearningDashboardWorkspace(
-          initialView: LearningView.discover,
-          profileRepository: repo,
+        home: LearningTermsGate(
+          userId: 'returning',
+          readAcknowledgment: (_) => terms.future,
+          builder: (_) => LearningDashboardWorkspace(
+            profileRepository: repo,
+            loadPermissions: () => permissions.future,
+            startupHold: const Duration(seconds: 1),
+          ),
         ),
       ),
     );
     final loading = find.byType(LearningLoadingScreen);
-    expect(loading, findsOneWidget);
-    expect(find.byKey(const Key('learning-reading-surface')), findsNothing);
-    await tester.pump(const Duration(milliseconds: 180));
-    expect(loading, findsOneWidget);
+    final dashboard = find.text('What do you want to learn?');
+    void expectLoading() {
+      expect(loading, findsOneWidget);
+      expect(find.text('Terms and Conditions'), findsNothing);
+      expect(find.text('Privacy Policy'), findsNothing);
+      expect(dashboard, findsNothing);
+    }
 
+    expectLoading();
+    terms.complete(true);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 9));
+    expectLoading();
     saved.complete(const LearningProfile());
+    await tester.pump();
+    expectLoading();
+    permissions.complete(const LearningPermissions());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 999));
+    expectLoading();
+    await tester.pump(const Duration(milliseconds: 1));
     await tester.pumpAndSettle();
     expect(loading, findsNothing);
-    expect(find.byKey(const Key('learning-reading-surface')), findsOneWidget);
+    expect(dashboard, findsOneWidget);
+    expect(find.text('Terms and Conditions'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('A failed terms check shows a retry without opening the terms', (
+    tester,
+  ) async {
+    var attempts = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LearningTermsGate(
+          userId: 'returning',
+          readAcknowledgment: (_) async {
+            if (++attempts == 1) throw StateError('Connection lost');
+            return true;
+          },
+          builder: (_) => const Text('Private learning'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Terms and Conditions'), findsNothing);
+    expect(find.text('Privacy Policy'), findsNothing);
+    expect(find.text('Private learning'), findsNothing);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Private learning'), findsOneWidget);
+    expect(find.text('Terms and Conditions'), findsNothing);
   });
 
   testWidgets('Learning acknowledgment is required once for each account', (

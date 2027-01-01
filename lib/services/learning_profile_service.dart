@@ -74,7 +74,8 @@ class SupabaseLearningProfileRepository implements LearningProfileRepository {
         .select()
         .eq('user_id', uid)
         .eq('track', track.name)
-        .maybeSingle();
+        .maybeSingle()
+        .timeout(const Duration(seconds: 20));
     if (userId != uid) throw StateError('Account changed.');
     return row == null
         ? const LearningProfile()

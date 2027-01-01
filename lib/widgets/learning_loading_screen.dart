@@ -11,6 +11,37 @@ class LearningLoadingScreen extends StatefulWidget {
   State<LearningLoadingScreen> createState() => _LearningLoadingScreenState();
 }
 
+class LearningStartupError extends StatelessWidget {
+  const LearningStartupError({
+    super.key,
+    required this.message,
+    required this.retry,
+  });
+
+  final String message;
+  final VoidCallback retry;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: PactBrand.white,
+    body: SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: retry, child: const Text('Try again')),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _LearningLoadingScreenState extends State<LearningLoadingScreen>
     with SingleTickerProviderStateMixin {
   late final _rotation = AnimationController(

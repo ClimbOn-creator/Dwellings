@@ -36,8 +36,12 @@ class _LearningTermsGateState extends State<LearningTermsGate> {
   @override
   void initState() {
     super.initState();
-    _status = widget.readAcknowledgment(widget.userId);
+    _status = _readStatus();
   }
+
+  Future<bool> _readStatus() async => widget
+      .readAcknowledgment(widget.userId)
+      .timeout(const Duration(seconds: 20));
 
   @override
   void dispose() {
@@ -125,7 +129,17 @@ class _LearningTermsGateState extends State<LearningTermsGate> {
       }
       if (snapshot.data == true) return widget.builder(context);
 
-      final checkFailed = snapshot.hasError;
+      if (snapshot.hasError) {
+        return LearningStartupError(
+          message: 'We couldn’t verify your Learning Dashboard access.',
+          retry: () {
+            final status = _readStatus();
+            setState(() {
+              _status = status;
+            });
+          },
+        );
+      }
       return Scaffold(
         backgroundColor: const Color(0xff515151),
         body: SafeArea(
@@ -158,19 +172,7 @@ class _LearningTermsGateState extends State<LearningTermsGate> {
                     ),
                   ),
                 ),
-                Expanded(
-                  child: checkFailed
-                      ? const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Text(
-                              'We couldn’t check your acknowledgment. Please try again.',
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        )
-                      : _documents(),
-                ),
+                Expanded(child: _documents()),
                 const Divider(height: 1),
                 Padding(
                   padding: const EdgeInsets.all(12),
@@ -193,19 +195,10 @@ class _LearningTermsGateState extends State<LearningTermsGate> {
                         spacing: 8,
                         runSpacing: 4,
                         children: [
-                          if (checkFailed)
-                            _button('Try again', () {
-                              setState(() {
-                                _status = widget.readAcknowledgment(
-                                  widget.userId,
-                                );
-                              });
-                            })
-                          else
-                            _button(
-                              _saving ? 'Saving…' : 'I understand',
-                              _saving ? null : _acknowledge,
-                            ),
+                          _button(
+                            _saving ? 'Saving…' : 'I understand',
+                            _saving ? null : _acknowledge,
+                          ),
                           _button(
                             'Leave dashboard',
                             () => HomeBrandButton.open(context),

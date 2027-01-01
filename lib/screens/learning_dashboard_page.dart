@@ -131,6 +131,7 @@ class LearningDashboardPage extends StatelessWidget {
         loadSeminars: loadSeminars,
         loadPermissions: loadPermissions,
         locate: locate,
+        startupHold: const Duration(seconds: 1),
       ),
     ),
   );
@@ -145,9 +146,11 @@ class LearningDashboardWorkspace extends StatefulWidget {
     this.loadPermissions,
     this.locate = DeviceLocationService.locate,
     this.now = DateTime.now,
+    this.startupHold = Duration.zero,
   });
   final LearningView initialView;
   final DateTime Function() now;
+  final Duration startupHold;
   final LearningProfileRepository? profileRepository;
   final Future<List<LearningSeminar>> Function()? loadSeminars;
   final Future<LearningPermissions> Function()? loadPermissions;
@@ -162,6 +165,7 @@ class _LearningDashboardWorkspaceState
   late LearningView view;
   LearningTrack? _track;
   bool _starting = true;
+  bool _startupFailed = false;
   late DateTime _lastReleaseCheck;
 
   DateTime? _pendingRelease(LearningView tab) {
@@ -418,6 +422,7 @@ class _LearningDashboardWorkspaceState
   }
 
   Future<void> _loadInitialWorkspace() async {
+    final permissionsLoaded = _loadPermissions();
     try {
       final preferences = await SharedPreferences.getInstance();
       final saved = preferences.getString('learning.selectedTrack');
@@ -430,14 +435,20 @@ class _LearningDashboardWorkspaceState
     }
 
     if (!mounted) return;
-    if (LearningView.teaching.contains(view) && _pendingRelease(view) == null) {
-      // Give the first lesson time to restore saved answers. If it takes longer,
-      // the lesson's existing loading state can take over without blocking navigation.
-      await _profile
-          .load(_track ?? LearningTrack.buying)
-          .timeout(const Duration(seconds: 8), onTimeout: () {});
+    final track = _track ?? LearningTrack.buying;
+    await _profile.load(track);
+    final hasPermissions = await permissionsLoaded;
+    if (!mounted) return;
+    final failed =
+        !hasPermissions || (_profile.signedIn && !_profile.ready(track));
+    if (!failed && widget.startupHold > Duration.zero) {
+      await Future<void>.delayed(widget.startupHold);
     }
-    if (mounted) setState(() => _starting = false);
+    if (!mounted) return;
+    setState(() {
+      _startupFailed = failed;
+      _starting = false;
+    });
   }
 
   Future<void> _chooseTrack(LearningTrack track) async {
@@ -544,9 +555,8 @@ class _LearningDashboardWorkspaceState
     view = widget.initialView.destination;
     _lastReleaseCheck = widget.now();
     _loadInitialWorkspace();
-    refresh();
     auth = BackendService.authChanges?.listen((_) {
-      if (mounted) {
+      if (mounted && !_starting) {
         setState(() {
           permissions = const LearningPermissions();
         });
@@ -574,7 +584,7 @@ class _LearningDashboardWorkspaceState
     // and keeps the map current after a dropped realtime connection.
     clock = Timer.periodic(const Duration(seconds: 30), (_) {
       if (!mounted) return;
-      _loadPermissions();
+      if (!_starting && !_startupFailed) _loadPermissions();
       final now = widget.now();
       final dateChanged = !DateUtils.isSameDay(_lastReleaseCheck, now);
       _lastReleaseCheck = now;
@@ -626,14 +636,19 @@ class _LearningDashboardWorkspaceState
     if (mounted) setState(() {});
   }
 
-  Future<void> _loadPermissions() async {
+  Future<bool> _loadPermissions() async {
     final uid = BackendService.user?.id;
     try {
-      final p = await (widget.loadPermissions ?? LearningService.permissions)();
-      if (mounted && BackendService.user?.id == uid)
-        setState(() => permissions = p);
+      final p = await (widget.loadPermissions ?? LearningService.permissions)()
+          .timeout(const Duration(seconds: 20));
+      if (!mounted || BackendService.user?.id != uid) return false;
+      setState(() => permissions = p);
+      return true;
     } catch (_) {
-      if (mounted) setState(() => permissions = const LearningPermissions());
+      if (mounted && BackendService.user?.id == uid) {
+        setState(() => permissions = const LearningPermissions());
+      }
+      return false;
     }
   }
 
@@ -725,6 +740,15 @@ class _LearningDashboardWorkspaceState
   @override
   Widget build(BuildContext context) {
     if (_starting) return const LearningLoadingScreen();
+    if (_startupFailed) {
+      return LearningStartupError(
+        message: 'We couldn’t load your Learning Dashboard data.',
+        retry: () {
+          setState(() => _starting = true);
+          _loadInitialWorkspace();
+        },
+      );
+    }
     final base = DashboardUi.theme(Theme.of(context));
     return SiteEditorReadOnly(
       child: Theme(
