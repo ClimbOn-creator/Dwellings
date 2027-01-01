@@ -1,3 +1,4 @@
+import 'webinar_admin_page.dart';
 import '../widgets/site_text.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -118,6 +119,16 @@ class _AffinityReviewDeskPageState extends State<AffinityReviewDeskPage> {
                             _tabChip(0, 'DEAL REVIEW QUEUE'),
                             _tabChip(1, 'MEMBER ACCOUNTS'),
                             _tabChip(2, 'BETA OPERATIONS'),
+                            OutlinedButton.icon(
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const WebinarAdminPage(),
+                                ),
+                              ),
+                              icon: const Icon(Icons.event_note_outlined),
+                              label: const Text('WEBINAR MANAGER'),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 26),
@@ -159,7 +170,7 @@ class _AffinityReviewDeskPageState extends State<AffinityReviewDeskPage> {
                   const SiteText(
                     contentKey: 'copy.affinity_review_desk_page.1',
                     literal: true,
-                    'Private Pact Review Desk',
+                    'Private Pactus Review Desk',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
                   ),
@@ -168,8 +179,8 @@ class _AffinityReviewDeskPageState extends State<AffinityReviewDeskPage> {
                     contentKey: 'copy.affinity_review_desk_page.m1',
                     literal: false,
                     BackendService.user == null
-                        ? 'Sign in with the account that will own Pact administration.'
-                        : 'This signed-in account has not been added to the Pact administrator allow-list.',
+                        ? 'Sign in with the account that will own Pactus administration.'
+                        : 'This signed-in account has not been added to the Pactus administrator allow-list.',
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: _muted, height: 1.5),
                   ),
@@ -220,7 +231,7 @@ class _AffinityReviewDeskPageState extends State<AffinityReviewDeskPage> {
             SiteText(
               contentKey: 'copy.affinity_review_desk_page.m4',
               literal: true,
-              'Pact Review Desk',
+              'Pactus Review Desk',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 48,
@@ -902,7 +913,7 @@ class _ReviewEditorState extends State<_ReviewEditor> {
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
                       label: SiteText(
-                        'Pact score (0–100)',
+                        'Pactus score (0–100)',
                         contentKey: 'copy.affinity_review_desk_page.field7',
                         literal: true,
                       ),

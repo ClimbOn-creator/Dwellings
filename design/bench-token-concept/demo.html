@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bench token concept</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101b29;color:#edf3fa}*{box-sizing:border-box}body{margin:0;padding:36px 20px}main{max-width:900px;margin:auto}h1{font-size:clamp(28px,5vw,42px);margin:12px 0}p{line-height:1.6;color:#b9c9da}.tag{font-size:13px;letter-spacing:.1em;color:#7eddb8}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:28px 0}.panel{padding:25px;background:#192b3c;border:1px solid #3c536a;border-radius:18px}h2{font-size:21px;margin-top:0}.status{display:flex;align-items:center;gap:15px;min-height:80px}.lamp{width:30px;height:30px;flex-shrink:0;border-radius:50%;background:#405166;border:2px solid #7b8c9e}.lamp.on{background:#53e2a1;border-color:#b6ffdb;box-shadow:0 0 20px #53e2a160}button{font:inherit;border:1px solid #829ab1;background:#29465f;color:white;border-radius:9px;padding:12px 15px;margin:6px 6px 0 0;cursor:pointer}button:focus-visible{outline:3px solid #f6cb72;outline-offset:3px}button:disabled{opacity:.45;cursor:default}.small{font-size:14px}.value{font-size:24px;letter-spacing:.02em}.notice{padding:15px;border-left:3px solid #f2c46f;background:#2c2a27}a{color:#8edec7}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+</style></head><body><main>
+<div class="tag">NONFUNCTIONAL CONCEPT / REV A</div><h1>Bench token display</h1>
+<p>A tabletop illustration of token presence and a separate location display. Every input and location below is simulated.</p>
+<div class="grid"><section class="panel"><h2>Token indicator</h2><div class="status" role="status" aria-live="polite"><span class="lamp" id="lamp" aria-hidden="true"></span><strong id="status">Token absent — indicator off</strong></div><button id="token" type="button">Present simulated token</button><button id="power" type="button" aria-pressed="true">Power: on</button><p class="small">Only a visual LED. No hardware is connected.</p></section>
+<section class="panel"><h2>Location illustration</h2><div aria-live="polite"><div id="coordinates" class="value">No update received</div><p id="accuracy">Location is simulated.</p></div><p id="age">No last update</p><button id="location" type="button">Simulate location update</button><button id="clear" type="button">Clear location</button><p class="small">Example coordinates only. No location permissions requested.</p></section></div>
+<p class="notice">This is a browser mockup, not an Altium PCB, authenticated glove reader, GPS tracker, or firearm safety system. It supplies no control interface.</p>
+<p><a href="board-concept.svg">View the board concept</a> · <a href="README.txt">Read scope and review notes</a></p>
+</main><script>
+'use strict';
+const el=id=>document.getElementById(id);
+let powered=true,present=false,lastUpdate=null;
+function render(){
+el('lamp').classList.toggle('on',powered&&present);
+el('status').textContent=!powered?'Power off — indicator off':present?'Simulated token present — indicator on':'Token absent — indicator off';
+el('token').disabled=!powered;el('location').disabled=!powered;
+el('token').textContent=present?'Remove simulated token':'Present simulated token';
+el('power').textContent='Power: '+(powered?'on':'off');el('power').setAttribute('aria-pressed',String(powered));
+}
+el('token').onclick=()=>{if(powered){present=!present;render();}};
+el('power').onclick=()=>{powered=!powered;present=false;render();};
+el('location').onclick=()=>{if(!powered)return;lastUpdate=Date.now();el('coordinates').textContent='49.2827, −123.1207';el('accuracy').textContent='Illustrative uncertainty: ±10 m (not measured)';updateAge();};
+el('clear').onclick=()=>{lastUpdate=null;el('coordinates').textContent='No update received';el('accuracy').textContent='Location is simulated.';updateAge();};
+function updateAge(){el('age').textContent=lastUpdate===null?'No last update':'Last simulated update: '+Math.floor((Date.now()-lastUpdate)/1000)+' seconds ago';}
+setInterval(updateAge,1000);render();
+</script></body></html>

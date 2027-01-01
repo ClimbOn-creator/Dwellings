@@ -1,0 +1,143 @@
+SKI TRACKER RADIO CARRIER — ROUTED DRAFT A
+
+WHAT IS INCLUDED
+A 34 x 43 mm, four-copper-layer, programmatically generated KiCad PCB draft.
+It has 7 footprints, 63 pads, 33 explicit track segments, and 17 vias.
+The main module is a candidate Qorvo DWM3001C, containing BLE, UWB,
+a controller and an accelerometer. The carrier supplies power, SWD service
+connections, decoupling and an optional status LED.
+
+This is an editable routing draft, not a complete ski tracker or a board
+approved for manufacture. No Gerbers or manufacturing release are supplied.
+Native Altium / KiCad import, zone refill, ERC and DRC remain unperformed.
+There is no native schematic, iPhone application, firmware, boot-release
+sensor, GPS, cellular link, battery charger or battery regulator in this draft.
+Radio firmware and Apple accessory-protocol integration remain required.
+
+POWER INPUT — IMPORTANT
+J1 requires an external REGULATED 3.3 V supply with correct polarity.
+For first bench evaluation, use a current-limited regulated supply.
+Do not connect a raw Li-ion / Li-polymer cell (up to 4.2 V), USB 5 V,
+or an unspecified battery pack directly. Module operating supply is
+2.5–3.6 V; this carrier includes no overvoltage or reverse-polarity protection.
+The eventual interchangeable pack must include a separately designed and
+verified regulator/protection arrangement, sized for measured radio peaks
+and cold-weather behavior. Battery runtime has not been calculated.
+
+J1 wire holes, 2.54 mm pitch, 1.0 mm drill:
+  1 = regulated +3.3 V
+  2 = GND
+These are plated wire holes, not a qualified waterproof pack connector.
+
+J2 service holes, 2.00 mm pitch, 0.70 mm drill:
+  1 = GND
+  2 = SWDCLK
+  3 = SWDIO
+  4 = +3V3_REG reference (do not back-power from debugger)
+  5 = nRESET
+This is a custom pinout, not a standard ARM/SWD cable connector.
+Configure nRF reset-pin behavior as required by the selected firmware.
+
+LAYERS
+  L1 / F.Cu:    components, 0.50 mm main power, 0.30 mm reference branch,
+               0.20 mm signals, 0.25 mm local GND stubs, intended GND fill.
+  L2 / In1.Cu: intended continuous GND below the antenna exclusion.
+  L3 / In2.Cu: intended additional GND below the antenna exclusion.
+  L4 / B.Cu:   reset routing and intended GND fill.
+
+Four copper layers and 1.60 mm nominal total board thickness are specified.
+Dielectric thicknesses and copper weights are NOT specified or approved.
+The fabricator must propose the actual symmetric stackup for review.
+No controlled-impedance carrier RF traces are routed: antennas/RF are
+integrated on U1. Ground shading in previews is not a calculated zone fill.
+
+PRELIMINARY RULES
+  Copper clearance: 0.20 mm
+  Minimum signal width: 0.20 mm
+  Vias: 0.60 mm pad / 0.30 mm drill, through all copper layers
+  Copper-to-board-edge: 0.50 mm
+These require confirmation with the chosen fabricator and Altium rules.
+Refill zones and check thermal connections, isolated copper, mask webs,
+paste apertures and all unconnected pads in the target CAD tool.
+
+ANTENNA / MECHANICAL INTEGRATION
+No carrier copper, pads or vias above y=13.35 mm on any copper layer.
+The module's antenna region is intentionally included in that exclusion.
+The module body extends approximately from x=7.50..26.63, y=3.90..31.00 mm.
+The keepout must continue into the surrounding enclosure. Manufacturer
+guidance calls for metal-free space around the antenna, including at least
+10 mm on either side. Do not place the battery, binding metal or mounting
+hardware in that space. Board size alone does not establish RF performance.
+No mounting holes are supplied; enclosure retention/strain relief is open.
+Do not drill, modify or constrain a binding's release mechanism to install it.
+An external pod is the bench/prototype integration assumption.
+
+FOOTPRINT PROVENANCE AND SELECTION STATUS
+U1 pad centers, sizes and numbering were extracted from Qorvo's publicly
+shared Altium DWM3001C library, and converted with Y-axis inversion.
+All 48 SMD pads were recovered. The archived source library is not bundled.
+Source geometry is in ../module-pad-geometry.json.
+The manufacturer library uses 2.54 x 0.75 mm pads. Reconcile its geometry,
+mask/paste apertures and current package revision against the current
+datasheet and your assembler before use. Extraction is not footprint approval.
+
+C1/C2/R1/D1 use nominal generic imperial 0603 / 0805 land patterns.
+Exact manufacturer part numbers are not selected. Confirm capacitance under
+DC bias, temperature grade, LED pin polarity, physical fit and apertures.
+J1/J2 are deliberately custom wire/service pads with no connector body.
+Do not purchase or assemble from BOM.csv without completing these selections.
+
+OPEN IN ALTIUM
+1. Install Altium's KiCad Importer extension if it is absent.
+2. Use File > Import Wizard > KiCad Design Files.
+3. Select ski_tracker_revA.kicad_pcb and map the four copper layers above.
+4. Save the imported board in a new Altium PCB project.
+5. Review the import log, embedded footprints, nets, layer mapping and keepout.
+6. Recreate/check design rules, rebuild the native schematic from
+   connectivity.xml, link it to the PCB, and reconcile every pin/net.
+7. Repour ground polygons and run native ERC/DRC. Confirm ground continuity.
+8. Resolve all errors and perform mechanical/RF/power review before fabrication.
+The import sequence is documented by Altium, but this specific generated file
+has not been opened in Altium. Not all rules/keepouts necessarily translate.
+
+FILES
+  ski_tracker_revA.kicad_pcb — editable CAD routing draft, not native PcbDoc.
+  connectivity.xml          — logical pin-to-net review table (XML netlist).
+  design.json               — source geometry/connectivity for this draft.
+  BOM.csv                   — provisional component requirements.
+  L1..L4 SVGs               — individual layer previews, all viewed from top.
+  layers-overview.png       — visual overview, not an EDA rendering.
+  validation.json          — limited custom verification and remaining checks.
+  ../build_board.py        — deterministic generator, Python standard library.
+
+VERIFICATION PERFORMED
+The S-expression text parses, and expected primitive counts were checked.
+Custom checks cover explicit pad/track/via clearances, antenna exclusion,
+edge margins, and logical track connectivity. Internal ground connectivity
+assumes the intended GND zones are filled. These checks cannot establish
+native CAD validity, solderability, RF performance or functioning hardware.
+
+PRODUCT REQUIREMENTS STILL OPEN
+- Exact boot/glove separation sensing versus phone link-loss alerts.
+- Sealed removable pack, regulator, protection, temperature and runtime.
+- Antenna integration beside binding metal and under snow.
+- Apple-compatible accessory firmware and iPhone capability fallback.
+- Background notifications and missed-alert behavior.
+- Separate pole-grip enclosure and its own validated board geometry.
+- Whether remote tracking beyond local radio range is needed.
+This board supplies local BLE/UWB hardware only. No Find My network support
+or snow-search distance/accuracy is promised.
+
+SOURCES
+Candidate module and current manufacturer document links:
+https://www.qorvo.com/products/p/DWM3001C
+Manufacturer Altium library attachment and context:
+https://forum.qorvo.com/t/dwm3001c-symbol-and-footprint/13012
+Manufacturer-authored datasheet Rev B used for pinout/layout cross-check:
+https://download.mikroe.com/documents/datasheets/DWM3001C_datasheet.pdf
+Current Rev F manufacturer download returned an HTTP 429 rate limit here;
+verify the latest document before approving a physical build.
+Apple accessory compatibility requirements:
+https://developer.apple.com/nearby-interaction/
+Altium KiCad import documentation:
+https://www.altium.com/documentation/altium-designer/design-tools-interfacing/kicad-import

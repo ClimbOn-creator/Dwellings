@@ -11,6 +11,87 @@ void main() {
   tearDown(() => SiteContentService.editing.value = false);
 
   testWidgets(
+    'learning exclusion follows navigation and restores main-page editing',
+    (tester) async {
+      SiteContentService.editing.value = true;
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigator,
+          navigatorObservers: [siteEditorRouteObserver],
+          home: const Scaffold(
+            body: SiteText(
+              'Main page',
+              contentKey: 'copy.test.main',
+              literal: true,
+            ),
+          ),
+        ),
+      );
+      navigator.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => SiteEditorReadOnly(
+            child: Scaffold(
+              body: Column(
+                children: [
+                  const SiteText(
+                    'Learning copy',
+                    contentKey: 'copy.test.learning',
+                    literal: true,
+                  ),
+                  SiteImage(
+                    contentKey: 'image.test.learning',
+                    original: Image.asset(
+                      'assets/brand/pact-logo-dark.png',
+                      width: 100,
+                      height: 60,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(SiteEditorOverlayGate.hidden.value, isTrue);
+      await tester.tap(find.text('Learning copy'));
+      await tester.tap(find.byType(SiteImage));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+
+      // A public page pushed over Learning must regain its editor immediately.
+      navigator.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(
+            body: SiteText(
+              'About page',
+              contentKey: 'copy.test.about',
+              literal: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(SiteEditorOverlayGate.hidden.value, isFalse);
+      await tester.tap(find.text('About page'));
+      await tester.pumpAndSettle();
+      expect(find.text('Selected text'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      navigator.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(SiteEditorOverlayGate.hidden.value, isTrue);
+      navigator.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(SiteEditorOverlayGate.hidden.value, isFalse);
+      await tester.tap(find.text('Main page'));
+      await tester.pumpAndSettle();
+      expect(find.text('Selected text'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'normal controls work; edit mode selects text without navigating',
     (tester) async {
       var navigations = 0;

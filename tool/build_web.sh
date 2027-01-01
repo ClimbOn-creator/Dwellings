@@ -24,6 +24,33 @@ for pact_bundle_file in index.html flutter_bootstrap.js main.dart.js; do
     exit 1
   fi
 done
+node --input-type=module - "$pact_web_output" <<'NODE'
+import {createHash} from 'node:crypto';
+import {readFileSync, writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+
+const directory = process.argv[2];
+const version = (data) => createHash('sha256').update(data).digest('hex').slice(0, 16);
+const appVersion = version(readFileSync(join(directory, 'main.dart.js')));
+const bootstrapPath = join(directory, 'flutter_bootstrap.js');
+const bootstrap = readFileSync(bootstrapPath, 'utf8');
+const appPath = '"mainJsPath":"main.dart.js"';
+const updatedBootstrap = bootstrap.replaceAll(
+  appPath,
+  `"mainJsPath":"main.dart.js?v=${appVersion}"`,
+);
+const indexPath = join(directory, 'index.html');
+const index = readFileSync(indexPath, 'utf8');
+const updatedIndex = index.replace(
+  'src="flutter_bootstrap.js"',
+  `src="flutter_bootstrap.js?v=${version(updatedBootstrap)}"`,
+);
+if (bootstrap === updatedBootstrap || index === updatedIndex) {
+  throw new Error('Could not version the Flutter startup scripts.');
+}
+writeFileSync(bootstrapPath, updatedBootstrap);
+writeFileSync(indexPath, updatedIndex);
+NODE
 node tool/verify_edge_runtime.mjs "$pact_web_output"
 pact_dist_stage=$(mktemp -d ./.pact-dist-stage.XXXXXX)
 cp -R "$pact_web_output/." "$pact_dist_stage/"

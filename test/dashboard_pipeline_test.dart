@@ -85,7 +85,7 @@ void main() {
         },
       );
     }
-    testWidgets('Learning Documents retains the guides at $width', (
+    testWidgets('Retired Learning Documents opens Home at $width', (
       tester,
     ) async {
       tester.view.physicalSize = Size(width, 1000);
@@ -94,7 +94,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         MaterialApp(
-          home: LearningDashboardPage(
+          home: LearningDashboardWorkspace(
             initialView: LearningView.room,
             loadSeminars: () async => [],
           ),
@@ -102,7 +102,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(Scaffold), findsOneWidget);
-      expect(find.text('Documents'), findsWidgets);
+      expect(find.text('Documents'), findsNothing);
+      expect(find.text('What do you want to learn?'), findsOneWidget);
       expect(find.text('Add a deal you found online'), findsNothing);
       expect(find.text('Your pipeline'), findsNothing);
       expect(find.text('No deals here yet'), findsNothing);

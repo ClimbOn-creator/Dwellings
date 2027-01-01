@@ -22,7 +22,7 @@ class CompanyDataReport {
 
   String toCsv() {
     final lines = <List<Object?>>[
-      ['Pact company data', data['generated_at']],
+      ['Pactus company data', data['generated_at']],
       ['Selected period (days)', data['days']],
       ['Section', 'Label', 'Count', 'Database bytes'],
       for (final entry in totals.entries)

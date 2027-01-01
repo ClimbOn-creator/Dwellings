@@ -1,0 +1,21 @@
+{
+  "scope": "Custom checks of explicit copper geometry and connectivity; not EDA DRC",
+  "clearance_mm": 0.2,
+  "module_pads": 48,
+  "total_pads": 63,
+  "segments": 33,
+  "vias": 17,
+  "failures": [],
+  "ground_connectivity": "Assumes filled intended internal GND zones",
+  "unperformed": [
+    "Native EDA parsing",
+    "Altium import",
+    "Zone refill",
+    "CAD DRC/ERC",
+    "Fabricator stackup review",
+    "Hardware and RF tests"
+  ],
+  "text_syntax": "S-expression parser passed; not a native EDA parser",
+  "cross_file_net_check": "25 connected pads match XML netlist",
+  "svg_structure": "All four layer SVGs parsed"
+}

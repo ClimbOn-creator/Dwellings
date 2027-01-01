@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720" role="img" aria-labelledby="title desc">
+<title id="title">Tabletop token display — nonfunctional concept</title>
+<desc id="desc">Illustrative desktop board with status indicator and separate simulated location display. No electrical design.</desc>
+<rect width="1100" height="720" fill="#101b29"/>
+<g font-family="Arial,sans-serif" fill="#edf3fa">
+<text x="60" y="66" font-size="29" font-weight="bold">BENCH TOKEN DISPLAY</text>
+<text x="60" y="98" font-size="16" fill="#a9bacb">Concept Rev A · visual reference only · no firearm interface</text>
+<rect x="60" y="145" width="700" height="490" rx="25" fill="#174c48" stroke="#69b9a3" stroke-width="3"/>
+<text x="92" y="190" font-size="20" font-weight="bold">TABLETOP DEMONSTRATOR</text>
+<text x="92" y="220" font-size="15" fill="#bbded4">Illustrative outline: 100 × 70 mm</text>
+<rect x="92" y="253" width="365" height="185" rx="12" fill="#102b30"/>
+<text x="115" y="289" font-size="19">STATUS DISPLAY</text>
+<circle cx="128" cy="334" r="12" fill="#55de9d"/>
+<text x="156" y="341" font-size="18">SIMULATED TOKEN PRESENT</text>
+<text x="115" y="405" font-size="15" fill="#b3cbc7">Indicator only · no control output</text>
+<rect x="479" y="253" width="247" height="185" rx="12" fill="#102b30"/>
+<text x="499" y="289" font-size="19">LOCATION DISPLAY</text>
+<text x="499" y="329" font-size="16">Illustrative position</text>
+<text x="499" y="363" font-size="16">Update age + uncertainty</text>
+<text x="499" y="404" font-size="15" fill="#b3cbc7">Independent simulation</text>
+<rect x="92" y="465" width="634" height="130" rx="12" fill="#102b30"/>
+<text x="115" y="501" font-size="19">DESKTOP SIMULATION CONTROLS</text>
+<text x="115" y="537" font-size="17">Present / remove token · Power · Location update</text>
+<text x="115" y="571" font-size="15" fill="#b3cbc7">No circuitry, antenna design, or functional connectors shown</text>
+<rect x="810" y="180" width="230" height="195" rx="28" fill="#29394c" stroke="#93a8c0" stroke-width="2"/>
+<text x="836" y="227" font-size="20" font-weight="bold">WEARABLE TOKEN</text>
+<rect x="872" y="251" width="105" height="60" rx="17" fill="#5b75a0"/>
+<text x="835" y="348" font-size="16">Passive patch illustration</text>
+<text x="811" y="426" font-size="17" fill="#b8c7d8">Presentation simulated</text>
+<text x="811" y="453" font-size="17" fill="#b8c7d8">in the browser demo.</text>
+<text x="811" y="510" font-size="16" fill="#b8c7d8">Not to scale.</text>
+<text x="60" y="684" font-size="16" fill="#a9bacb">NOT A PCB LAYOUT · NOT FOR FABRICATION · NO AUTHENTICATION OR SAFETY CLAIM</text>
+</g></svg>

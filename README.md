@@ -1,4 +1,6 @@
-# DwellingIQ Flutter MVP
+Pactus production setup: [pactus.ca launch checklist](docs/pactus-launch-setup.md). Existing project names and data identifiers remain unchanged.
+
+# Pactus Flutter app
 
 DwellingIQ converts the Housing Moneyball workbook into an explainable, cross-platform Flutter application for homebuyers and property investors.
 
@@ -130,7 +132,7 @@ DwellingIQ is a research and decision-support tool, not financial, mortgage, leg
 
 ## Visual page editor
 
-Verified `rw0882308@gmail.com` and `dfisch5@gmail.com` accounts can use **Edit this page** on every route, including the public pages, buyer tools, property pages and member screens. Click an outlined text block or image, choose **Edit**, then **Save**. Switch to **Done editing** to follow links and use ordinary controls. Content Studio now opens this visual workflow.
+Verified `rw0882308@gmail.com` and `dfisch5@gmail.com` accounts can use **Edit this page** on the main pages, including Home, About us, the public Dashboard showcase and Member overview. The Learning dashboard and its tools are excluded from the visual editor. Daniela’s account also has a database restriction on Learning-specific content slots. Click an outlined text block or image, choose **Edit**, then **Save**. Switch to **Done editing** to follow links and use ordinary controls. Content Studio now opens this visual workflow.
 
 - Changes are published in Supabase and load on other devices, including a refresh every 30 seconds for open pages.
 - Text edits support complete rewrites and line breaks. Live-value sentences expose placeholders rather than copying account data into public content. Empty text stays selectable in editing mode.
@@ -242,3 +244,43 @@ The Learning Dashboard includes a visible Deal comparison quiz tab (`?module=lea
 Pipeline is a dedicated Buyer dashboard view and a Learning dashboard tab (`?module=buyer-pipeline` and `?module=learning-pipeline`). Both reuse the same private deal loader, stage columns, search and deal cards; the embedded learning view has no nested page header or scroll view. The landing Learn button uses clearer Arial typography and the Start my path header action is removed; saved copy records remain intact.
 
 Member dashboard entry points now show the membership pricing page first, with a separate Continue to Member dashboard action. The landing page shares the same permanent plan title, description and price slots. Membership is $149 CAD per month. Buyer, Seller and Learning dashboards remain free. New professional applications offer the single Professional membership; existing tier records are retained. Personal consulting is available in every role menu and from the landing page. Consulting photos retain their permanent image keys and parallax settings while using larger frames, wider columns and closer spacing.
+
+## About us animated redesign
+
+The public **About us** navigation and footer links open the redesigned page at `?module=about-us`. The previous `?module=design-preview` link remains compatible. White backgrounds, forest-green type and the Home/Dashboards pastel accents retain the approved spacing, herringbone opening, text reveals, parallax, hover effects and smooth section jumps. The seven section links are Purpose, Our story, Team, Water conservation, Our approach, Community and What’s next. The desktop index follows native scrolling. Motion is always on for visitors, with no pause, play or replay controls; inline editing holds content steady for selection.
+
+Existing `about.story.*` purpose/pledge/team copy and `image.about.team.0` through `.2`, `image.about.river`, `image.about.workshop` and `image.about.watershed` slots carry through. The original About introduction and approach details keep their `footer.page.approach.*` IDs. Earlier `preview.*` and `image.design-preview.project.*` IDs remain permanent; retired records and their saved values remain recoverable. Published owner overrides always win over bundled defaults. The 1% water-conservation statement is the owner’s pledge, not a claim of donations already made. Existing illustrative photographs and portrait placeholders are not represented as verified staff photography. Pika remains hidden under the shared public-page policy.
+
+## Retired X2 homepage candidate
+
+X2 has been removed from public navigation and routing. Its permanent `x2.*`, `navigation.organizer.x2` and `image.x2.*` content IDs and published records remain reserved and recoverable.
+
+## Learning Home
+
+The Learning sidebar uses the mint, blue, lilac and coral brand gradient, matching the three Home topic buttons. Its black bold navigation rows spread evenly across the available height and scroll on short screens. Only the `dashboard.header.learning` title is mounted; the retired `learning.nav.workspace` copy record remains recoverable. Public navigation pills use equal-width tabs and equal-width dropdown columns with matching insets.
+
+The Learning workspace opens on **Home**, before **First steps**. Home fills the workspace with an animated question and Buying a Business, Succession and Transfer pill choices. Choosing a track opens Discover and changes the seven teaching stages: Discover, Prepare, Search and screen, Evaluate, Validate, Acquire, then Manage and grow. Navigation starts with Home and ends with Resources. The gap between the Home question and the topic buttons is 240 logical pixels, doubled from 120. The retired First steps desk is saved in [archive/learning-first-steps](archive/learning-first-steps/README.md); its reusable components, saved content IDs and media remain recoverable. The chosen track survives navigation and is remembered on the same browser. Each track and section has independent permanent `learning.track.<track>.<section>.*` published copy slots. The retired welcome card’s content IDs remain reserved. Pika is disabled throughout Learning under the shared visibility policy; Buyer, Seller and Member availability is unchanged.
+
+## Consultant booking — free introduction and deferred paid follow-ups
+
+The consulting page uses a private, verified-account booking gate. One free 30-minute introduction is reserved atomically per Pact client/verified email. Staff record attendance explicitly; completion unlocks eligibility for future paid follow-ups. Existing appointments can be imported from Cal by staff so prior free sessions count. Published owner copy and media are preserved.
+
+Follow-ups are **one hour in CAD**, with the **price unset and Stripe/payment collection disabled** at the owner's request. No Stripe account or bank information is needed for this preparation phase.
+
+Apply `supabase/migrations/20261223210148_consultation_entitlements.sql` and configure the Cal.com approval settings and server variables in [the booking setup guide](docs/consultant-booking-plan.md). **Live gated booking remains inactive until Cal's mandatory confirmation setting, server credentials and enable flag are configured and tested.** The public Advisory chat button now opens the owner-approved Cal.com event directly, as requested. That handoff uses the hosted event’s availability and confirmation rules; it does not call the private entitlement-booking API. Existing ledger records and API safeguards remain intact.
+
+Run server tests with `node --test test/consultation_api_test.mjs`. Run `test/sql/consultation_entitlements_test.sql` inside a transaction after the migration and roll it back; it verifies duplicate blocking, repeated-email protection, cancellations, staff completion, terminal-state protection, historical imports, reschedules and no-shows without retaining fixture data. The guide records the remaining real-account acceptance checks and later Stripe activation steps.
+
+## Public webinars
+
+Help > Webinars presents the six-times-a-year **free** webinar series with live completed-webinar and unique-attendee totals, the next scheduled date and one join button opening a dialog. Scheduled events support private name/email/optional-phone registration, confirmation and joining emails, owner contact notifications and cancellation. Without a date, the dialog offers webinar updates rather than a seat reservation. Attendance must be recorded by authorized staff; signups do not increase the attendee tally. The paid multi-day programme and Stripe checkout are not included on this free page.
+
+Signed-in Pact administrators can use **Manage webinars · admin** on the public page or `/?module=webinar-admin` to create sessions, schedule dates, view private registrations and mark actual attendance. Completed sessions and unique recorded attendees feed the live totals.
+
+See [webinar setup](docs/webinar-setup.md) for the private migration, server email configuration, live acceptance checks, schedule administration and attendance recording. The sender inbox and first event details are deferred at the owner’s request. Signup remains inactive until its server configuration is ready; editable public copy stays under permanent `webinars.public.*` IDs and contact information never enters the copy store.
+
+### Learning lessons and private profiles
+
+The Learning workspace now supports scrolling stage navigation with expandable lesson subsections, a shared lesson/reflection template, and account-linked private answers. Buying → Discover groups individual question screens into six sections. Each question opens its section’s article on the right, and the profile summary lets users review and edit saved answers. The original ten article slots and nine canonical profile question IDs remain intact. Other stages have overview/reflection scaffolds ready for their own reviewed content.
+
+See [the Learning authoring template](docs/learning-section-authoring-template.md) for lesson structure, permanent copy/question IDs, signal mapping and matching boundaries. Apply `supabase/migrations/20261229184652_private_learning_profile_responses.sql` to any new environment before enabling answer saves. Personalization starts off, progress is separate from preferences, and live deal/professional ranking is not enabled by this change. Private answers must never be published in `site_content` or a member profile.

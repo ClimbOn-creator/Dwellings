@@ -1,4 +1,4 @@
-// Pact serves JavaScript at the edge, not PHP. This rejects obsolete PHP/CGI
+// Pactus serves JavaScript at the edge, not PHP. This rejects obsolete PHP/CGI
 // entry-point probes; it is NOT a PHP2Shell runtime patch or a general WAF.
 export function unsupportedRuntimePath(pathname) {
   let path = pathname;

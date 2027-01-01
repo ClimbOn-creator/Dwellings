@@ -91,7 +91,8 @@ class SiteBackground extends StatelessWidget {
           container,
           ValueListenableBuilder<bool>(
             valueListenable: SiteContentService.editing,
-            builder: (context, editing, _) => editing
+            builder: (context, editing, _) =>
+                editing && !SiteEditorReadOnly.of(context)
                 ? Positioned(
                     top: 8,
                     left: 8,

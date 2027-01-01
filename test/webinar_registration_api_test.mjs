@@ -1,0 +1,23 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {onRequestPost as signup} from '../functions/api/webinar-signup.js';
+import {onRequestGet as confirmGet,onRequestPost as confirm} from '../functions/api/webinar/registration-confirm.js';
+import {onRequestGet as cancelGet,onRequestPost as cancel} from '../functions/api/webinar/registration-cancel.js';
+const env={WEBINAR_SIGNUP_ENABLED:'true',SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'server',RESEND_API_KEY:'email-secret',WEBINAR_FROM_EMAIL:'Pactus <events@pact.test>',WEBINAR_TOKEN_SECRET:'x'.repeat(40),WEBINAR_PUBLIC_ORIGIN:'https://pact.test',WEBINAR_ADMIN_EMAIL:'owner@pact.test'};
+const token='a'.repeat(64),id='11111111-1111-4111-8111-111111111111';
+const post=body=>new Request('https://pact.test/api/webinar-signup',{method:'POST',headers:{origin:'https://pact.test','cf-connecting-ip':'192.0.2.1'},body:JSON.stringify(body)});
+const action=()=>new Request('https://pact.test/api/webinar/registration-confirm',{method:'POST',headers:{origin:'https://pact.test'},body:new URLSearchParams({token})});
+const j=(body,status=200)=>Response.json(body,{status});
+async function mocked(fetcher,run){const old=globalThis.fetch;globalThis.fetch=fetcher;try{await run();}finally{globalThis.fetch=old;}}
+test('dated registration does not add the attendee to the updates list or expose a join link',async()=>{
+ const calls=[];await mocked(async(url,opts)=>{calls.push(String(url));if(String(url).includes('pact_request_webinar_registration')){const body=JSON.parse(opts.body);assert.equal(body.p_webinar,id);return j({send:true,id,title:'Webinar',starts_at:'2030-01-01T18:00:00Z',timezone:'UTC'});}const mail=JSON.parse(opts.body);assert(mail.text.includes('/registration-confirm?token='));assert(!mail.text.includes('secret-meeting'));return j({});},async()=>{const r=await signup({request:post({name:'Alex',email:'alex@example.test',phone:'',consent:true,webinar_id:id}),env});assert.equal(r.status,202);assert.deepEqual(await r.json(),{status:'check_email'});});assert(!calls.some(c=>c.includes('pact_request_webinar_updates')));
+});
+test('confirmation/cancellation GETs never mutate registration',async()=>{await mocked(()=>{throw Error('GET mutation');},async()=>{for(const get of [confirmGet,cancelGet])assert.equal(get({request:new Request('https://pact.test/api/webinar/registration-confirm?token='+token)}).status,200);});});
+const lead={ok:true,id,name:'Alex',email:'alex@example.test',phone:'',title:'Fixture webinar',starts_at:'2030-01-01T18:00:00Z',timezone:'UTC',join_url:'https://meeting.test/private',cancel_token:token,receipt_pending:true,owner_pending:true};
+test('joining email and owner contact notice follow confirmation and are stamped separately',async()=>{
+ const actions=[];await mocked(async(url,opts)=>{if(String(url).includes('pact_confirm')){actions.push('confirm');return j(lead);}if(String(url).includes('resend')){const msg=JSON.parse(opts.body);actions.push(msg.to[0]===lead.email?'attendee':'owner');if(msg.to[0]===lead.email){assert(msg.text.includes(lead.join_url));assert(msg.text.includes('/registration-cancel?token='));}else assert(msg.text.includes('attendance has not been recorded'));return j({});}actions.push(JSON.parse(opts.body).p_kind);return j(null);},async()=>assert.equal((await confirm({request:action(),env})).status,200));assert.deepEqual(actions,['confirm','attendee','receipt','owner','owner']);
+});
+test('repeat confirmation does not resend already acknowledged emails',async()=>{let mails=0;await mocked(async url=>{if(String(url).includes('resend'))mails++;return j({...lead,receipt_pending:false,owner_pending:false});},async()=>assert.equal((await confirm({request:action(),env})).status,200));assert.equal(mails,0);});
+test('delivery failure keeps the confirmed record and offers receipt retry',async()=>{let stamped=false;await mocked(async(url)=>{if(String(url).includes('pact_confirm'))return j(lead);if(String(url).includes('resend'))return j({},500);stamped=true;return j(null);},async()=>{const r=await confirm({request:action(),env});assert.equal(r.status,503);assert((await r.text()).includes('registration is confirmed'));});assert(!stamped);});
+test('cancellation remains available when new signups are paused',async()=>{await mocked(async()=>j(true),async()=>assert.equal((await cancel({request:action(),env:{...env,WEBINAR_SIGNUP_ENABLED:'false'}})).status,200));});
+
+test('registration confirmation remains available when new signups are paused',async()=>{await mocked(async()=>j({...lead,receipt_pending:false,owner_pending:false}),async()=>assert.equal((await confirm({request:action(),env:{...env,WEBINAR_SIGNUP_ENABLED:'false'}})).status,200));});

@@ -1,3 +1,4 @@
+import 'my_learning_profile_page.dart';
 import '../widgets/dashboard_coming_soon.dart';
 import '../widgets/member_roi_dashboard.dart';
 import '../widgets/pact_profile_panel.dart';
@@ -934,7 +935,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
           _dashboardNavItem(
             MemberDashboardView.roi,
             Icons.insights_outlined,
-            'Return on Pact',
+            'Return on Pactus',
           ),
           _dashboardNavItem(
             MemberDashboardView.profile,
@@ -1089,7 +1090,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
         SiteText(
           contentKey: 'copy.member_deal_marketplace_page.m7',
           literal: true,
-          'Open an Pact-reviewed deal and make one concise, relevant introduction. The buyer remains anonymous unless they choose to connect.',
+          'Open a Pactus-reviewed deal and make one concise, relevant introduction. The buyer remains anonymous unless they choose to connect.',
           textAlign: TextAlign.center,
           style: TextStyle(color: _muted, fontSize: 12, height: 1.5),
         ),
@@ -1653,7 +1654,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
         );
     if (referral == null || !mounted) return;
     if (deal.isPreview) {
-      _message('Referrals become available on live Pact-reviewed deals.');
+      _message('Referrals become available on live Pactus-reviewed deals.');
       return;
     }
     try {
@@ -1872,7 +1873,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
       _viewChip(MemberDashboardView.dealResponses, 'MY DEAL RESPONSES'),
       _viewChip(MemberDashboardView.messages, 'MESSAGES'),
       _viewChip(MemberDashboardView.profile, 'PROFILE'),
-      _viewChip(MemberDashboardView.roi, 'RETURN ON PACT'),
+      _viewChip(MemberDashboardView.roi, 'RETURN ON PACTUS'),
     ],
   );
 
@@ -1936,7 +1937,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
       return _AccessState(
         title: 'Your private member workspace',
         message:
-            'Sign in to open this area. Recommendations, saved deals, buyer responses, and professional-profile information are tied only to your Pact account.',
+            'Sign in to open this area. Recommendations, saved deals, buyer responses, and professional-profile information are tied only to your Pactus account.',
         action: 'SIGN IN',
         onTap: () async {
           if (await _ensureSignedIn() && mounted) setState(_reload);
@@ -2112,7 +2113,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
                   const SiteText(
                     contentKey: 'copy.member_deal_marketplace_page.17',
                     literal: true,
-                    'ANONYMOUS ACQUISITION BRIEF · PACT REVIEWED',
+                    'ANONYMOUS ACQUISITION BRIEF · PACTUS REVIEWED',
                     style: TextStyle(
                       color: _green,
                       fontSize: 9,
@@ -2191,7 +2192,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
               const SiteText(
                 contentKey: 'copy.member_deal_marketplace_page.19',
                 literal: true,
-                'Pact removes the company name, exact address, buyer identity, contact details, and other identifying information before members can view this brief.',
+                'Pactus removes the company name, exact address, buyer identity, contact details, and other identifying information before members can view this brief.',
                 style: TextStyle(color: _muted, height: 1.5),
               ),
             ],
@@ -2324,7 +2325,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
           Icons.groups_2_outlined,
           'Support requested by the buyer',
           deal.supportNeeded.isEmpty
-              ? 'Pact has not assigned professional requirements yet.'
+              ? 'Pactus has not assigned professional requirements yet.'
               : deal.supportNeeded.join(' · '),
         ),
         const SizedBox(height: 18),
@@ -2402,7 +2403,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
           _studioHeading(
             'PERSONALIZED DISCOVERY',
             'Recommended for you',
-            'Pact ranks reviewed opportunities against your services, regions, and deal-size preferences.',
+            'Pactus ranks reviewed opportunities against your services, regions, and deal-size preferences.',
           ),
           FutureBuilder<bool>(
             future: _creatorAccess,
@@ -2535,7 +2536,10 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
   );
 
   Widget _profilePanel() => PactProfilePanel(
-    desktopLayout: true,
+    personalWorkspace: true,
+    learningProfile: BackendService.hasGoogleAccount
+        ? const LearningReportsLibrary(embedded: true)
+        : null,
     actions: [
       ListTile(
         leading: const Icon(Icons.manage_accounts_outlined),
@@ -2568,7 +2572,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _studioHeading(
-            'MY PACT PROFILE',
+            'MY PACTUS PROFILE',
             provider == null ? 'Your profile' : 'Welcome, ${provider.name}',
             'Manage your private account and the professional identity connected to it. Only verified directory fields are shown to other members.',
           ),
@@ -2606,7 +2610,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
                         SiteText(
                           contentKey: 'copy.member_deal_marketplace_page.m35',
                           literal: false,
-                          provider?.name ?? 'Pact member',
+                          provider?.name ?? 'Pactus member',
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
@@ -2636,7 +2640,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
             _studioPanel(
               Icons.badge_outlined,
               'Create your professional profile',
-              'Add the public professional details that will appear in the directory. Pact links the profile to this signed-in account and reviews it before publication.',
+              'Add the public professional details that will appear in the directory. Pactus links the profile to this signed-in account and reviews it before publication.',
               action: 'CREATE PROFESSIONAL PROFILE',
               onTap: _openProfessionalOnboarding,
             )
@@ -2935,7 +2939,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
         return const _AccessState(
           title: 'No opportunities yet',
           message:
-              'Approved opportunities will appear here after Pact completes its evaluation and privacy review.',
+              'Approved opportunities will appear here after Pactus completes its evaluation and privacy review.',
         );
       }
       final query = _dealQuery.trim().toLowerCase();
@@ -2991,7 +2995,7 @@ class _MemberDealMarketplacePageState extends State<MemberDealMarketplacePage> {
           const SiteText(
             contentKey: 'copy.member_deal_marketplace_page.28',
             literal: true,
-            'Current-month opportunities and highly viewed listings, prepared anonymously by Pact.',
+            'Current-month opportunities and highly viewed listings, prepared anonymously by Pactus.',
             style: TextStyle(color: _muted),
           ),
           const SizedBox(height: 16),
@@ -3746,7 +3750,7 @@ class _DealPost extends StatelessWidget {
                       SiteText(
                         contentKey: 'copy.member_deal_marketplace_page.m59',
                         literal: true,
-                        'Identity protected · Pact reviewed',
+                        'Identity protected · Pactus reviewed',
                         style: TextStyle(color: _muted, fontSize: 12),
                       ),
                     ],
@@ -4059,7 +4063,7 @@ class _PitchDialogState extends State<_PitchDialog> {
               title: const SiteText(
                 contentKey: 'copy.member_deal_marketplace_page.39',
                 literal: true,
-                'I will not ask Pact to reveal the buyer. The buyer decides whether to share contact details.',
+                'I will not ask Pactus to reveal the buyer. The buyer decides whether to share contact details.',
                 style: TextStyle(fontSize: 12, height: 1.4),
               ),
               controlAffinity: ListTileControlAffinity.leading,
@@ -4288,7 +4292,7 @@ class _MatchSettingsDialogState extends State<_MatchSettingsDialog> {
             const SiteText(
               contentKey: 'copy.member_deal_marketplace_page.45',
               literal: true,
-              'Pact uses these preferences to rank and filter anonymous opportunities. They are never shown to buyers.',
+              'Pactus uses these preferences to rank and filter anonymous opportunities. They are never shown to buyers.',
               style: TextStyle(color: _muted, height: 1.45),
             ),
             const SizedBox(height: 18),
@@ -4330,7 +4334,7 @@ class _MatchSettingsDialogState extends State<_MatchSettingsDialog> {
               templateValues: {'value1': '${minimumScore.round()}'},
               contentKey: 'copy.member_deal_marketplace_page.m75',
               literal: false,
-              "Minimum Pact score · {{value1}}",
+              "Minimum Pactus score · {{value1}}",
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             Slider(
@@ -5506,7 +5510,7 @@ class _AnonymousDealDialogState extends State<_AnonymousDealDialog> {
     );
     _summary = TextEditingController(
       text:
-          'An established $industry business in $region is available for acquisition. Pact is preparing this opportunity for private member review and further diligence.',
+          'An established $industry business in $region is available for acquisition. Pactus is preparing this opportunity for private member review and further diligence.',
     );
   }
 
@@ -5669,7 +5673,7 @@ class _AccessState extends StatelessWidget {
 
 String _friendlyError(Object error) {
   final text = error.toString().replaceFirst('Exception: ', '');
-  if (text.contains('verified Pact member') ||
+  if (text.contains('verified Pactus member') ||
       text.contains('Verified member access required')) {
     return 'A verified, active professional membership is required to browse and pitch opportunities.';
   }

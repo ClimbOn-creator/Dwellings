@@ -1,0 +1,46 @@
+-- Run inside a transaction after the migration; all fixture data is rolled back.
+set local role service_role;
+do $$
+declare client uuid := gen_random_uuid(); email text := gen_random_uuid()::text || '@consultation.test'; sid uuid; blocked boolean;
+begin
+ sid := public.pact_reserve_introduction(client,email,now()+interval '1 day');
+ if (public.pact_consultation_status(client,email)->>'state') <> 'reserved' then raise exception 'Credit not reserved'; end if;
+ blocked := false;
+ begin perform public.pact_reserve_introduction(client,email,now()+interval '2 days'); exception when others then blocked := true; end;
+ if not blocked then raise exception 'Duplicate booking allowed'; end if;
+ blocked := false;
+ begin perform public.pact_reserve_introduction(gen_random_uuid(),upper(email),now()+interval '2 days'); exception when others then blocked := true; end;
+ if not blocked then raise exception 'Duplicate email allowed'; end if;
+ perform public.pact_record_consultation(sid,'confirmed','test-'||sid::text,now()-interval '2 hours');
+ blocked := false;
+ begin perform public.pact_record_consultation(sid,'completed','test-'||sid::text); exception when others then blocked := true; end;
+ if not blocked then raise exception 'Attendance accepted without staff'; end if;
+ perform public.pact_record_consultation(sid,'completed','test-'||sid::text,null,gen_random_uuid());
+ perform public.pact_record_consultation(sid,'completed','test-'||sid::text,null,gen_random_uuid());
+ if (public.pact_consultation_status(client,email)->>'state') <> 'consumed' then raise exception 'Completion did not consume credit'; end if;
+ blocked := false;
+ begin perform public.pact_record_consultation(sid,'cancelled','test-'||sid::text); exception when others then blocked := true; end;
+ if not blocked then raise exception 'Late cancellation restored consumed credit'; end if;
+ client := gen_random_uuid(); email := gen_random_uuid()::text || '@consultation.test';
+ sid := public.pact_reserve_introduction(client,email,now()+interval '1 day');
+ perform public.pact_record_consultation(sid,'cancelled');
+ if (public.pact_consultation_status(client,email)->>'state') <> 'available' then raise exception 'Cancellation did not restore credit'; end if;
+ perform public.pact_reserve_introduction(client,email,now()+interval '2 days');
+ if has_function_privilege('authenticated','public.pact_reserve_introduction(uuid,text,timestamptz)','execute') or has_function_privilege('anon','public.pact_record_consultation(uuid,text,text,timestamptz,uuid)','execute') then raise exception 'Client can mutate records'; end if;
+ client := gen_random_uuid(); email := gen_random_uuid()::text || '@consultation.test';
+ sid := public.pact_import_consultation(email,'import-'||client::text,now()-interval '2 hours',gen_random_uuid());
+ if (public.pact_consultation_status(client,email)->>'state') <> 'reserved' then raise exception 'Imported appointment did not prevent another free booking'; end if;
+ perform public.pact_record_consultation(sid,'completed','import-'||client::text,null,gen_random_uuid());
+ if (public.pact_consultation_status(client,email)->>'state') <> 'consumed' then raise exception 'Imported client completion missing'; end if;
+ client := gen_random_uuid(); email := gen_random_uuid()::text || '@consultation.test';
+ sid := public.pact_reserve_introduction(client,email,now()+interval '1 day');
+ perform public.pact_record_consultation(sid,'confirmed','old-'||client::text);
+ perform public.pact_reschedule_consultation(sid,'old-'||client::text,'new-'||client::text,now()+interval '3 days');
+ if (public.pact_consultation_status(client,email)->>'state') <> 'reserved' then raise exception 'Reschedule released credit'; end if;
+ perform public.pact_record_consultation(sid,'confirmed','new-'||client::text,now()-interval '2 hours');
+ perform public.pact_record_consultation(sid,'no_show','new-'||client::text,null,gen_random_uuid());
+ blocked := false;
+ begin perform public.pact_reserve_introduction(client,email,now()+interval '2 days'); exception when others then blocked := true; end;
+ if not blocked then raise exception 'No-show received another free session'; end if;
+end $$;
+reset role;

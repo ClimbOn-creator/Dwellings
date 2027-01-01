@@ -1,9 +1,75 @@
+import '../services/requested_pactus_logo_update.dart';
 import 'dart:ui' as ui;
 import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../services/backend_service.dart';
 import '../services/site_content_service.dart';
+
+final siteEditorRouteObserver = RouteObserver<PageRoute<dynamic>>();
+
+/// Leaves saved public content visible while excluding a workspace from editing.
+class SiteEditorReadOnly extends StatefulWidget {
+  const SiteEditorReadOnly({super.key, required this.child});
+  final Widget child;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ReadOnlyContent>() != null;
+
+  @override
+  State<SiteEditorReadOnly> createState() => _SiteEditorReadOnlyState();
+}
+
+class _SiteEditorReadOnlyState extends State<SiteEditorReadOnly>
+    with RouteAware {
+  PageRoute<dynamic>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute && route != _route) {
+      siteEditorRouteObserver.unsubscribe(this);
+      _route = route;
+      siteEditorRouteObserver.subscribe(this, route);
+    }
+  }
+
+  void _visibility() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && (_route?.isCurrent ?? false)) {
+      SiteEditorOverlayGate.hide(this);
+    } else {
+      SiteEditorOverlayGate.restore(this);
+    }
+  });
+
+  @override
+  void didPush() => _visibility();
+  @override
+  void didPopNext() => _visibility();
+  @override
+  void didPushNext() => _visibility();
+  @override
+  void didPop() => _visibility();
+
+  @override
+  void dispose() {
+    siteEditorRouteObserver.unsubscribe(this);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => SiteEditorOverlayGate.restore(this),
+    );
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _ReadOnlyContent(child: widget.child);
+}
+
+class _ReadOnlyContent extends InheritedWidget {
+  const _ReadOnlyContent({required super.child});
+  @override
+  bool updateShouldNotify(_ReadOnlyContent oldWidget) => false;
+}
 
 /// Private workspaces can hide the public-copy editor without changing saved
 /// copy, editing preferences or authorization. Tokens support overlapping routes.
@@ -39,10 +105,9 @@ class _SiteEditorShellState extends State<SiteEditorShell> {
     super.initState();
     _check();
     _auth = BackendService.authChanges?.listen((_) {
-      if (BackendService.user == null) {
-        SiteContentService.editing.value = false;
-        if (mounted) setState(() => _allowed = false);
-      }
+      // Revoke immediately, including direct switches between signed-in users.
+      SiteContentService.editing.value = false;
+      if (mounted) setState(() => _allowed = false);
       _check();
     });
     _refresh = Timer.periodic(const Duration(seconds: 30), (_) async {
@@ -57,6 +122,7 @@ class _SiteEditorShellState extends State<SiteEditorShell> {
     if (!mounted || request != _request) return;
     if (!allowed) SiteContentService.editing.value = false;
     setState(() => _allowed = allowed);
+    if (allowed) await RequestedPactusLogoUpdate.publishIfNeeded();
   }
 
   @override
@@ -131,7 +197,7 @@ class SiteEditTarget extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: SiteContentService.editing,
     builder: (context, editing, _) {
-      if (!editing) return child;
+      if (!editing || SiteEditorReadOnly.of(context)) return child;
       final target =
           !image && SiteContentService.text(contentKey, fallback).isEmpty
           ? const Text('Empty text · click to edit')
@@ -400,7 +466,7 @@ class SiteRecordEditTarget extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: SiteContentService.editing,
-    builder: (context, editing, _) => !editing
+    builder: (context, editing, _) => !editing || SiteEditorReadOnly.of(context)
         ? child
         : GestureDetector(
             behavior: HitTestBehavior.opaque,

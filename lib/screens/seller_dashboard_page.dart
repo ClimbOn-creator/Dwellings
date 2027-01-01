@@ -632,7 +632,7 @@ class _SellerDashboardPageState extends State<SellerDashboardPage> {
       ),
       SellerDashboardView.messages => (
         'Messages',
-        'Your conversations with Pact members.',
+        'Your conversations with Pactus members.',
       ),
       SellerDashboardView.team => (
         'My team',

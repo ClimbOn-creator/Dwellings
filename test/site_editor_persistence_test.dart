@@ -1,7 +1,19 @@
+import 'package:dwelling_iq/models/buyer_question_journey.dart';
+import 'package:dwelling_iq/widgets/discover_question_journey.dart';
+import 'package:dwelling_iq/widgets/learning_reading_passage.dart';
+import 'package:dwelling_iq/services/learning_profile_service.dart';
+import 'package:dwelling_iq/widgets/webinar_learning_sections.dart';
+import 'package:dwelling_iq/widgets/cal_booking_panel.dart';
+import 'package:dwelling_iq/models/webinar_schedule.dart';
+import 'package:dwelling_iq/services/requested_pactus_logo_update.dart';
 import 'package:dwelling_iq/widgets/transaction_room_panel.dart';
+import 'package:dwelling_iq/widgets/learning_track_lesson.dart';
+import 'package:dwelling_iq/models/learning_track_content.dart';
 import 'package:dwelling_iq/widgets/site_section.dart';
 import 'package:dwelling_iq/widgets/site_image.dart';
 import 'dart:convert';
+import 'package:dwelling_iq/widgets/brand_logo.dart';
+import 'package:dwelling_iq/services/requested_logo_update.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -326,6 +338,228 @@ void main() {
     skip: !BackendService.configured,
   );
   testWidgets(
+    'Prepare keeps published overview and guide copy under their original keys',
+    (tester) async {
+      const overviewKey = 'learning.track.buying.prepare.body';
+      final stage = prepareQuestionStage;
+      final section = stage.questionById[stage.firstQuestion(null)]!.articleId;
+      final articleKey = '${stage.articleKey(section)}.body';
+      published[overviewKey] = 'Owner’s Prepare introduction';
+      published[articleKey] = 'Owner’s revised Prepare guidance';
+      await tester.runAsync(SiteContentService.initialize);
+
+      final controller = LearningProfileController(
+        SupabaseLearningProfileRepository(),
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LearningTrackLesson(
+              track: LearningTrack.buying,
+              section: 'prepare',
+              videoOnLeft: false,
+              questionDriven: true,
+              profileController: controller,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(published[overviewKey]!), findsOneWidget);
+      await tester.tap(find.byKey(const Key('discover-reading-help')));
+      await tester.pumpAndSettle();
+      expect(find.text(published[articleKey]!), findsOneWidget);
+      expect(
+        SiteContentService.text(articleKey, 'New bundled fallback'),
+        published[articleKey],
+      );
+      published.remove(overviewKey);
+      published.remove(articleKey);
+      await tester.runAsync(SiteContentService.initialize);
+    },
+    skip: !BackendService.configured,
+  );
+
+  testWidgets(
+    'learning track overrides remain separate when switching tracks',
+    (tester) async {
+      published['learning.track.buying.roadmap.body'] = 'Owner buying roadmap';
+      published['learning.track.succession.roadmap.body'] =
+          'Owner succession roadmap';
+      published['learning.home.title'] =
+          'Retired welcome card remains recoverable';
+      await tester.runAsync(SiteContentService.initialize);
+      Future<void> showTrack(LearningTrack track) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: LearningTrackLesson(
+                track: track,
+                section: 'roadmap',
+                videoOnLeft: false,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await showTrack(LearningTrack.buying);
+      expect(find.text('Owner buying roadmap'), findsOneWidget);
+      expect(find.text('Owner succession roadmap'), findsNothing);
+      await showTrack(LearningTrack.succession);
+      expect(find.text('Owner succession roadmap'), findsOneWidget);
+      expect(find.text('Owner buying roadmap'), findsNothing);
+      await showTrack(LearningTrack.transfer);
+      expect(
+        find.text(learningTrackCopy['learning.track.transfer.roadmap.body']!),
+        findsOneWidget,
+      );
+      await showTrack(LearningTrack.buying);
+      expect(find.text('Owner buying roadmap'), findsOneWidget);
+      expect(
+        SiteContentService.published('learning.home.title'),
+        'Retired welcome card remains recoverable',
+      );
+      expect(tester.takeException(), isNull);
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
+    'new lesson template retains published Discover overview and question slots',
+    (tester) async {
+      published['learning.track.buying.discover.body'] =
+          'Published owner Discover introduction';
+      published['learning.curriculum.buying.discover.ownership-pathways.body'] =
+          'Published pathway lesson';
+      await tester.runAsync(SiteContentService.initialize);
+      final controller = LearningProfileController(
+        SupabaseLearningProfileRepository(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LearningTrackLesson(
+              track: LearningTrack.buying,
+              section: 'discover',
+              videoOnLeft: false,
+              profileController: controller,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Published owner Discover introduction'),
+        findsOneWidget,
+      );
+      expect(find.text('Published pathway lesson'), findsOneWidget);
+      expect(
+        find.text(learningTrackCopy['learning.track.buying.discover.body']!),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      controller.dispose();
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
+    'interleaved bubbles retain the entire published body and question title',
+    (tester) async {
+      const bodyKey = 'learning.curriculum.buying.discover.motivations.body';
+      const ownerCopy =
+          'Our first reason. Our life priorities. Our current interest. Our plans may change.';
+      published[bodyKey] = ownerCopy;
+      published['learning.question.discover.life_priorities.title'] =
+          'Our saved priorities question';
+      await tester.runAsync(SiteContentService.initialize);
+      final controller = LearningProfileController(
+        SupabaseLearningProfileRepository(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LearningTrackLesson(
+              track: LearningTrack.buying,
+              section: 'discover',
+              videoOnLeft: false,
+              lessonId: 'motivations',
+              profileController: controller,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final rendered = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(LearningReadingPassage),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((text) => text.data ?? '')
+          .join();
+      expect(rendered, ownerCopy);
+      expect(find.text('Our saved priorities question'), findsOneWidget);
+      expect(SiteContentService.published(bodyKey), ownerCopy);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      controller.dispose();
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
+    'question-led reading help retains published article and canonical question edits',
+    (tester) async {
+      tester.view.physicalSize = const Size(1300, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const articleKey =
+          'learning.curriculum.buying.discover.ownership-models.body';
+      published[articleKey] =
+          'Our published ownership article survives the question-led redesign.';
+      published['learning.question.discover.ownership_models.title'] =
+          'Our saved ownership question';
+      await tester.runAsync(SiteContentService.initialize);
+      final controller = LearningProfileController(
+        SupabaseLearningProfileRepository(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DiscoverQuestionJourney(
+              controller: controller,
+              screenId: 'ownership-models',
+              onNavigate: (_) {},
+              onPrepare: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Our saved ownership question'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('discover-reading-help')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Our published ownership article survives the question-led redesign.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        SiteContentService.published(articleKey),
+        'Our published ownership article survives the question-led redesign.',
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      controller.dispose();
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
     'Transaction Room retains the original owner heading ID',
     (tester) async {
       published['transaction.library.title'] = 'Our saved document workspace';
@@ -342,6 +576,236 @@ void main() {
       expect(find.text('Transaction Room'), findsNothing);
       expect(find.text('DOWNLOAD EDITABLE TEMPLATE'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    skip: !BackendService.configured,
+  );
+  test(
+    'requested logo replacement preserves conflicts, other edits and later restorations',
+    () async {
+      await Supabase.instance.client.auth.signInWithPassword(
+        email: 'rw0882308@gmail.com',
+        password: 'fixture',
+      );
+      published.addAll(RequestedLogoUpdate.previous);
+      published.remove(RequestedLogoUpdate.marker);
+      published['owner.unrelated.copy'] = 'Keep this';
+      await SiteContentService.initialize();
+      rejectWrites = true;
+      await RequestedLogoUpdate.publishIfNeeded();
+      expect(
+        published['image.brand_logo.m1'],
+        RequestedLogoUpdate.previous['image.brand_logo.m1'],
+      );
+      expect(published.containsKey(RequestedLogoUpdate.marker), false);
+      expect(
+        RequestedLogoUpdate.usesRequestedArtwork(
+          'image.brand_logo.m1',
+          published['image.brand_logo.m1'],
+        ),
+        isTrue,
+      );
+      expect(
+        RequestedLogoUpdate.usesRequestedArtwork(
+          'image.brand_logo.m1',
+          'https://example.com/later-owner-logo.png',
+        ),
+        isFalse,
+      );
+      rejectWrites = false;
+      await RequestedLogoUpdate.publishIfNeeded();
+      final replacement = published[RequestedLogoUpdate.marker];
+      expect(replacement, contains(RequestedLogoUpdate.filePrefix));
+      expect(published['image.brand_logo.m1'], replacement);
+      expect(published['image.brand_logo.m2'], replacement);
+      expect(published['owner.unrelated.copy'], 'Keep this');
+      published['image.brand_logo.m1'] =
+          RequestedLogoUpdate.previous['image.brand_logo.m1']!;
+      await SiteContentService.initialize();
+      final before = uploads;
+      await RequestedLogoUpdate.publishIfNeeded();
+      expect(uploads, before);
+      expect(
+        RequestedLogoUpdate.usesRequestedArtwork(
+          'image.brand_logo.m1',
+          published['image.brand_logo.m1'],
+        ),
+        isFalse,
+      );
+      expect(
+        published['image.brand_logo.m1'],
+        RequestedLogoUpdate.previous['image.brand_logo.m1'],
+      );
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
+    'calendar uses saved link and only published replay URLs become watch buttons',
+    (tester) async {
+      published['consulting.booking.cal_url'] =
+          'https://cal.com/owner/saved-event';
+      published['webinars.replay.0.title'] = 'An actual owner recording';
+      published['webinars.replay.0.url'] =
+          'https://video.example.com/approved-session';
+      published['webinars.replay.1.url'] = 'javascript:alert(1)';
+      await SiteContentService.initialize();
+      final opened = <Uri>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  CalBookingPanel(
+                    openCalendar: (uri) async {
+                      opened.add(uri);
+                      return true;
+                    },
+                  ),
+                  WebinarResourceLibrary(
+                    open: (uri) async {
+                      opened.add(uri);
+                      return true;
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final chat = find.byKey(const ValueKey('consulting-chat-button'));
+      await tester.ensureVisible(chat);
+      await tester.tap(chat);
+      await tester.pumpAndSettle();
+      final replay = find.byKey(const ValueKey('webinar-replay-0'));
+      expect(replay, findsOneWidget);
+      expect(find.byKey(const ValueKey('webinar-replay-1')), findsNothing);
+      expect(find.text('An actual owner recording'), findsOneWidget);
+      await tester.ensureVisible(replay);
+      await tester.tap(replay);
+      await tester.pumpAndSettle();
+      expect(opened.map((u) => u.toString()), [
+        'https://cal.com/owner/saved-event',
+        'https://video.example.com/approved-session',
+      ]);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    skip: !BackendService.configured,
+  );
+
+  testWidgets(
+    'confirmed session keeps its own speaker and three takeaways',
+    (tester) async {
+      const id = '11111111-1111-4111-8111-111111111111';
+      published['webinars.session.$id.speaker'] = 'Confirmed speaker';
+      for (var i = 0; i < 3; i++)
+        published['webinars.session.$id.takeaway.$i'] = 'Confirmed takeaway $i';
+      await SiteContentService.initialize();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: WebinarFeaturedSession(
+                next: ScheduledWebinar(
+                  id: id,
+                  title: 'Confirmed session',
+                  startsAt: DateTime.now().add(const Duration(days: 1)),
+                  endsAt: DateTime.now().add(const Duration(days: 1, hours: 1)),
+                  scheduleLabel: 'Confirmed date',
+                ),
+                loading: false,
+                failed: false,
+                onJoin: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Confirmed speaker'), findsOneWidget);
+      expect(find.text('Daniela Fischer'), findsNothing);
+      for (var i = 0; i < 3; i++)
+        expect(find.text('Confirmed takeaway $i'), findsOneWidget);
+      expect(find.text('PROPOSED 2027 PROGRAMME'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    skip: !BackendService.configured,
+  );
+
+  test(
+    'requested Pactus header logo retains footer and later owner uploads',
+    () async {
+      published.addAll(RequestedPactusLogoUpdate.previous);
+      published.remove(RequestedPactusLogoUpdate.marker);
+      published['image.brand_logo.m2'] = 'https://example.com/owner-footer.png';
+      await SiteContentService.initialize();
+      rejectWrites = true;
+      await RequestedPactusLogoUpdate.publishIfNeeded();
+      expect(
+        published['image.brand_logo.m1'],
+        RequestedPactusLogoUpdate.previous['image.brand_logo.m1'],
+      );
+      expect(
+        SiteContentService.published('image.brand_logo.m1'),
+        published['image.brand_logo.m1'],
+      );
+      expect(published.containsKey(RequestedPactusLogoUpdate.marker), false);
+      rejectWrites = false;
+      await RequestedPactusLogoUpdate.publishIfNeeded();
+      expect(
+        published['image.brand_logo.m1'],
+        contains(RequestedPactusLogoUpdate.filePrefix),
+      );
+      expect(
+        published['image.brand_logo.m2'],
+        'https://example.com/owner-footer.png',
+      );
+      published['image.brand_logo.m1'] =
+          'https://example.com/later-pactus-logo.png';
+      await SiteContentService.initialize();
+      final before = uploads;
+      await RequestedPactusLogoUpdate.publishIfNeeded();
+      expect(uploads, before);
+      expect(
+        published['image.brand_logo.m1'],
+        'https://example.com/later-pactus-logo.png',
+      );
+    },
+    skip: !BackendService.configured,
+  );
+  testWidgets(
+    'Pactus fallback preserves published logos under their permanent slots',
+    (tester) async {
+      published.addAll(RequestedLogoUpdate.previous);
+      published.remove(RequestedLogoUpdate.marker);
+      await SiteContentService.initialize();
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: AffinityLogo(size: 100, dark: false)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is NetworkImage &&
+              (widget.image as NetworkImage).url ==
+                  RequestedLogoUpdate.previous['image.brand_logo.m1'],
+        ),
+        findsOneWidget,
+      );
+
+      expect(
+        published['image.brand_logo.m1'],
+        RequestedLogoUpdate.previous['image.brand_logo.m1'],
+      );
+      expect(
+        published['image.brand_logo.m2'],
+        RequestedLogoUpdate.previous['image.brand_logo.m2'],
+      );
       await tester.pumpWidget(const SizedBox.shrink());
     },
     skip: !BackendService.configured,

@@ -1,6 +1,4 @@
 import 'package:dwelling_iq/services/learning_examples.dart';
-import 'package:dwelling_iq/services/learning_service.dart';
-import 'package:dwelling_iq/screens/learning_dashboard_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,15 +18,13 @@ void main() {
       expect(posts[i].exampleIndex, i);
     }
   });
-  testWidgets('map has sample events without the removed filter row', (
+  testWidgets('reusable map displays the retained sample events', (
     tester,
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: LearningDashboardPage(
-          initialView: LearningView.seminars,
-          loadSeminars: () async => [],
-          loadPermissions: () async => const LearningPermissions(),
+        home: Scaffold(
+          body: CanadaEventMap(events: LearningExamples.events, onOpen: (_) {}),
         ),
       ),
     );

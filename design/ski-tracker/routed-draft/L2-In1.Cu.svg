@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="800" viewBox="0 0 650 800">
+<rect width="650" height="800" fill="#101b29"/>
+<text x="60" y="45" fill="white" font-family="Arial" font-size="23">In1.Cu / ROUTED DRAFT A</text>
+<text x="60" y="73" fill="#b7cadd" font-family="Arial" font-size="14">34 × 43 mm carrier · top-view coordinates on every layer</text>
+<rect x="60" y="100" width="476" height="602" fill="#14392f" stroke="#d2e4d9" stroke-width="2"/>
+<rect x="67.0" y="286.9" width="462" height="408.09999999999997" fill="#8fc9ff" opacity=".16"/>
+<text x="88" y="170" fill="#ffe1a1" font-family="Arial" font-size="15">ANTENNA / ALL-LAYER KEEPOUT</text>
+<line x1="60" y1="286.9" x2="536" y2="286.9" stroke="#ffe1a1" stroke-dasharray="6 5"/>
+<rect x="165.0" y="154.6" width="267.82" height="379.40000000000003" fill="none" stroke="#d1e4d5" stroke-dasharray="5 5"/>
+<circle cx="200" cy="632" r="15.400000000000002" fill="#f2ca75"/><circle cx="200" cy="632" r="7.0" fill="#101b29"/>
+<circle cx="235.56" cy="632" r="15.400000000000002" fill="#f2ca75"/><circle cx="235.56" cy="632" r="7.0" fill="#101b29"/>
+<circle cx="95.0" cy="310" r="9.1" fill="#f2ca75"/><circle cx="95.0" cy="310" r="4.8999999999999995" fill="#101b29"/>
+<circle cx="95.0" cy="338" r="9.1" fill="#f2ca75"/><circle cx="95.0" cy="338" r="4.8999999999999995" fill="#101b29"/>
+<circle cx="95.0" cy="366" r="9.1" fill="#f2ca75"/><circle cx="95.0" cy="366" r="4.8999999999999995" fill="#101b29"/>
+<circle cx="95.0" cy="394" r="9.1" fill="#f2ca75"/><circle cx="95.0" cy="394" r="4.8999999999999995" fill="#101b29"/>
+<circle cx="95.0" cy="422" r="9.1" fill="#f2ca75"/><circle cx="95.0" cy="422" r="4.8999999999999995" fill="#101b29"/>
+<circle cx="482.8" cy="307.9" r="4.2" fill="#8fc9ff"/><circle cx="482.8" cy="307.9" r="2.1" fill="#101b29"/>
+<circle cx="138.39999999999998" cy="293.9" r="4.2" fill="#8fc9ff"/><circle cx="138.39999999999998" cy="293.9" r="2.1" fill="#101b29"/>
+<circle cx="134.2" cy="433.90000000000003" r="4.2" fill="#8fc9ff"/><circle cx="134.2" cy="433.90000000000003" r="2.1" fill="#101b29"/>
+<circle cx="249.0" cy="562" r="4.2" fill="#8fc9ff"/><circle cx="249.0" cy="562" r="2.1" fill="#101b29"/>
+<circle cx="459.0" cy="433.90000000000003" r="4.2" fill="#8fc9ff"/><circle cx="459.0" cy="433.90000000000003" r="2.1" fill="#101b29"/>
+<circle cx="459.0" cy="293.9" r="4.2" fill="#8fc9ff"/><circle cx="459.0" cy="293.9" r="2.1" fill="#101b29"/>
+<circle cx="141.2" cy="470.3" r="4.2" fill="#8fc9ff"/><circle cx="141.2" cy="470.3" r="2.1" fill="#101b29"/>
+<circle cx="120.19999999999999" cy="524.2" r="4.2" fill="#8fc9ff"/><circle cx="120.19999999999999" cy="524.2" r="2.1" fill="#101b29"/>
+<circle cx="291.0" cy="660" r="4.2" fill="#8fc9ff"/><circle cx="291.0" cy="660" r="2.1" fill="#101b29"/>
+<circle cx="508" cy="324" r="4.2" fill="#8fc9ff"/><circle cx="508" cy="324" r="2.1" fill="#101b29"/>
+<circle cx="508" cy="394" r="4.2" fill="#8fc9ff"/><circle cx="508" cy="394" r="2.1" fill="#101b29"/>
+<circle cx="508" cy="478" r="4.2" fill="#8fc9ff"/><circle cx="508" cy="478" r="2.1" fill="#101b29"/>
+<circle cx="508" cy="548" r="4.2" fill="#8fc9ff"/><circle cx="508" cy="548" r="2.1" fill="#101b29"/>
+<circle cx="508" cy="660" r="4.2" fill="#8fc9ff"/><circle cx="508" cy="660" r="2.1" fill="#101b29"/>
+<circle cx="165.0" cy="590" r="4.2" fill="#8fc9ff"/><circle cx="165.0" cy="590" r="2.1" fill="#101b29"/>
+<circle cx="354" cy="660" r="4.2" fill="#8fc9ff"/><circle cx="354" cy="660" r="2.1" fill="#101b29"/>
+<circle cx="424" cy="660" r="4.2" fill="#8fc9ff"/><circle cx="424" cy="660" r="2.1" fill="#101b29"/>
+<text x="214" y="408" fill="#e8f0fa" font-family="Arial" font-size="12">U1 DWM3001C</text>
+<text x="149.60000000000002" y="473.8" fill="#e8f0fa" font-family="Arial" font-size="12">C1</text>
+<text x="130" y="525.5999999999999" fill="#e8f0fa" font-family="Arial" font-size="12">C2</text>
+<text x="183.20000000000002" y="674" fill="#e8f0fa" font-family="Arial" font-size="12">J1 + / −</text>
+<text x="65.6" y="275.0" fill="#e8f0fa" font-family="Arial" font-size="12">J2 SWD</text>
+<text x="314.79999999999995" y="587.1999999999999" fill="#e8f0fa" font-family="Arial" font-size="12">R1</text>
+<text x="314.79999999999995" y="639.0" fill="#e8f0fa" font-family="Arial" font-size="12">D1</text>
+<text x="60" y="734" fill="#b7cadd" font-family="Arial" font-size="13">Faint ground area = unfilled zone intent; actual clearances need CAD refill.</text>
+<text x="60" y="760" fill="#ffd18a" font-family="Arial" font-size="14">UNVERIFIED · DO NOT FABRICATE · REGULATED 3.3 V INPUT ONLY</text>
+</svg>

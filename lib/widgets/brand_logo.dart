@@ -1,5 +1,9 @@
 import 'dart:math' as math;
+import '../theme/pact_brand.dart';
+import '../services/requested_logo_update.dart';
+import '../services/requested_pactus_logo_update.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import '../services/site_content_service.dart';
 import 'site_inline_editor.dart';
 
@@ -13,31 +17,33 @@ class AffinityLogo extends StatelessWidget {
     super.key,
     this.size = 44,
     this.showWordmark = true,
-    this.dark = true,
+    this.dark,
   });
   final double size;
   final bool showWordmark;
 
   /// A light mark for a dark surface; a dark mark for a light surface.
-  final bool dark;
+  final bool? dark;
   @override
   Widget build(BuildContext context) => _PactLogo(
     contentKey: 'image.brand_logo.m1',
-    width: showWordmark ? size * 2.5 : size * 1.7,
+    // Aspect ratio of the supplied PACTUS wordmark.
+    width: size * (2065 / 387),
     height: size,
     light: dark,
   );
 }
 
 class AffinityFooterLogo extends StatelessWidget {
-  const AffinityFooterLogo({super.key, this.width = 300});
+  const AffinityFooterLogo({super.key, this.width = 300, this.dark});
   final double width;
+  final bool? dark;
   @override
   Widget build(BuildContext context) => _PactLogo(
     contentKey: 'image.brand_logo.m2',
     width: width,
-    height: width * .30,
-    light: false,
+    height: width * (387 / 2065),
+    light: dark,
   );
 }
 
@@ -50,74 +56,150 @@ class _PactLogo extends StatelessWidget {
   });
   final String contentKey;
   final double width, height;
-  final bool light;
+  final bool? light;
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
     valueListenable: SiteContentService.revision,
     builder: (context, _, _) {
       final url = SiteContentService.published(contentKey);
-      final artwork = _PactArtwork(width: width, height: height, light: light);
+      Color resolve() => light == null
+          ? pactLogoInkOn(_logoSurface(context))
+          : light!
+          ? Colors.white
+          : Colors.black;
+      final artwork = _ContrastLogoInk(
+        resolve: resolve,
+        child: _PactArtwork(width: width, height: height),
+      );
+      final published = url == null
+          ? null
+          : Image.network(
+              url,
+              width: width,
+              height: height,
+              fit: url.contains('/${RequestedPactusLogoUpdate.filePrefix}')
+                  ? BoxFit.cover
+                  : BoxFit.contain,
+              semanticLabel: 'Pactus',
+              errorBuilder: (_, _, _) => artwork,
+            );
       return SiteEditTarget(
         contentKey: contentKey,
         fallback: '',
         image: true,
-        child: url == null
+        child: published == null
             ? artwork
-            : Image.network(
-                url,
-                width: width,
-                height: height,
-                fit: BoxFit.contain,
-                semanticLabel: 'Pact',
-                errorBuilder: (_, _, _) => artwork,
-              ),
+            : (url!.contains('/${RequestedLogoUpdate.filePrefix}') ||
+                  url.contains('/${RequestedPactusLogoUpdate.filePrefix}'))
+            ? _ContrastLogoInk(resolve: resolve, child: published)
+            : published,
       );
     },
   );
 }
 
-/// Frame the supplied PNGs in layout, leaving their original bytes untouched.
-class _PactArtwork extends StatelessWidget {
-  const _PactArtwork({
-    required this.width,
-    required this.height,
-    required this.light,
+/// Choose the higher-contrast ink for the surrounding surface.
+Color pactLogoInkOn(Color surface) {
+  final luminance = surface.computeLuminance();
+  final ink = PactBrand.navy.computeLuminance();
+  final whiteContrast = 1.05 / (luminance + .05);
+  final inkContrast =
+      (math.max(luminance, ink) + .05) / (math.min(luminance, ink) + .05);
+  return whiteContrast > inkContrast ? Colors.white : PactBrand.navy;
+}
+
+Color _logoSurface(BuildContext context) {
+  Color? surface;
+  Color? decorationColour(Decoration? decoration) {
+    if (decoration is! BoxDecoration) return null;
+    if (decoration.color case final colour? when colour.a > .95) return colour;
+    final colours = decoration.gradient?.colors;
+    if (colours == null || colours.isEmpty) return null;
+    var colour = colours.first;
+    for (var i = 1; i < colours.length; i++) {
+      colour = Color.lerp(colour, colours[i], 1 / (i + 1))!;
+    }
+    return colour;
+  }
+
+  context.visitAncestorElements((element) {
+    final widget = element.widget;
+    final candidate = switch (widget) {
+      ColoredBox() => widget.color,
+      Container() => widget.color ?? decorationColour(widget.decoration),
+      DecoratedBox() => decorationColour(widget.decoration),
+      Material() => widget.color,
+      Scaffold() =>
+        widget.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
+      _ => null,
+    };
+    if (candidate != null && candidate.a > .95) {
+      surface = candidate;
+      return false;
+    }
+    return true;
   });
+  return surface ?? Theme.of(context).scaffoldBackgroundColor;
+}
+
+/// Text wordmark fallback for the new brand. Uploaded owner logos still win.
+/// Historical image slot IDs and original artwork remain recoverable.
+class _PactArtwork extends StatelessWidget {
+  const _PactArtwork({required this.width, required this.height});
   final double width, height;
-  final bool light;
+
   @override
-  Widget build(BuildContext context) {
-    final frame = light
-        ? const Rect.fromLTRB(198, 528, 1053, 787)
-        : const Rect.fromLTRB(254, 540, 1001, 758);
-    final scale = math.min(width / frame.width, height / frame.height);
-    return Semantics(
-      image: true,
-      label: 'Pact',
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: ClipRect(
-          child: Stack(
-            children: [
-              Positioned(
-                left: (width - frame.width * scale) / 2 - frame.left * scale,
-                top: (height - frame.height * scale) / 2 - frame.top * scale,
-                width: 1254 * scale,
-                height: 1254 * scale,
-                child: Image.asset(
-                  light
-                      ? 'assets/brand/pact-logo-light.png'
-                      : 'assets/brand/pact-logo-dark.png',
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.high,
-                  excludeFromSemantics: true,
-                ),
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => Semantics(
+    image: true,
+    label: 'Pactus',
+    child: SizedBox(
+      width: width,
+      height: height,
+      child: ClipRect(
+        child: Image.asset(
+          'assets/brand/pactus-wordmark.png',
+          width: width,
+          height: height,
+          fit: BoxFit.cover,
+          color: Colors.black,
+          colorBlendMode: BlendMode.srcIn,
         ),
       ),
+    ),
+  );
+}
+
+/// Resolve during paint so an animated surface can change without rebuilding
+/// a const logo. Source alpha keeps every surrounding pixel transparent.
+class _ContrastLogoInk extends SingleChildRenderObjectWidget {
+  const _ContrastLogoInk({required this.resolve, required super.child});
+  final Color Function() resolve;
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderContrastLogoInk(resolve);
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    covariant _RenderContrastLogoInk renderObject,
+  ) {
+    renderObject.resolve = resolve;
+    renderObject.markNeedsPaint();
+  }
+}
+
+class _RenderContrastLogoInk extends RenderProxyBox {
+  _RenderContrastLogoInk(this.resolve);
+  Color Function() resolve;
+  @override
+  bool get alwaysNeedsCompositing => child != null;
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child == null) return;
+    layer = context.pushColorFilter(
+      offset,
+      ColorFilter.mode(resolve(), BlendMode.srcIn),
+      super.paint,
+      oldLayer: layer as ColorFilterLayer?,
     );
   }
 }

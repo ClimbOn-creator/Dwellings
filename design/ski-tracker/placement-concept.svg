@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc">
+<title id="title">Ski tracker placement study, revision A</title>
+<desc id="desc">An unverified board envelope showing candidate radio, control, sensing and power zones. Orange lines illustrate power flow only, not copper routing. A separate removable battery pack powers the board.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#ffbd69"/></marker></defs>
+<rect width="1120" height="760" fill="#111d2a"/>
+<g font-family="Arial,sans-serif" fill="#eaf3fc">
+<text x="50" y="54" font-size="29" font-weight="bold">SKI TRACKER / PLACEMENT STUDY A</text>
+<text x="50" y="86" font-size="16" fill="#afc4d8">Bluetooth baseline · optional iPhone UWB finding · removable battery</text>
+<rect x="50" y="133" width="760" height="420" rx="24" fill="#164c45" stroke="#77bdab" stroke-width="3"/>
+<text x="76" y="168" font-size="16">BOARD ENVELOPE — SIZE TO BE CONFIRMED</text>
+<rect x="76" y="192" width="214" height="125" rx="9" fill="#1e3548" stroke="#91cbea" stroke-dasharray="7 5"/>
+<text x="93" y="223" font-size="18">RADIO / ANTENNA ZONE</text>
+<text x="93" y="255" font-size="15">BLE + compatible UWB</text>
+<text x="93" y="281" font-size="14">Keep clear of metal housing</text>
+<rect x="323" y="192" width="198" height="125" rx="9" fill="#1e3548"/>
+<text x="342" y="226" font-size="19">CONTROLLER</text>
+<text x="342" y="258" font-size="15">Pairing + link status</text>
+<text x="342" y="284" font-size="15">Power management</text>
+<rect x="553" y="192" width="226" height="125" rx="9" fill="#1e3548"/>
+<text x="572" y="226" font-size="19">POWER CIRCUITS</text>
+<text x="572" y="258" font-size="15">Input protection</text>
+<text x="572" y="284" font-size="15">Regulation + battery sense</text>
+<path d="M876 380H837V349H666V317" stroke="#ffbd69" stroke-width="5" fill="none" marker-end="url(#arrow)"/>
+<path d="M607 317V349H422V317" stroke="#ffbd69" stroke-width="4" fill="none" marker-end="url(#arrow)"/>
+<path d="M422 349H184V317" stroke="#ffbd69" stroke-width="4" fill="none" marker-end="url(#arrow)"/>
+<text x="92" y="379" font-size="14" fill="#ffcf93">ORANGE = FUNCTIONAL POWER FLOW, NOT COPPER TRACES</text>
+<rect x="76" y="409" width="214" height="106" rx="9" fill="#1e3548"/>
+<text x="94" y="441" font-size="18">MOTION SENSOR</text>
+<text x="94" y="473" font-size="15">Wake / sleep assistance</text>
+<text x="94" y="497" font-size="14">Not proof of boot release</text>
+<rect x="323" y="409" width="198" height="106" rx="9" fill="#1e3548"/>
+<text x="342" y="441" font-size="18">USER INTERFACE</text>
+<text x="342" y="473" font-size="15">Pair button + status LED</text>
+<rect x="553" y="409" width="226" height="106" rx="9" fill="#1e3548"/>
+<text x="572" y="441" font-size="18">SERVICE AREA</text>
+<text x="572" y="473" font-size="15">Programming + test access</text>
+<rect x="876" y="274" width="196" height="215" rx="20" fill="#27394d" stroke="#ffbd69" stroke-width="2"/>
+<text x="894" y="310" font-size="18">REMOVABLE</text>
+<text x="894" y="337" font-size="18">BATTERY PACK</text>
+<text x="894" y="394" font-size="15">Sealed, keyed interface</text>
+<text x="894" y="424" font-size="15">Glove-friendly latch</text>
+<text x="894" y="454" font-size="14">Chemistry / capacity TBD</text>
+<text x="50" y="598" font-size="18">Compatibility</text>
+<text x="50" y="627" font-size="16" fill="#afc4d8">Bluetooth: alerts + status + last-contact record. UWB: nearby ranging on compatible iPhones.</text>
+<text x="50" y="669" font-size="16" fill="#afc4d8">Blocks are functional zones, not selected parts or validated footprints. Return paths are not shown.</text>
+<text x="50" y="699" font-size="16" fill="#afc4d8">No verified dimensions, copper, stackup, antenna keepouts, battery runtime, or binding fit yet.</text>
+<text x="50" y="733" font-size="15" fill="#ffcf93">CONCEPT ONLY — NOT AN ALTIUM PCB DOCUMENT OR MANUFACTURING DRAWING</text>
+</g></svg>

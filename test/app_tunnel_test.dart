@@ -37,10 +37,10 @@ void main() {
   });
   for (final tunnel in AppTunnel.values) {
     const destinations = [
+      'learningDashboard',
       'buyerDashboard',
       'sellerDashboard',
       'memberStudio',
-      'learningDashboard',
     ];
     testWidgets('$tunnel menu contains only its permitted destinations', (
       tester,
@@ -54,7 +54,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('Dashboard'), findsOneWidget);
-      expect(find.text('About us'), findsOneWidget);
+      expect(find.text('About us'), findsNothing);
       expect(find.byType(AppNavigationPill), findsNothing);
       await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
       await tester.pumpAndSettle();

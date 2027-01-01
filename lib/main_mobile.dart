@@ -17,7 +17,7 @@ class PactMobileApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'Pact',
+    title: 'Pactus',
     builder: (_, child) =>
         PactMobileSurface(child: child ?? const SizedBox.shrink()),
     theme: ThemeData(

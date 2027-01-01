@@ -10,7 +10,7 @@ import '../services/pact_web_demo_service.dart';
 import 'auth_page.dart';
 import '../widgets/site_inline_editor.dart';
 
-/// The same account inbox inside Pact's existing web dashboards.
+/// The same account inbox inside Pactus's existing web dashboards.
 /// Contact direction and membership are authorized by the server, never this UI.
 class PactWebMessages extends StatefulWidget {
   const PactWebMessages({
@@ -406,7 +406,7 @@ class _PactWebMessagesState extends State<PactWebMessages>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Choose a Pact member. Members can reply to buyers and sellers after receiving their message.',
+                    'Choose a Pactus member. Members can reply to buyers and sellers after receiving their message.',
                   ),
                   const SizedBox(height: 16),
                   TextField(
@@ -740,7 +740,7 @@ class _PactWebMessagesState extends State<PactWebMessages>
                             ? 'No matching conversations.'
                             : _isMember
                             ? 'Buyer and seller inquiries arrive here. You can reply after they message you.'
-                            : 'Start a conversation with a Pact member.',
+                            : 'Start a conversation with a Pactus member.',
                         style: TextStyle(color: _muted, height: 1.5),
                       ),
                     ),

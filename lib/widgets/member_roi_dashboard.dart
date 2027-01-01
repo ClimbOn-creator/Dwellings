@@ -166,7 +166,7 @@ class _MemberRoiDashboardState extends State<MemberRoiDashboard> {
   Future<void> _record() async {
     final label = TextEditingController(), revenue = TextEditingController();
     final key = GlobalKey<FormState>();
-    String kind = 'consultation', source = 'Pact introduction';
+    String kind = 'consultation', source = 'Pactus introduction';
     String? leadId, error;
     DateTime date = DateUtils.dateOnly(DateTime.now());
     bool saving = false;
@@ -175,7 +175,7 @@ class _MemberRoiDashboardState extends State<MemberRoiDashboard> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
-          title: const Text('Record a Pact outcome'),
+          title: const Text('Record a Pactus outcome'),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -216,14 +216,14 @@ class _MemberRoiDashboardState extends State<MemberRoiDashboard> {
                       initialValue: source,
                       isExpanded: true,
                       decoration: const InputDecoration(
-                        labelText: 'How Pact helped',
+                        labelText: 'How Pactus helped',
                       ),
                       items: [
                         for (final s in [
-                          'Pact profile',
-                          'Pact introduction',
-                          'Pact message',
-                          'Pact opportunity',
+                          'Pactus profile',
+                          'Pactus introduction',
+                          'Pactus message',
+                          'Pactus opportunity',
                         ])
                           DropdownMenuItem(value: s, child: Text(s)),
                       ],
@@ -250,7 +250,7 @@ class _MemberRoiDashboardState extends State<MemberRoiDashboard> {
                               value: inquiry['id'] as String,
                               child: Text(
                                 inquiry['requester_name'] as String? ??
-                                    'Pact inquiry',
+                                    'Pactus inquiry',
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -292,7 +292,7 @@ class _MemberRoiDashboardState extends State<MemberRoiDashboard> {
                       ),
                       const SizedBox(height: 10),
                       const Text(
-                        'Record your Pact-attributed earnings, rather than the full transaction price.',
+                        'Record your Pactus-attributed earnings, rather than the full transaction price.',
                         style: TextStyle(
                           color: _muted,
                           fontSize: 12,
@@ -390,7 +390,7 @@ class _MemberRoiDashboardState extends State<MemberRoiDashboard> {
                 ),
                 SizedBox(height: 9),
                 Text(
-                  'Your return on Pact',
+                  'Your return on Pactus',
                   style: TextStyle(
                     fontSize: 30,
                     fontWeight: FontWeight.w600,
@@ -602,7 +602,7 @@ class _MemberRoiDashboardState extends State<MemberRoiDashboard> {
                   runSpacing: 12,
                   children: [
                     const Text(
-                      'Pact-generated outcomes',
+                      'Pactus-generated outcomes',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
@@ -620,7 +620,7 @@ class _MemberRoiDashboardState extends State<MemberRoiDashboard> {
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 20),
                     child: Text(
-                      'Your consultations and earned fees will appear here. Record an outcome when Pact helps you make a connection.',
+                      'Your consultations and earned fees will appear here. Record an outcome when Pactus helps you make a connection.',
                       style: TextStyle(height: 1.7, color: _muted),
                     ),
                   )

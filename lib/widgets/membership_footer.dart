@@ -41,7 +41,7 @@ class MembershipFooter extends StatelessWidget {
           items: [FooterTopic.memberStudio, FooterTopic.consulting],
         ),
       _FooterColumn(
-        title: 'PACT',
+        title: 'PACTUS',
         items: [
           FooterTopic.approach,
           FooterTopic.privacy,
@@ -89,7 +89,7 @@ class MembershipFooter extends StatelessWidget {
                 child: SiteText(
                   contentKey: 'copy.membership_footer.m1',
                   literal: true,
-                  '© 2026 PACT · BUSINESS ACQUISITION, MADE NAVIGABLE',
+                  '© 2026 PACTUS · BUSINESS ACQUISITION, MADE NAVIGABLE',
                   style: TextStyle(
                     color: Color(0xFF68756B),
                     fontSize: 9,

@@ -51,9 +51,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      final title = find.text(
-        'Don’t just find a business.\nKnow what you’re buying into.',
-      );
+      final title = find.text('A shared purpose.');
       await tester.ensureVisible(title);
       await tester.tap(title);
       await tester.pumpAndSettle();

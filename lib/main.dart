@@ -1,3 +1,7 @@
+import 'services/requested_pactus_logo_update.dart';
+import 'screens/webinar_admin_page.dart';
+import 'screens/public_help_page.dart';
+import 'screens/design_preview_page.dart';
 import 'widgets/dashboard_coming_soon.dart';
 import 'widgets/workspace_destination.dart';
 import 'widgets/workspace_role_gate.dart';
@@ -42,6 +46,7 @@ Future<void> main() async {
   final preferences = await SharedPreferences.getInstance();
   await preferences.setBool('affinity.landing.motion', true);
   await SiteContentService.initialize();
+  await RequestedPactusLogoUpdate.publishIfNeeded();
   await AcquisitionFoundation.load();
   runApp(const AffinityApp());
 }
@@ -68,6 +73,7 @@ class AffinityApp extends StatelessWidget {
     return MaterialApp(
       navigatorKey: novaNavigatorKey,
       navigatorObservers: [
+        siteEditorRouteObserver,
         CalculatorHelpRouteObserver(),
         UsageNavigationObserver(),
       ],
@@ -84,7 +90,7 @@ class AffinityApp extends StatelessWidget {
         ),
       ),
       debugShowCheckedModeBanner: false,
-      title: 'Pact',
+      title: 'Pactus',
       theme: AffinityButtonGradients.apply(
         base.copyWith(
           pageTransitionsTheme: const PageTransitionsTheme(
@@ -143,7 +149,9 @@ class AffinityApp extends StatelessWidget {
   }
 
   Widget _initialPage() {
-    final module = Uri.base.queryParameters['module'];
+    final module =
+        Uri.base.queryParameters['module'] ?? BackendService.pendingAuthModule;
+    BackendService.pendingAuthModule = null;
     if (module == 'messages')
       return PactWebMessagesPage(threadId: Uri.base.queryParameters['thread']);
     AppTunnelController.select(AppTunnelController.forModule(module));
@@ -151,6 +159,7 @@ class AffinityApp extends StatelessWidget {
     if (footerTopic != null) return footerDestination(footerTopic);
 
     return switch (module) {
+      'webinar-admin' => const WebinarAdminPage(),
       'learning-dashboard' => const LearningDashboardPage(),
       'learning-seminars' => const LearningDashboardPage(
         initialView: LearningView.seminars,
@@ -164,7 +173,7 @@ class AffinityApp extends StatelessWidget {
         initialView: LearningView.quiz,
       ),
       'acquisition-journey' || 'learning-map' => const LearningDashboardPage(
-        initialView: LearningView.roadmap,
+        initialView: LearningView.discover,
       ),
       'business' => const AcquisitionSupportPage(),
       'property' => const AcquisitionSupportPage(),
@@ -176,6 +185,16 @@ class AffinityApp extends StatelessWidget {
       'network' => const AcquisitionSupportPage(),
       'resources' => const BuyerResourcesPage(),
       'seller-posts' => const SellerPostsPage(),
+      'consultant' || 'public-consultant' => const PublicHelpPage(
+        topic: PublicHelpTopic.consultant,
+      ),
+      'webinars' || 'public-webinars' => const PublicHelpPage(
+        topic: PublicHelpTopic.webinars,
+      ),
+      'partner-with-us' || 'public-partners' => const PublicHelpPage(
+        topic: PublicHelpTopic.partners,
+      ),
+      'about-us' || 'design-preview' => const DesignPreviewPage(),
       'dashboards' || 'dashboard' => const DashboardShowcasePage(),
       'member-pricing' => const MemberPricingPage(),
       'member-marketing' => const MemberMarketingPage(),

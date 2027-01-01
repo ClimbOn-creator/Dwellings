@@ -83,9 +83,13 @@ void main() {
         expect(find.text('Pika walkthrough'), findsNothing);
         await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('Transaction Room'));
+        expect(find.text('Transaction Room'), findsNothing);
+        await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Transaction Room'));
+        AppNavigationMenuState.openDestination(
+          tester.element(find.byType(BuyerResourcesPage)),
+          AppNavigationDestination.transactionRoom,
+        );
         await tester.pumpAndSettle();
         expect(find.byType(TransactionLearningPage), findsOneWidget);
         expect(find.text('Transaction Room'), findsWidgets);

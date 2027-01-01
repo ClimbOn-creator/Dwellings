@@ -259,7 +259,7 @@ class _ArcadeTunnel extends CustomPainter {
       label.dispose();
     }
 
-    line('PACT / BUYER WORKSPACE', 12, alpha, 16);
+    line('PACTUS / BUYER WORKSPACE', 12, alpha, 16);
     for (var i = 0; i < rows.length; i++) {
       final start = .36 + i * .045;
       final loaded = Interval(

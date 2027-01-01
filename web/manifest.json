@@ -1,11 +1,11 @@
 {
-  "name": "Pact",
-  "short_name": "Pact",
+  "name": "Pactus",
+  "short_name": "Pactus",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#F5F2E9",
   "theme_color": "#10231B",
-  "description": "Pact helps you buy, sell and transfer a business with a clearer plan.",
+  "description": "Pactus helps you buy, sell and transfer a business with a clearer plan.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

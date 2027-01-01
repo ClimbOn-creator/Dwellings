@@ -27,7 +27,7 @@ class AffinityNotification {
   factory AffinityNotification.fromJson(Map<String, dynamic> row) =>
       AffinityNotification(
         id: row['id'] as String,
-        title: row['title'] as String? ?? 'Pact update',
+        title: row['title'] as String? ?? 'Pactus update',
         message: row['message'] as String? ?? '',
         actionModule: row['action_module'] as String? ?? 'member-studio',
         createdAt:

@@ -1,4 +1,3 @@
-import 'package:dwelling_iq/services/app_tunnel.dart';
 import 'package:dwelling_iq/screens/deal_rooms_page.dart';
 import 'package:dwelling_iq/screens/seller_dashboard_page.dart';
 import 'package:dwelling_iq/widgets/app_navigation_menu.dart';
@@ -31,29 +30,32 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
-  testWidgets('regular menu opens resources and seller dashboard', (
+  testWidgets('direct navigation opens resources and seller dashboard', (
     tester,
   ) async {
-    for (final label in ['Resources', 'Seller dashboard']) {
-      AppTunnelController.select(
-        label == 'Resources' ? AppTunnel.buyer : AppTunnel.seller,
-      );
+    for (final destination in [
+      AppNavigationDestination.resources,
+      AppNavigationDestination.sellerDashboard,
+    ]) {
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            appBar: AppBar(actions: const [AppNavigationMenu(dark: false)]),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => AppNavigationMenuState.openDestination(
+                  context,
+                  destination,
+                ),
+                child: const Text('Open workspace'),
+              ),
+            ),
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('dashboard-menu-toggle')));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text(label));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(label));
+      await tester.tap(find.text('Open workspace'));
       await tester.pumpAndSettle();
       expect(
-        label == 'Resources'
+        destination == AppNavigationDestination.resources
             ? find.byType(BuyerResourcesPage)
             : find.byType(SellerDashboardPage),
         findsOneWidget,
