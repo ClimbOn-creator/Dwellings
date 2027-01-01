@@ -301,27 +301,28 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                           0.0,
                           1.0,
                         );
-                    const ratio = 2065 / 387;
-                    final large = math.min(
-                      44.0,
-                      ((bounds.maxWidth - organizerWidth(bounds.maxWidth)) / 2 -
-                              logoLeft -
-                              12) /
-                          ratio,
+                    final shift = math.min(14.0, logoLeft - 8.0);
+                    final wide = math.max(
+                      0.0,
+                      (bounds.maxWidth - organizerWidth(bounds.maxWidth)) / 2 -
+                          logoLeft -
+                          6,
                     );
-                    final small = math.min(
-                      large,
-                      ((margin - logoLeft - 12) / ratio).clamp(6.0, 25.0),
+                    final compact = math.min(
+                      wide * .8,
+                      mobile ? wide : margin - (logoLeft - shift) - 9,
                     );
                     return Transform.translate(
-                      offset: Offset(
-                        -math.min(14.0, logoLeft - 8.0) * progress,
-                        0,
-                      ),
-                      child: HomeBrandButton(
-                        key: const Key('home-scrolling-logo'),
-                        size: large + (small - large) * progress,
-                        dark: false,
+                      offset: Offset(-shift * progress, 0),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: wide + (compact - wide) * progress,
+                        ),
+                        child: HomeBrandButton(
+                          key: const Key('home-scrolling-logo'),
+                          size: 52 - 14 * progress,
+                          dark: false,
+                        ),
                       ),
                     );
                   },
