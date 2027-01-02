@@ -1,5 +1,6 @@
 import 'package:dwelling_iq/models/about_story_content.dart';
 import 'package:dwelling_iq/models/home_section_copy.dart';
+import 'package:dwelling_iq/models/home_story_photo.dart';
 import 'package:dwelling_iq/screens/acquisition_support_page.dart';
 import 'package:dwelling_iq/screens/design_preview_page.dart';
 import 'package:dwelling_iq/services/site_copy_catalog.dart';
@@ -117,9 +118,16 @@ void main() {
         final background =
             tester.widget<DecoratedBox>(homeGradient).decoration
                 as BoxDecoration;
+        final homeColors = (background.gradient as LinearGradient).colors;
+        expect(homeColors.last, gradient(footer).colors.first);
         expect(
-          (background.gradient as LinearGradient).colors.last,
-          gradient(footer).colors.first,
+          homeColors,
+          containsAll([
+            PactBrand.blueWash,
+            PactBrand.mint,
+            PactBrand.coral,
+            PactBrand.lilac,
+          ]),
         );
         expect(
           tester.getRect(footer).top,
@@ -166,6 +174,31 @@ void main() {
     expect(
       () => parseHomeExtraOfferings('Unsafe | javascript:example'),
       throwsFormatException,
+    );
+  });
+
+  test('saved collage changes preserve original photo slots and removals', () {
+    final photos = [...HomeStoryPhoto.defaults]..removeAt(3);
+    photos[0] = photos[0].move(const Offset(.08, .12)).resize(.64);
+    photos.add(
+      const HomeStoryPhoto(
+        'photo-new',
+        Rect.fromLTWH(.1, 1.4, .4, .3),
+        0,
+        upload: 'https://example.test/upload.jpg',
+      ),
+    );
+    final saved = HomeStoryPhoto.fromPublished(HomeStoryPhoto.encode(photos));
+    expect(saved.first.contentKey, 'image.about.workshop');
+    expect(saved.first.rect.left, closeTo(.132, .00001));
+    expect(saved.first.rect.width, .64);
+    expect(saved.map((photo) => photo.id), isNot(contains('3')));
+    expect(saved.last.contentKey, 'image.home.story.upload.photo-new');
+    expect(saved.last.upload, 'https://example.test/upload.jpg');
+    expect(HomeStoryPhoto.fromPublished('[]'), isEmpty);
+    expect(
+      HomeStoryPhoto.fromPublished('invalid JSON'),
+      HomeStoryPhoto.defaults,
     );
   });
 }

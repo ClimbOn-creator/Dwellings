@@ -1,9 +1,12 @@
+import 'home_story_photo.dart';
+
 /// Home-only defaults adapted from the owner's non-financial pitch material.
 /// Existing slot IDs and published overrides remain unchanged.
 const homeExtraOfferingsKey = 'home.free.extraOfferings';
 
 const homeSectionCopy = <String, String>{
   homeExtraOfferingsKey: '',
+  homeStoryLayoutKey: '',
   'home.free.heading': 'For free',
   'home.free.dashboard': 'Acquisition lessons',
   'home.free.discover': 'Discover what to buy',

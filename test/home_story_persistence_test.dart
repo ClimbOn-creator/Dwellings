@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dwelling_iq/models/home_section_copy.dart';
+import 'package:dwelling_iq/models/home_story_photo.dart';
 import 'package:dwelling_iq/screens/acquisition_support_page.dart';
 import 'package:dwelling_iq/services/backend_service.dart';
 import 'package:dwelling_iq/services/site_content_service.dart';
@@ -36,6 +37,12 @@ void main() {
           jsonEncode([
             {'content_key': copyKey, 'content_value': savedCopy},
             {'content_key': imageKey, 'content_value': savedImage},
+            {
+              'content_key': homeStoryLayoutKey,
+              'content_value': HomeStoryPhoto.encode(
+                HomeStoryPhoto.defaults.take(6).toList(),
+              ),
+            },
             {
               'content_key': homeExtraOfferingsKey,
               'content_value':
@@ -77,6 +84,8 @@ void main() {
       );
       expect(SiteContentService.published(copyKey), savedCopy);
       expect(SiteContentService.published(imageKey), savedImage);
+      expect(find.byKey(const ValueKey('home-story-photo-5')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-story-photo-6')), findsNothing);
       expect(
         find.widgetWithText(OutlinedButton, 'Owner-added template'),
         findsOneWidget,

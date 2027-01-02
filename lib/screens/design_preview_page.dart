@@ -17,6 +17,8 @@ import '../widgets/site_image.dart';
 import '../widgets/site_inline_editor.dart';
 import '../widgets/public_site_footer.dart';
 import '../models/home_section_copy.dart';
+import '../models/home_story_photo.dart';
+import '../widgets/home_story_collage.dart';
 import '../services/app_tunnel.dart';
 import 'learning_dashboard_page.dart';
 import 'public_help_page.dart';
@@ -202,11 +204,17 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                             end: Alignment.bottomCenter,
                             colors: [
                               PactBrand.blueWash,
+                              Color.lerp(
+                                PactBrand.blueWash,
+                                PactBrand.blue,
+                                .18,
+                              )!,
                               PactBrand.mint,
-                              const Color(0xFFE9E3F4),
+                              PactBrand.coral,
+                              PactBrand.lilac,
                               _homeFooterGradient.colors.first,
                             ],
-                            stops: const [0, .33, .72, 1],
+                            stops: const [0, .21, .40, .63, .86, 1],
                           ),
                         ),
                         child: Column(
@@ -614,30 +622,42 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       ),
       delay: 140,
     );
-    final collage = _reveal(
-      const _HomeStoryCollage(key: Key('home-story-collage')),
-    );
-    return Container(
+    return Padding(
       padding: EdgeInsets.fromLTRB(
         margin,
         mobile ? 18 : 24,
         margin,
         mobile ? 30 : 46,
       ),
-      child: LayoutBuilder(
-        builder: (context, bounds) => bounds.maxWidth < 680
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [collage, const SizedBox(height: 24), story],
-              )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(flex: 5, child: collage),
-                  const SizedBox(width: 52),
-                  Expanded(flex: 7, child: story),
-                ],
-              ),
+      child: ValueListenableBuilder<int>(
+        valueListenable: SiteContentService.revision,
+        builder: (context, _, _) {
+          final photos = HomeStoryPhoto.fromPublished(
+            SiteContentService.published(homeStoryLayoutKey),
+          );
+          if (photos.isEmpty && !SiteContentService.editing.value) return story;
+          final collage = _reveal(
+            HomeStoryCollage(
+              key: const Key('home-story-collage'),
+              photos: photos,
+            ),
+          );
+          return LayoutBuilder(
+            builder: (context, bounds) => bounds.maxWidth < 680
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [collage, const SizedBox(height: 24), story],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 5, child: collage),
+                      const SizedBox(width: 52),
+                      Expanded(flex: 7, child: story),
+                    ],
+                  ),
+          );
+        },
       ),
     );
   }
@@ -917,82 +937,6 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       ),
     );
   }
-}
-
-class _HomeStoryCollage extends StatelessWidget {
-  const _HomeStoryCollage({super.key});
-
-  static const _photos = [
-    ('image.about.workshop', 'assets/images/pact-workshop.jpg'),
-    ('image.design-preview.project.0', 'assets/images/hero-city.jpg'),
-    ('image.about.river', 'assets/images/pact-river.jpg'),
-    ('image.home.story.courtyard', 'assets/images/residential-courtyard.jpg'),
-    ('image.design-preview.project.4', 'assets/images/commercial-atrium.jpg'),
-    ('image.home.story.facade', 'assets/images/affinity-reflection-facade.jpg'),
-    ('image.design-preview.project.5', 'assets/images/affinity-city-hero.jpg'),
-  ];
-
-  // Offsets, dimensions and rotations are relative to the collage width.
-  static const _placements = [
-    (Rect.fromLTWH(.052, .060, .56, .39), -.075),
-    (Rect.fromLTWH(.654, .023, .29, .25), .082),
-    (Rect.fromLTWH(.666, .322, .28, .27), -.063),
-    (Rect.fromLTWH(.040, .505, .40, .28), .073),
-    (Rect.fromLTWH(.515, .646, .426, .267), -.070),
-    (Rect.fromLTWH(.106, .840, .35, .329), -.061),
-    (Rect.fromLTWH(.501, .977, .43, .26), .078),
-  ];
-
-  Widget _photo(int index, double frame) => Container(
-    key: ValueKey('home-story-photo-$index'),
-    padding: EdgeInsets.all(frame),
-    decoration: BoxDecoration(
-      color: PactBrand.white,
-      borderRadius: BorderRadius.circular(4),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x30102332),
-          blurRadius: 11,
-          offset: Offset(0, 4),
-        ),
-      ],
-    ),
-    child: SiteImage(
-      contentKey: _photos[index].$1,
-      original: Image.asset(
-        _photos[index].$2,
-        fit: BoxFit.cover,
-        excludeFromSemantics: true,
-      ),
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, bounds) {
-      final width = bounds.maxWidth;
-      final frame = width < 370 ? 4.0 : 6.0;
-      return SizedBox(
-        height: width * 1.29,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            for (final (index, (rect, angle)) in _placements.indexed)
-              Positioned(
-                left: width * rect.left,
-                top: width * rect.top,
-                width: width * rect.width,
-                height: width * rect.height,
-                child: Transform.rotate(
-                  angle: angle,
-                  child: _photo(index, frame),
-                ),
-              ),
-          ],
-        ),
-      );
-    },
-  );
 }
 
 /// Viewport-triggered entrances, with final content immediately available to
