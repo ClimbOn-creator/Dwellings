@@ -15,6 +15,9 @@ import '../widgets/site_parallax_image.dart';
 import '../widgets/site_image.dart';
 import '../widgets/public_site_footer.dart';
 import '../models/home_section_copy.dart';
+import '../services/app_tunnel.dart';
+import 'learning_dashboard_page.dart';
+import 'public_help_page.dart';
 
 const _forest = PactBrand.navy;
 const _muted = PactBrand.navy;
@@ -127,9 +130,11 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     Color color = _forest,
     FontWeight weight = FontWeight.w400,
     double height = 1.35,
+    bool singleParagraph = false,
   }) => SiteCopyText(
     id,
     _fallback(id),
+    singleParagraph: singleParagraph,
     style: TextStyle(
       fontFamily: 'PactInter',
       fontSize: widget.homeContent && size >= 15 && size <= 24
@@ -145,6 +150,18 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
   Widget _reveal(Widget child, {int delay = 0, double fromX = 0}) =>
       _Reveal(scroll: _scroll, delay: delay, fromX: fromX, child: child);
 
+  LinearGradient get _homeFooterGradient => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      _projectBottomColor(5),
+      PactBrand.mint,
+      PactBrand.coral,
+      PactBrand.lilac,
+      PactBrand.blueWash,
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => Theme(
     data: Theme.of(context).copyWith(
@@ -155,10 +172,6 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       body: LayoutBuilder(
         builder: (context, bounds) {
           final mobile = bounds.maxWidth < 600;
-          final projectIndices = [
-            for (var i = 0; i < designPreviewImages.length; i++)
-              if (!widget.homeContent || i != 6) i,
-          ];
           final margin = mobile ? 24.0 : bounds.maxWidth * .09;
           final logoLeft = mobile
               ? 12.0
@@ -231,61 +244,92 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                         ],
                       ),
                     ),
-                    Column(
-                      key: _gallery,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final i in projectIndices)
-                          _project(i, mobile, margin),
-                      ],
-                    ),
-                    Container(
-                      key: const Key('preview-close-section'),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            _projectBottomColor(projectIndices.last),
-                            PactBrand.mint,
-                            PactBrand.coral,
-                            PactBrand.lilac,
-                            PactBrand.blueWash,
+                    if (widget.homeContent) ...[
+                      _freeOfferings(margin),
+                      _homeStory(margin),
+                      Container(
+                        key: const Key('home-water-pledge'),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              PactBrand.white,
+                              _homeFooterGradient.colors.first,
+                            ],
+                          ),
+                        ),
+                        padding: EdgeInsets.fromLTRB(margin, 26, margin, 26),
+                        child: Center(
+                          child: _copy(
+                            'home.pledge.summary',
+                            size: 17,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ] else ...[
+                      Column(
+                        key: _gallery,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < designPreviewImages.length; i++)
+                            _project(i, mobile, margin),
+                        ],
+                      ),
+                      Container(
+                        key: const Key('preview-close-section'),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              _projectBottomColor(
+                                designPreviewImages.length - 1,
+                              ),
+                              PactBrand.mint,
+                              PactBrand.coral,
+                              PactBrand.lilac,
+                              PactBrand.blueWash,
+                            ],
+                          ),
+                        ),
+                        padding: EdgeInsets.fromLTRB(margin, 100, margin, 100),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _reveal(
+                              _copy(
+                                'preview.close.eyebrow',
+                                size: 13,
+                                color: _forest,
+                              ),
+                            ),
+                            const SizedBox(height: 38),
+                            _reveal(
+                              _copy(
+                                'preview.close.title',
+                                size: mobile ? 52 : 100,
+                                height: 1.02,
+                                weight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 48),
+                            _ArrowButton(
+                              label: 'preview.close.action',
+                              onTap: _dashboards,
+                              dark: false,
+                            ),
                           ],
                         ),
                       ),
-                      padding: EdgeInsets.fromLTRB(margin, 100, margin, 100),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _reveal(
-                            _copy(
-                              'preview.close.eyebrow',
-                              size: 13,
-                              color: _forest,
-                            ),
-                          ),
-                          const SizedBox(height: 38),
-                          _reveal(
-                            _copy(
-                              'preview.close.title',
-                              size: mobile ? 52 : 100,
-                              height: 1.02,
-                              weight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: 48),
-                          _ArrowButton(
-                            label: 'preview.close.action',
-                            onTap: _dashboards,
-                            dark: false,
-                          ),
-                        ],
-                      ),
-                    ),
+                    ],
                     PublicSiteFooter(
                       scrollController: _scroll,
                       horizontalPadding: margin,
+                      background: widget.homeContent
+                          ? _homeFooterGradient
+                          : null,
                     ),
                   ],
                 ),
@@ -346,6 +390,148 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       ),
     ),
   );
+
+  void _openHomeLesson(LearningView view) {
+    AppTunnelController.select(AppTunnel.learning);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'learning-dashboard'),
+        builder: (_) => LearningDashboardPage(initialView: view),
+      ),
+    );
+  }
+
+  Widget _freeOfferings(double margin) {
+    void open(AppNavigationDestination destination) =>
+        AppNavigationMenuState.openDestination(context, destination);
+    final offerings = <(String, VoidCallback)>[
+      ('dashboard', () => open(AppNavigationDestination.learningDashboard)),
+      ('discover', () => open(AppNavigationDestination.learningMap)),
+      ('prepare', () => _openHomeLesson(LearningView.prepare)),
+      ('search', () => _openHomeLesson(LearningView.search)),
+      ('quiz', () => open(AppNavigationDestination.dealComparison)),
+      ('resources', () => open(AppNavigationDestination.resources)),
+      (
+        'webinars',
+        () => PublicHelpPage.open(context, PublicHelpTopic.webinars),
+      ),
+    ];
+    return Container(
+      key: _gallery,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(PactBrand.mint, _sectionTints.first, .5)!,
+            PactBrand.white,
+          ],
+          stops: const [0, .28],
+        ),
+      ),
+      padding: EdgeInsets.fromLTRB(margin, 65, margin, 70),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: _reveal(
+            Column(
+              key: const Key('home-free-offerings'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  header: true,
+                  child: _copy(
+                    'home.free.heading',
+                    size: 49,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 25),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (final (id, onTap) in offerings)
+                      OutlinedButton(
+                        key: ValueKey('home-offering-$id'),
+                        onPressed: onTap,
+                        style: OutlinedButton.styleFrom(
+                          shape: const StadiumBorder(),
+                          foregroundColor: PactBrand.navy,
+                          backgroundColor: PactBrand.white,
+                          side: const BorderSide(color: Color(0xFFCBD2D8)),
+                          overlayColor: PactBrand.lilac,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 15,
+                            horizontal: 24,
+                          ),
+                          minimumSize: const Size(48, 48),
+                        ),
+                        child: _copy(
+                          'home.free.$id',
+                          size: 17,
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _homeStory(double margin) {
+    final story = _reveal(
+      Column(
+        key: const Key('home-story-copy'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: _copy(
+              'preview.project.1.title',
+              size: 45,
+              weight: FontWeight.w600,
+              height: 1.08,
+            ),
+          ),
+          const SizedBox(height: 16),
+          _copy(
+            'preview.project.1.body',
+            size: 18,
+            height: 1.5,
+            singleParagraph: true,
+          ),
+        ],
+      ),
+      delay: 140,
+    );
+    final collage = _reveal(
+      const _HomeStoryCollage(key: Key('home-story-collage')),
+    );
+    return Container(
+      color: PactBrand.white,
+      padding: EdgeInsets.fromLTRB(margin, 20, margin, 38),
+      child: LayoutBuilder(
+        builder: (context, bounds) => bounds.maxWidth < 680
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [collage, const SizedBox(height: 24), story],
+              )
+            : Row(
+                children: [
+                  Expanded(flex: 6, child: collage),
+                  const SizedBox(width: 44),
+                  Expanded(flex: 5, child: story),
+                ],
+              ),
+      ),
+    );
+  }
 
   Widget _hero(double margin, bool mobile) {
     final viewport = MediaQuery.sizeOf(context);
@@ -622,6 +808,79 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       ),
     );
   }
+}
+
+class _HomeStoryCollage extends StatelessWidget {
+  const _HomeStoryCollage({super.key});
+
+  static const _photos = [
+    ('image.about.workshop', 'assets/images/pact-workshop.jpg'),
+    ('image.design-preview.project.0', 'assets/images/hero-city.jpg'),
+    ('image.about.river', 'assets/images/pact-river.jpg'),
+    ('image.home.story.courtyard', 'assets/images/residential-courtyard.jpg'),
+    ('image.design-preview.project.4', 'assets/images/commercial-atrium.jpg'),
+    ('image.home.story.facade', 'assets/images/affinity-reflection-facade.jpg'),
+    ('image.design-preview.project.5', 'assets/images/affinity-city-hero.jpg'),
+  ];
+
+  Widget _photo(int index) => ClipRRect(
+    key: ValueKey('home-story-photo-$index'),
+    borderRadius: BorderRadius.circular(5),
+    child: SiteImage(
+      contentKey: _photos[index].$1,
+      original: Image.asset(
+        _photos[index].$2,
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      const gap = 7.0;
+      final columns = bounds.maxWidth < 365 ? 2 : 4;
+      final tileWidth = (bounds.maxWidth - gap * (columns - 1)) / columns;
+      return Column(
+        children: [
+          SizedBox(
+            height: bounds.maxWidth * .43,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 2, child: _photo(0)),
+                const SizedBox(width: gap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: _photo(1)),
+                      const SizedBox(height: gap),
+                      Expanded(child: _photo(2)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: gap),
+          Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              for (var i = 3; i < _photos.length; i++)
+                SizedBox(
+                  width: tileWidth,
+                  height: tileWidth * .70,
+                  child: _photo(i),
+                ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
 }
 
 /// Viewport-triggered entrances, with final content immediately available to

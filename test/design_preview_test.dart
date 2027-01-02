@@ -15,7 +15,7 @@ void main() {
   });
 
   testWidgets(
-    'Home includes the complete company story without separate public pages',
+    'Home keeps the original introduction and a short company story',
     (tester) async {
       await tester.pumpWidget(
         const MaterialApp(home: AcquisitionSupportPage()),
@@ -24,9 +24,8 @@ void main() {
       expect(find.byType(DesignPreviewPage), findsOneWidget);
       expect(find.text('A shared purpose.'), findsOneWidget);
       for (final key in [
-        'about.story.purpose.body',
-        'about.story.pledge.body',
-        'about.story.team.0.name',
+        'preview.project.1.body',
+        'home.pledge.summary',
         'footer.page.approach.intro',
       ]) {
         expect(
@@ -36,9 +35,9 @@ void main() {
           findsOneWidget,
         );
       }
-      expect(find.text('Moose'), findsOneWidget);
-      expect(find.text('Karl'), findsOneWidget);
-      expect(find.text('Potato'), findsOneWidget);
+      expect(find.text('Moose'), findsNothing);
+      expect(find.text('Karl'), findsNothing);
+      expect(find.text('Potato'), findsNothing);
       expect(pikaAllowedOnPage('design-preview'), isFalse);
       expect(find.byKey(const Key('pebble_page_help')), findsNothing);
       expect(find.byType(AcquisitionSupportPage), findsOneWidget);
@@ -67,7 +66,7 @@ void main() {
         tester.getRect(logo).right,
         lessThan(tester.getRect(navigation).left),
       );
-      final photo = find.byKey(const ValueKey('landing-photo-0'));
+      final photo = find.byKey(const ValueKey('home-story-photo-0'));
       await Scrollable.ensureVisible(tester.element(photo), alignment: .3);
       await tester.pumpAndSettle();
       expect(tester.getSize(logo).width, lessThan(initial));
@@ -82,12 +81,12 @@ void main() {
         find.descendant(
           of: find.byWidgetPredicate(
             (w) =>
-                w is SiteCopyText && w.contentKey == 'about.story.purpose.body',
+                w is SiteCopyText && w.contentKey == 'preview.project.1.body',
           ),
           matching: find.byType(Text),
         ),
       );
-      expect(copy.style!.fontSize, 21);
+      expect(copy.style!.fontSize, 20);
       expect(copy.style!.color, const Color(0xFF101010));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -152,7 +151,7 @@ void main() {
   );
 
   testWidgets(
-    'Home photos stay non-interactive and workspace CTA opens the pill picker',
+    'Home collage stays non-interactive and the pill still opens the dashboards',
     (tester) async {
       tester.view.physicalSize = const Size(1440, 1000);
       tester.view.devicePixelRatio = 1;
@@ -162,17 +161,13 @@ void main() {
         const MaterialApp(home: AcquisitionSupportPage()),
       );
       await tester.pumpAndSettle();
-      final photo = find.byKey(const ValueKey('landing-photo-0'));
+      final photo = find.byKey(const ValueKey('home-story-photo-0'));
       await Scrollable.ensureVisible(tester.element(photo), alignment: .3);
       await tester.pumpAndSettle();
       await tester.tap(photo);
       await tester.pumpAndSettle();
       expect(find.byType(InteractiveViewer), findsNothing);
-      expect(tester.widget<InkWell>(photo).onTap, isNull);
-      final action = find.text('Find your workspace');
-      await Scrollable.ensureVisible(tester.element(action), alignment: .4);
-      await tester.pumpAndSettle();
-      await tester.tap(action);
+      await tester.tap(find.text('Dashboard').hitTestable().first);
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('dashboard-navigation-panel')),

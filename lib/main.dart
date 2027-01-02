@@ -161,6 +161,12 @@ class AffinityApp extends StatelessWidget {
     return switch (module) {
       'webinar-admin' => const WebinarAdminPage(),
       'learning-dashboard' => const LearningDashboardPage(),
+      'learning-prepare' => const LearningDashboardPage(
+        initialView: LearningView.prepare,
+      ),
+      'learning-search' => const LearningDashboardPage(
+        initialView: LearningView.search,
+      ),
       'learning-seminars' => const LearningDashboardPage(
         initialView: LearningView.seminars,
       ),

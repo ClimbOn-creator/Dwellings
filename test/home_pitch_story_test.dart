@@ -5,7 +5,8 @@ import 'package:dwelling_iq/screens/design_preview_page.dart';
 import 'package:dwelling_iq/services/site_copy_catalog.dart';
 import 'package:dwelling_iq/widgets/home_pitch_story.dart';
 import 'package:dwelling_iq/widgets/site_copy_text.dart';
-import 'package:dwelling_iq/widgets/site_parallax_image.dart';
+import 'package:dwelling_iq/widgets/site_image.dart';
+import 'package:dwelling_iq/theme/pact_brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,7 +31,7 @@ void main() {
 
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'Home rewrites its existing sections without added pitch blocks or pictures at $width',
+      'Home shows free offerings, seven photos, and its gradient footer at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1000);
         tester.view.devicePixelRatio = 1;
@@ -43,56 +44,65 @@ void main() {
         expect(find.byType(HomePitchStory), findsNothing);
         expect(find.byKey(const ValueKey('home-pitch-story')), findsNothing);
         expect(find.text('What’s next'), findsNothing);
-        for (final entry in homeSectionCopy.entries) {
-          final copy = find.byWidgetPredicate(
-            (widget) =>
-                widget is SiteCopyText && widget.contentKey == entry.key,
-          );
-          expect(copy, findsOneWidget);
-          expect(tester.widget<SiteCopyText>(copy).fallback, entry.value);
-          expect(find.text(entry.value), findsOneWidget);
-        }
-        for (var i = 0; i < 6; i++) {
+        final offerings = find.byKey(const Key('home-free-offerings'));
+        final bubbles = find.descendant(
+          of: offerings,
+          matching: find.byType(OutlinedButton),
+        );
+        expect(bubbles, findsNWidgets(7));
+        expect(
+          find.descendant(of: offerings, matching: find.byType(Icon)),
+          findsNothing,
+        );
+        expect(find.text('For free'), findsOneWidget);
+
+        final collage = find.byKey(const Key('home-story-collage'));
+        final story = find.byKey(const Key('home-story-copy'));
+        final photos = find.descendant(
+          of: collage,
+          matching: find.byType(SiteImage),
+        );
+        expect(photos, findsNWidgets(7));
+        expect(
+          tester.widgetList<SiteImage>(photos).map((photo) => photo.contentKey),
+          contains('image.about.workshop'),
+        );
+        if (width >= 900) {
           expect(
-            find.byKey(ValueKey('about-section-$i-media')),
-            findsOneWidget,
+            tester.getTopRight(collage).dx,
+            lessThan(tester.getTopLeft(story).dx),
           );
-          expect(find.byKey(ValueKey('about-section-$i-copy')), findsOneWidget);
         }
         expect(
-          find.byWidgetPredicate(
-            (widget) =>
-                widget is SiteParallaxImage &&
-                widget.contentKey == 'image.design-preview.project.0',
-          ),
+          find.text(homeSectionCopy['preview.project.1.body']!),
           findsOneWidget,
         );
         expect(
-          find.byKey(const ValueKey('home-guided-path-image')),
-          findsNothing,
+          find.text('1% of profits for Water Conservation.'),
+          findsOneWidget,
         );
-        final community = find
-            .ancestor(
-              of: find.byKey(const Key('about-section-5-copy')),
-              matching: find.byWidgetPredicate(
-                (widget) =>
-                    widget is Container &&
-                    widget.decoration is BoxDecoration &&
-                    (widget.decoration as BoxDecoration).gradient
-                        is LinearGradient,
-              ),
-            )
-            .first;
-        final closing = find.byKey(const Key('preview-close-section'));
+        expect(find.byKey(const Key('preview-close-section')), findsNothing);
+        for (final i in [0, 2, 3, 4, 5]) {
+          expect(find.byKey(ValueKey('about-section-$i-copy')), findsNothing);
+        }
+        final pledge = find.byKey(const Key('home-water-pledge'));
+        final footer = find.byKey(const Key('public-site-footer'));
         LinearGradient gradient(Finder section) =>
             (tester.widget<Container>(section).decoration as BoxDecoration)
                     .gradient!
                 as LinearGradient;
-        expect(gradient(closing).colors.first, gradient(community).colors.last);
-        expect(gradient(closing).colors.toSet().length, greaterThan(1));
         expect(
-          tester.getRect(closing).top,
-          closeTo(tester.getRect(community).bottom, .01),
+          gradient(footer).colors,
+          containsAllInOrder([
+            PactBrand.mint,
+            PactBrand.coral,
+            PactBrand.lilac,
+          ]),
+        );
+        expect(gradient(pledge).colors.last, gradient(footer).colors.first);
+        expect(
+          tester.getRect(footer).top,
+          closeTo(tester.getRect(pledge).bottom, .01),
         );
         final scroll = tester
             .widget<SingleChildScrollView>(

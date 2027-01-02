@@ -1,12 +1,21 @@
 /// Home-only defaults adapted from the owner's non-financial pitch material.
 /// Existing slot IDs and published overrides remain unchanged.
 const homeSectionCopy = <String, String>{
+  'home.free.heading': 'For free',
+  'home.free.dashboard': 'Acquisition lessons',
+  'home.free.discover': 'Discover what to buy',
+  'home.free.prepare': 'Prepare to buy',
+  'home.free.search': 'Screen business listings',
+  'home.free.quiz': 'Compare two deals',
+  'home.free.resources': 'Buyer resources',
+  'home.free.webinars': 'Business buying webinars',
+  'home.pledge.summary': '1% of profits for Water Conservation.',
   'footer.page.approach.intro':
       'Pactus is a buyer-first platform for people preparing to acquire a small or medium-sized business. It brings learning, acquisition tools and professional connections into one journey, helping buyers understand the process while keeping owners, their teams and their communities in view.',
   'about.story.purpose.body':
       'A business carries more than its products and services. It holds jobs, local knowledge, customer relationships and years of effort. When ownership changes, those things deserve a future too.\n\nPactus aims to help viable businesses stay in their communities while opening a path for the next generation of Canadian entrepreneurs. We focus on buyer preparedness: useful learning, clearer acquisition criteria and connections to the people who can help a buyer take a considered next step.',
   'preview.project.1.body':
-      'The idea behind Pactus starts with a gap between buyers and sellers. An owner may be ready to move on but struggle to find a prepared successor. A prospective buyer may want to own a business but face a fragmented landscape of listings, unfamiliar processes and disconnected advice.\n\nPactus brings those pieces closer together. Learning builds understanding, a guided path gives the work a structure, and a community of professionals and ecosystem partners helps buyers find relevant support as their plans develop.',
+      'Pactus started with a gap between owners looking for a prepared successor and buyers trying to make sense of a fragmented process. We bring free learning, practical tools and professional connections together so more people can prepare to buy a business and help good Canadian businesses continue into their next chapter.',
   'about.story.team.body':
       'Pactus brings experience in innovation, acquisitions, entrepreneurship and ecosystem building together with a focus on practical product development. That combination shapes how we work: understand the real questions people face, build tools around the acquisition journey and connect with the organisations already supporting business owners.\n\nThe team’s shared aim is to make the path to ownership easier to understand, while keeping the people behind each business at the centre of the process.',
   'about.story.pledge.body':

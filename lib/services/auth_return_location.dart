@@ -4,6 +4,8 @@ abstract final class AuthReturnLocation {
   static const learningModules = {
     'learning-dashboard',
     'learning-map',
+    'learning-prepare',
+    'learning-search',
     'learning-quiz',
     'learning-seminars',
     'learning-transaction-room',
