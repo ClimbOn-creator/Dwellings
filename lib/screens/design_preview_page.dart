@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/design_preview_content.dart';
 import '../theme/pact_brand.dart';
@@ -13,8 +14,14 @@ import '../widgets/navigation_organizer.dart';
 import '../widgets/site_copy_text.dart';
 import '../widgets/site_parallax_image.dart';
 import '../widgets/site_image.dart';
+import '../widgets/site_inline_editor.dart';
 import '../widgets/public_site_footer.dart';
 import '../models/home_section_copy.dart';
+import '../models/home_story_photo.dart';
+import '../widgets/home_story_collage.dart';
+import '../services/app_tunnel.dart';
+import 'learning_dashboard_page.dart';
+import 'public_help_page.dart';
 
 const _forest = PactBrand.navy;
 const _muted = PactBrand.navy;
@@ -127,9 +134,13 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     Color color = _forest,
     FontWeight weight = FontWeight.w400,
     double height = 1.35,
+    bool singleParagraph = false,
+    TextAlign? textAlign,
   }) => SiteCopyText(
     id,
     _fallback(id),
+    singleParagraph: singleParagraph,
+    textAlign: textAlign,
     style: TextStyle(
       fontFamily: 'PactInter',
       fontSize: widget.homeContent && size >= 15 && size <= 24
@@ -145,6 +156,21 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
   Widget _reveal(Widget child, {int delay = 0, double fromX = 0}) =>
       _Reveal(scroll: _scroll, delay: delay, fromX: fromX, child: child);
 
+  double _homeTitleSize(bool mobile) => mobile ? 36 : 46;
+  double _homeBodySize(bool mobile) => mobile ? 18 : 20;
+
+  LinearGradient get _homeFooterGradient => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      _projectBottomColor(5),
+      PactBrand.mint,
+      PactBrand.coral,
+      PactBrand.lilac,
+      PactBrand.blueWash,
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => Theme(
     data: Theme.of(context).copyWith(
@@ -155,10 +181,6 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       body: LayoutBuilder(
         builder: (context, bounds) {
           final mobile = bounds.maxWidth < 600;
-          final projectIndices = [
-            for (var i = 0; i < designPreviewImages.length; i++)
-              if (!widget.homeContent || i != 6) i,
-          ];
           final margin = mobile ? 24.0 : bounds.maxWidth * .09;
           final logoLeft = mobile
               ? 12.0
@@ -173,119 +195,116 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _hero(margin, mobile),
-                    Container(
-                      key: _intro,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            PactBrand.blueWash,
-                            PactBrand.mint,
-                            Color.lerp(
+                    if (widget.homeContent)
+                      DecoratedBox(
+                        key: const Key('home-content-gradient'),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              PactBrand.blueWash,
+                              Color.lerp(
+                                PactBrand.blueWash,
+                                PactBrand.blue,
+                                .18,
+                              )!,
                               PactBrand.mint,
-                              _sectionTints.first,
-                              .5,
-                            )!,
+                              PactBrand.coral,
+                              PactBrand.lilac,
+                              _homeFooterGradient.colors.first,
+                            ],
+                            stops: const [0, .21, .40, .63, .86, 1],
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _introduction(margin, mobile),
+                            _freeOfferings(margin, mobile),
+                            _homeStory(margin, mobile),
+                            Padding(
+                              key: const Key('home-water-pledge'),
+                              padding: EdgeInsets.fromLTRB(
+                                margin,
+                                mobile ? 40 : 58,
+                                margin,
+                                mobile ? 82 : 110,
+                              ),
+                              child: _copy(
+                                'home.pledge.summary',
+                                size: mobile ? 29 : 42,
+                                weight: FontWeight.w700,
+                                textAlign: TextAlign.center,
+                                height: 1.12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else ...[
+                      _introduction(margin, mobile),
+                      Column(
+                        key: _gallery,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < designPreviewImages.length; i++)
+                            _project(i, mobile, margin),
+                        ],
+                      ),
+                      Container(
+                        key: const Key('preview-close-section'),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              _projectBottomColor(
+                                designPreviewImages.length - 1,
+                              ),
+                              PactBrand.mint,
+                              PactBrand.coral,
+                              PactBrand.lilac,
+                              PactBrand.blueWash,
+                            ],
+                          ),
+                        ),
+                        padding: EdgeInsets.fromLTRB(margin, 100, margin, 100),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _reveal(
+                              _copy(
+                                'preview.close.eyebrow',
+                                size: 13,
+                                color: _forest,
+                              ),
+                            ),
+                            const SizedBox(height: 38),
+                            _reveal(
+                              _copy(
+                                'preview.close.title',
+                                size: mobile ? 52 : 100,
+                                height: 1.02,
+                                weight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 48),
+                            _ArrowButton(
+                              label: 'preview.close.action',
+                              onTap: _dashboards,
+                              dark: false,
+                            ),
                           ],
                         ),
                       ),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: margin,
-                        vertical: mobile ? 88 : 140,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _reveal(
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 850),
-                              child: _copy(
-                                'footer.page.approach.headline',
-                                size: mobile ? 36 : 54,
-                                weight: FontWeight.w600,
-                                height: 1.08,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 30),
-                          _reveal(
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 600),
-                              child: _copy(
-                                'footer.page.approach.intro',
-                                size: mobile ? 18 : 22,
-                                color: _muted,
-                              ),
-                            ),
-                            delay: 100,
-                          ),
-                          const SizedBox(height: 56),
-                          _ArrowButton(
-                            label: 'preview.scroll',
-                            down: true,
-                            onTap: () => _jump(_gallery),
-                            iconOnly: true,
-                            dark: false,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      key: _gallery,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final i in projectIndices)
-                          _project(i, mobile, margin),
-                      ],
-                    ),
-                    Container(
-                      key: const Key('preview-close-section'),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            _projectBottomColor(projectIndices.last),
-                            PactBrand.mint,
-                            PactBrand.coral,
-                            PactBrand.lilac,
-                            PactBrand.blueWash,
-                          ],
-                        ),
-                      ),
-                      padding: EdgeInsets.fromLTRB(margin, 100, margin, 100),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _reveal(
-                            _copy(
-                              'preview.close.eyebrow',
-                              size: 13,
-                              color: _forest,
-                            ),
-                          ),
-                          const SizedBox(height: 38),
-                          _reveal(
-                            _copy(
-                              'preview.close.title',
-                              size: mobile ? 52 : 100,
-                              height: 1.02,
-                              weight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: 48),
-                          _ArrowButton(
-                            label: 'preview.close.action',
-                            onTap: _dashboards,
-                            dark: false,
-                          ),
-                        ],
-                      ),
-                    ),
+                    ],
                     PublicSiteFooter(
                       scrollController: _scroll,
                       horizontalPadding: margin,
+                      background: widget.homeContent
+                          ? _homeFooterGradient
+                          : null,
                     ),
                   ],
                 ),
@@ -346,6 +365,302 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       ),
     ),
   );
+
+  Widget _introduction(double margin, bool mobile) => Container(
+    key: _intro,
+    decoration: widget.homeContent
+        ? null
+        : BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                PactBrand.blueWash,
+                PactBrand.mint,
+                Color.lerp(PactBrand.mint, _sectionTints.first, .5)!,
+              ],
+            ),
+          ),
+    padding: EdgeInsets.symmetric(
+      horizontal: margin,
+      vertical: widget.homeContent ? (mobile ? 72 : 108) : (mobile ? 88 : 140),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _reveal(
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 850),
+            child: _copy(
+              'footer.page.approach.headline',
+              size: widget.homeContent
+                  ? _homeTitleSize(mobile)
+                  : (mobile ? 36 : 54),
+              weight: FontWeight.w600,
+              height: 1.08,
+            ),
+          ),
+        ),
+        const SizedBox(height: 30),
+        _reveal(
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: _copy(
+              'footer.page.approach.intro',
+              size: widget.homeContent
+                  ? _homeBodySize(mobile)
+                  : (mobile ? 18 : 22),
+              color: _muted,
+              height: widget.homeContent ? 1.5 : 1.35,
+            ),
+          ),
+          delay: 100,
+        ),
+        const SizedBox(height: 56),
+        _ArrowButton(
+          label: 'preview.scroll',
+          down: true,
+          onTap: () => _jump(_gallery),
+          iconOnly: true,
+          dark: false,
+        ),
+      ],
+    ),
+  );
+
+  void _openHomeLesson(LearningView view) {
+    AppTunnelController.select(AppTunnel.learning);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'learning-dashboard'),
+        builder: (_) => LearningDashboardPage(initialView: view),
+      ),
+    );
+  }
+
+  Widget _freeOfferings(double margin, bool mobile) {
+    void open(AppNavigationDestination destination) =>
+        AppNavigationMenuState.openDestination(context, destination);
+    final offerings = <(String, VoidCallback)>[
+      ('dashboard', () => open(AppNavigationDestination.learningDashboard)),
+      ('discover', () => open(AppNavigationDestination.learningMap)),
+      ('prepare', () => _openHomeLesson(LearningView.prepare)),
+      ('search', () => _openHomeLesson(LearningView.search)),
+      ('quiz', () => open(AppNavigationDestination.dealComparison)),
+      ('resources', () => open(AppNavigationDestination.resources)),
+      (
+        'webinars',
+        () => PublicHelpPage.open(context, PublicHelpTopic.webinars),
+      ),
+    ];
+    final bubbleStyle = OutlinedButton.styleFrom(
+      shape: const StadiumBorder(),
+      foregroundColor: PactBrand.navy,
+      backgroundColor: PactBrand.white,
+      side: const BorderSide(color: Color(0xFFCBD2D8)),
+      overlayColor: PactBrand.lilac,
+      padding: EdgeInsets.symmetric(
+        vertical: mobile ? 16 : 19,
+        horizontal: mobile ? 25 : 32,
+      ),
+      minimumSize: Size(48, mobile ? 58 : 66),
+    );
+    final bubbleTextSize = mobile ? 19.0 : 21.0;
+    return Container(
+      key: _gallery,
+      padding: EdgeInsets.fromLTRB(
+        margin,
+        mobile ? 46 : 62,
+        margin,
+        mobile ? 64 : 88,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 940),
+          child: _reveal(
+            Column(
+              key: const Key('home-free-offerings'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  header: true,
+                  child: _copy(
+                    'home.free.heading',
+                    size: _homeTitleSize(mobile),
+                    weight: FontWeight.w600,
+                    height: 1.08,
+                  ),
+                ),
+                const SizedBox(height: 25),
+                ValueListenableBuilder<int>(
+                  valueListenable: SiteContentService.revision,
+                  builder: (context, _, _) {
+                    var extra = <({String label, Uri? url})>[];
+                    try {
+                      extra = parseHomeExtraOfferings(
+                        SiteContentService.text(homeExtraOfferingsKey, ''),
+                      );
+                    } on FormatException {
+                      // Keep the core offerings available when saved extras are invalid.
+                    }
+                    return Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: mobile ? 12 : 16,
+                      runSpacing: mobile ? 12 : 16,
+                      children: [
+                        for (final (id, onTap) in offerings)
+                          OutlinedButton(
+                            key: ValueKey('home-offering-$id'),
+                            onPressed: onTap,
+                            style: bubbleStyle,
+                            child: _copy(
+                              'home.free.$id',
+                              size: bubbleTextSize,
+                              weight: FontWeight.w600,
+                            ),
+                          ),
+                        for (final offering in extra)
+                          if (offering.url case final Uri url)
+                            OutlinedButton(
+                              onPressed: () async {
+                                if (!await launchUrl(url) && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Could not open this link.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                              style: bubbleStyle,
+                              child: _extraLabel(
+                                offering.label,
+                                bubbleTextSize,
+                              ),
+                            )
+                          else
+                            Chip(
+                              label: _extraLabel(
+                                offering.label,
+                                bubbleTextSize,
+                              ),
+                              shape: const StadiumBorder(),
+                              backgroundColor: PactBrand.white,
+                              side: const BorderSide(color: Color(0xFFCBD2D8)),
+                              padding: EdgeInsets.symmetric(
+                                vertical: mobile ? 14 : 17,
+                                horizontal: mobile ? 20 : 27,
+                              ),
+                            ),
+                      ],
+                    );
+                  },
+                ),
+                if (SiteContentService.editing.value &&
+                    !SiteEditorReadOnly.of(context)) ...[
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () => editSiteText(
+                      context,
+                      homeExtraOfferingsKey,
+                      title: 'Edit extra bubbles',
+                      instructions:
+                          'Add one bubble per line. For a link, use Label | https://example.com.',
+                      validate: (text) {
+                        try {
+                          parseHomeExtraOfferings(text);
+                          return null;
+                        } on FormatException catch (error) {
+                          return error.message;
+                        }
+                      },
+                    ),
+                    child: const Text('Edit extra bubbles'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _extraLabel(String label, double size) => Text(
+    label,
+    style: TextStyle(
+      color: PactBrand.navy,
+      fontSize: size + 2,
+      fontWeight: FontWeight.w600,
+    ),
+  );
+
+  Widget _homeStory(double margin, bool mobile) {
+    final story = _reveal(
+      Column(
+        key: const Key('home-story-copy'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: _copy(
+              'preview.project.1.title',
+              size: _homeTitleSize(mobile),
+              weight: FontWeight.w600,
+              height: 1.08,
+            ),
+          ),
+          const SizedBox(height: 16),
+          _copy(
+            'preview.project.1.body',
+            size: _homeBodySize(mobile),
+            height: 1.5,
+            singleParagraph: true,
+          ),
+        ],
+      ),
+      delay: 140,
+    );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        margin,
+        mobile ? 18 : 24,
+        margin,
+        mobile ? 30 : 46,
+      ),
+      child: ValueListenableBuilder<int>(
+        valueListenable: SiteContentService.revision,
+        builder: (context, _, _) {
+          final photos = HomeStoryPhoto.fromPublished(
+            SiteContentService.published(homeStoryLayoutKey),
+          );
+          if (photos.isEmpty && !SiteContentService.editing.value) return story;
+          final collage = _reveal(
+            HomeStoryCollage(
+              key: const Key('home-story-collage'),
+              photos: photos,
+            ),
+          );
+          return LayoutBuilder(
+            builder: (context, bounds) => bounds.maxWidth < 680
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [collage, const SizedBox(height: 24), story],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 5, child: collage),
+                      const SizedBox(width: 52),
+                      Expanded(flex: 7, child: story),
+                    ],
+                  ),
+          );
+        },
+      ),
+    );
+  }
 
   Widget _hero(double margin, bool mobile) {
     final viewport = MediaQuery.sizeOf(context);

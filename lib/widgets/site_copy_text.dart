@@ -12,6 +12,7 @@ class SiteCopyText extends StatelessWidget {
     this.textAlign,
     this.maxLines,
     this.overflow,
+    this.singleParagraph = false,
   });
 
   final String contentKey;
@@ -20,20 +21,24 @@ class SiteCopyText extends StatelessWidget {
   final TextAlign? textAlign;
   final int? maxLines;
   final TextOverflow? overflow;
+  final bool singleParagraph;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
     valueListenable: SiteContentService.revision,
-    builder: (_, _, _) => SiteEditTarget(
-      contentKey: contentKey,
-      fallback: fallback,
-      child: Text(
-        SiteContentService.text(contentKey, fallback),
-        style: style,
-        textAlign: textAlign,
-        maxLines: maxLines,
-        overflow: overflow,
-      ),
-    ),
+    builder: (_, _, _) {
+      final text = SiteContentService.text(contentKey, fallback);
+      return SiteEditTarget(
+        contentKey: contentKey,
+        fallback: fallback,
+        child: Text(
+          singleParagraph ? text.replaceAll(RegExp(r'\s*\n\s*'), ' ') : text,
+          style: style,
+          textAlign: textAlign,
+          maxLines: maxLines,
+          overflow: overflow,
+        ),
+      );
+    },
   );
 }

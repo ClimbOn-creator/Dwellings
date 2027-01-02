@@ -17,11 +17,13 @@ class PublicSiteFooter extends StatelessWidget {
     required this.scrollController,
     this.horizontalPadding,
     this.currentTopic,
+    this.background,
   });
 
   final ScrollController scrollController;
   final double? horizontalPadding;
   final PublicHelpTopic? currentTopic;
+  final Gradient? background;
 
   static const _dashboards = [
     (AppNavigationDestination.buyerDashboard, 'Buyer dashboard'),
@@ -247,12 +249,14 @@ class PublicSiteFooter extends StatelessWidget {
       return Container(
         key: const Key('public-site-footer'),
         width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [PactBrand.blueWash, PactBrand.white],
-          ),
+        decoration: BoxDecoration(
+          gradient:
+              background ??
+              const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [PactBrand.blueWash, PactBrand.white],
+              ),
         ),
         padding: EdgeInsets.fromLTRB(inset, wide ? 64 : 42, inset, 48),
         child: wide

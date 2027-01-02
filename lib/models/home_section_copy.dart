@@ -1,12 +1,27 @@
+import 'home_story_photo.dart';
+
 /// Home-only defaults adapted from the owner's non-financial pitch material.
 /// Existing slot IDs and published overrides remain unchanged.
+const homeExtraOfferingsKey = 'home.free.extraOfferings';
+
 const homeSectionCopy = <String, String>{
+  homeExtraOfferingsKey: '',
+  homeStoryLayoutKey: '',
+  'home.free.heading': 'For free',
+  'home.free.dashboard': 'Acquisition lessons',
+  'home.free.discover': 'Discover what to buy',
+  'home.free.prepare': 'Prepare to buy',
+  'home.free.search': 'Screen business listings',
+  'home.free.quiz': 'Compare two deals',
+  'home.free.resources': 'Buyer resources',
+  'home.free.webinars': 'Business buying webinars',
+  'home.pledge.summary': '1% of profits for Water Conservation.',
   'footer.page.approach.intro':
       'Pactus is a buyer-first platform for people preparing to acquire a small or medium-sized business. It brings learning, acquisition tools and professional connections into one journey, helping buyers understand the process while keeping owners, their teams and their communities in view.',
   'about.story.purpose.body':
       'A business carries more than its products and services. It holds jobs, local knowledge, customer relationships and years of effort. When ownership changes, those things deserve a future too.\n\nPactus aims to help viable businesses stay in their communities while opening a path for the next generation of Canadian entrepreneurs. We focus on buyer preparedness: useful learning, clearer acquisition criteria and connections to the people who can help a buyer take a considered next step.',
   'preview.project.1.body':
-      'The idea behind Pactus starts with a gap between buyers and sellers. An owner may be ready to move on but struggle to find a prepared successor. A prospective buyer may want to own a business but face a fragmented landscape of listings, unfamiliar processes and disconnected advice.\n\nPactus brings those pieces closer together. Learning builds understanding, a guided path gives the work a structure, and a community of professionals and ecosystem partners helps buyers find relevant support as their plans develop.',
+      'Pactus started with a gap between owners looking for a prepared successor and buyers trying to make sense of a fragmented process. We bring free learning, practical tools and professional connections together so more people can prepare to buy a business and help good Canadian businesses continue into their next chapter.',
   'about.story.team.body':
       'Pactus brings experience in innovation, acquisitions, entrepreneurship and ecosystem building together with a focus on practical product development. That combination shapes how we work: understand the real questions people face, build tools around the acquisition journey and connect with the organisations already supporting business owners.\n\nThe team’s shared aim is to make the path to ownership easier to understand, while keeping the people behind each business at the centre of the process.',
   'about.story.pledge.body':
@@ -16,3 +31,28 @@ const homeSectionCopy = <String, String>{
   'preview.project.5.body':
       'Business ownership does not happen in isolation. Community organisations, professional advisers, lenders and educational partners all bring knowledge that can help a buyer prepare and an owner plan a transition. Pactus is built around connecting that support with the people who need it.\n\nUseful partnerships can mean shared learning opportunities, clearer routes to existing resources and more purposeful introductions. The aim is a community-driven network that helps businesses, jobs and local services continue into their next chapter.',
 };
+
+List<({String label, Uri? url})> parseHomeExtraOfferings(String copy) {
+  final entries = <({String label, Uri? url})>[];
+  final lines = copy.split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i].trim();
+    if (line.isEmpty) continue;
+    final fields = line.split('|');
+    final label = fields.first.trim();
+    if (label.isEmpty || fields.length > 2) {
+      throw FormatException('Add a bubble label on line ${i + 1}.');
+    }
+    final link = fields.length == 2 ? fields.last.trim() : '';
+    final url = link.isEmpty ? null : Uri.tryParse(link);
+    if (link.isNotEmpty &&
+        (url == null ||
+            url.scheme != 'https' ||
+            url.host.isEmpty ||
+            url.userInfo.isNotEmpty)) {
+      throw FormatException('Use an HTTPS link on line ${i + 1}.');
+    }
+    entries.add((label: label, url: url));
+  }
+  return entries;
+}

@@ -1,11 +1,13 @@
 import 'package:dwelling_iq/models/about_story_content.dart';
 import 'package:dwelling_iq/models/home_section_copy.dart';
+import 'package:dwelling_iq/models/home_story_photo.dart';
 import 'package:dwelling_iq/screens/acquisition_support_page.dart';
 import 'package:dwelling_iq/screens/design_preview_page.dart';
 import 'package:dwelling_iq/services/site_copy_catalog.dart';
 import 'package:dwelling_iq/widgets/home_pitch_story.dart';
 import 'package:dwelling_iq/widgets/site_copy_text.dart';
-import 'package:dwelling_iq/widgets/site_parallax_image.dart';
+import 'package:dwelling_iq/widgets/site_image.dart';
+import 'package:dwelling_iq/theme/pact_brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,7 +20,9 @@ void main() {
     () {
       for (final entry in homeSectionCopy.entries) {
         expect(siteCopyCatalog[entry.key], entry.value);
-        expect(siteCopyIdsByDefault[entry.value], entry.key);
+        if (entry.value.isNotEmpty) {
+          expect(siteCopyIdsByDefault[entry.value], entry.key);
+        }
       }
       expect(
         siteCopyIdsByDefault[aboutStoryCopy['about.story.purpose.body']],
@@ -30,7 +34,7 @@ void main() {
 
   for (final width in [390.0, 1440.0]) {
     testWidgets(
-      'Home rewrites its existing sections without added pitch blocks or pictures at $width',
+      'Home shows free offerings, seven photos, and its gradient footer at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 1000);
         tester.view.devicePixelRatio = 1;
@@ -43,56 +47,91 @@ void main() {
         expect(find.byType(HomePitchStory), findsNothing);
         expect(find.byKey(const ValueKey('home-pitch-story')), findsNothing);
         expect(find.text('What’s next'), findsNothing);
-        for (final entry in homeSectionCopy.entries) {
-          final copy = find.byWidgetPredicate(
-            (widget) =>
-                widget is SiteCopyText && widget.contentKey == entry.key,
-          );
-          expect(copy, findsOneWidget);
-          expect(tester.widget<SiteCopyText>(copy).fallback, entry.value);
-          expect(find.text(entry.value), findsOneWidget);
-        }
-        for (var i = 0; i < 6; i++) {
+        final offerings = find.byKey(const Key('home-free-offerings'));
+        final bubbles = find.descendant(
+          of: offerings,
+          matching: find.byType(OutlinedButton),
+        );
+        expect(bubbles, findsNWidgets(7));
+        expect(
+          find.descendant(of: offerings, matching: find.byType(Icon)),
+          findsNothing,
+        );
+        expect(find.text('For free'), findsOneWidget);
+
+        final collage = find.byKey(const Key('home-story-collage'));
+        final story = find.byKey(const Key('home-story-copy'));
+        final photos = find.descendant(
+          of: collage,
+          matching: find.byType(SiteImage),
+        );
+        expect(photos, findsNWidgets(7));
+        expect(
+          find.descendant(of: collage, matching: find.byType(Transform)),
+          findsNWidgets(7),
+        );
+        expect(
+          tester.widgetList<SiteImage>(photos).map((photo) => photo.contentKey),
+          contains('image.about.workshop'),
+        );
+        if (width >= 900) {
           expect(
-            find.byKey(ValueKey('about-section-$i-media')),
-            findsOneWidget,
+            tester.getTopRight(collage).dx,
+            lessThan(tester.getTopLeft(story).dx),
           );
-          expect(find.byKey(ValueKey('about-section-$i-copy')), findsOneWidget);
+          expect(
+            tester.getSize(story).width,
+            greaterThan(tester.getSize(collage).width),
+          );
         }
         expect(
-          find.byWidgetPredicate(
-            (widget) =>
-                widget is SiteParallaxImage &&
-                widget.contentKey == 'image.design-preview.project.0',
-          ),
+          tester.getSize(collage).height,
+          greaterThan(tester.getSize(collage).width),
+        );
+        expect(
+          find.text(homeSectionCopy['preview.project.1.body']!),
           findsOneWidget,
         );
         expect(
-          find.byKey(const ValueKey('home-guided-path-image')),
-          findsNothing,
+          find.text('1% of profits for Water Conservation.'),
+          findsOneWidget,
         );
-        final community = find
-            .ancestor(
-              of: find.byKey(const Key('about-section-5-copy')),
-              matching: find.byWidgetPredicate(
-                (widget) =>
-                    widget is Container &&
-                    widget.decoration is BoxDecoration &&
-                    (widget.decoration as BoxDecoration).gradient
-                        is LinearGradient,
-              ),
-            )
-            .first;
-        final closing = find.byKey(const Key('preview-close-section'));
+        expect(find.byKey(const Key('preview-close-section')), findsNothing);
+        for (final i in [0, 2, 3, 4, 5]) {
+          expect(find.byKey(ValueKey('about-section-$i-copy')), findsNothing);
+        }
+        final pledge = find.byKey(const Key('home-water-pledge'));
+        final footer = find.byKey(const Key('public-site-footer'));
         LinearGradient gradient(Finder section) =>
             (tester.widget<Container>(section).decoration as BoxDecoration)
                     .gradient!
                 as LinearGradient;
-        expect(gradient(closing).colors.first, gradient(community).colors.last);
-        expect(gradient(closing).colors.toSet().length, greaterThan(1));
         expect(
-          tester.getRect(closing).top,
-          closeTo(tester.getRect(community).bottom, .01),
+          gradient(footer).colors,
+          containsAllInOrder([
+            PactBrand.mint,
+            PactBrand.coral,
+            PactBrand.lilac,
+          ]),
+        );
+        final homeGradient = find.byKey(const Key('home-content-gradient'));
+        final background =
+            tester.widget<DecoratedBox>(homeGradient).decoration
+                as BoxDecoration;
+        final homeColors = (background.gradient as LinearGradient).colors;
+        expect(homeColors.last, gradient(footer).colors.first);
+        expect(
+          homeColors,
+          containsAll([
+            PactBrand.blueWash,
+            PactBrand.mint,
+            PactBrand.coral,
+            PactBrand.lilac,
+          ]),
+        );
+        expect(
+          tester.getRect(footer).top,
+          closeTo(tester.getRect(pledge).bottom, .01),
         );
         final scroll = tester
             .widget<SingleChildScrollView>(
@@ -124,4 +163,42 @@ void main() {
       },
     );
   }
+
+  test('extra offering text supports labels and safe links', () {
+    final bubbles = parseHomeExtraOfferings(
+      'Free templates\nLocal guides | https://pactus.ca/?module=resources',
+    );
+    expect(bubbles.first.label, 'Free templates');
+    expect(bubbles.first.url, isNull);
+    expect(bubbles.last.url?.host, 'pactus.ca');
+    expect(
+      () => parseHomeExtraOfferings('Unsafe | javascript:example'),
+      throwsFormatException,
+    );
+  });
+
+  test('saved collage changes preserve original photo slots and removals', () {
+    final photos = [...HomeStoryPhoto.defaults]..removeAt(3);
+    photos[0] = photos[0].move(const Offset(.08, .12)).resize(.64);
+    photos.add(
+      const HomeStoryPhoto(
+        'photo-new',
+        Rect.fromLTWH(.1, 1.4, .4, .3),
+        0,
+        upload: 'https://example.test/upload.jpg',
+      ),
+    );
+    final saved = HomeStoryPhoto.fromPublished(HomeStoryPhoto.encode(photos));
+    expect(saved.first.contentKey, 'image.about.workshop');
+    expect(saved.first.rect.left, closeTo(.132, .00001));
+    expect(saved.first.rect.width, .64);
+    expect(saved.map((photo) => photo.id), isNot(contains('3')));
+    expect(saved.last.contentKey, 'image.home.story.upload.photo-new');
+    expect(saved.last.upload, 'https://example.test/upload.jpg');
+    expect(HomeStoryPhoto.fromPublished('[]'), isEmpty);
+    expect(
+      HomeStoryPhoto.fromPublished('invalid JSON'),
+      HomeStoryPhoto.defaults,
+    );
+  });
 }
