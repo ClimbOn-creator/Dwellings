@@ -86,7 +86,7 @@ void main() {
           matching: find.byType(Text),
         ),
       );
-      expect(copy.style!.fontSize, 20);
+      expect(copy.style!.fontSize, width < 600 ? 20 : 22);
       expect(copy.style!.color, const Color(0xFF101010));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

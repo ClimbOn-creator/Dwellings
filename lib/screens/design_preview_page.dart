@@ -154,6 +154,9 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
   Widget _reveal(Widget child, {int delay = 0, double fromX = 0}) =>
       _Reveal(scroll: _scroll, delay: delay, fromX: fromX, child: child);
 
+  double _homeTitleSize(bool mobile) => mobile ? 36 : 46;
+  double _homeBodySize(bool mobile) => mobile ? 18 : 20;
+
   LinearGradient get _homeFooterGradient => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
@@ -211,12 +214,14 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                           children: [
                             _introduction(margin, mobile),
                             _freeOfferings(margin, mobile),
-                            _homeStory(margin),
+                            _homeStory(margin, mobile),
                             Padding(
                               key: const Key('home-water-pledge'),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: margin,
-                                vertical: mobile ? 42 : 56,
+                              padding: EdgeInsets.fromLTRB(
+                                margin,
+                                mobile ? 40 : 58,
+                                margin,
+                                mobile ? 82 : 110,
                               ),
                               child: _copy(
                                 'home.pledge.summary',
@@ -370,7 +375,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
           ),
     padding: EdgeInsets.symmetric(
       horizontal: margin,
-      vertical: mobile ? 88 : 140,
+      vertical: widget.homeContent ? (mobile ? 72 : 108) : (mobile ? 88 : 140),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,7 +385,9 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
             constraints: const BoxConstraints(maxWidth: 850),
             child: _copy(
               'footer.page.approach.headline',
-              size: mobile ? 36 : 54,
+              size: widget.homeContent
+                  ? _homeTitleSize(mobile)
+                  : (mobile ? 36 : 54),
               weight: FontWeight.w600,
               height: 1.08,
             ),
@@ -392,8 +399,11 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
             constraints: const BoxConstraints(maxWidth: 600),
             child: _copy(
               'footer.page.approach.intro',
-              size: mobile ? 18 : 22,
+              size: widget.homeContent
+                  ? _homeBodySize(mobile)
+                  : (mobile ? 18 : 22),
               color: _muted,
+              height: widget.homeContent ? 1.5 : 1.35,
             ),
           ),
           delay: 100,
@@ -441,15 +451,24 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       backgroundColor: PactBrand.white,
       side: const BorderSide(color: Color(0xFFCBD2D8)),
       overlayColor: PactBrand.lilac,
-      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 24),
-      minimumSize: const Size(48, 48),
+      padding: EdgeInsets.symmetric(
+        vertical: mobile ? 16 : 19,
+        horizontal: mobile ? 25 : 32,
+      ),
+      minimumSize: Size(48, mobile ? 58 : 66),
     );
+    final bubbleTextSize = mobile ? 19.0 : 21.0;
     return Container(
       key: _gallery,
-      padding: EdgeInsets.fromLTRB(margin, 65, margin, 70),
+      padding: EdgeInsets.fromLTRB(
+        margin,
+        mobile ? 46 : 62,
+        margin,
+        mobile ? 64 : 88,
+      ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: const BoxConstraints(maxWidth: 940),
           child: _reveal(
             Column(
               key: const Key('home-free-offerings'),
@@ -459,8 +478,9 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                   header: true,
                   child: _copy(
                     'home.free.heading',
-                    size: mobile ? 53 : 72,
+                    size: _homeTitleSize(mobile),
                     weight: FontWeight.w600,
+                    height: 1.08,
                   ),
                 ),
                 const SizedBox(height: 25),
@@ -477,8 +497,8 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                     }
                     return Wrap(
                       alignment: WrapAlignment.center,
-                      spacing: 12,
-                      runSpacing: 12,
+                      spacing: mobile ? 12 : 16,
+                      runSpacing: mobile ? 12 : 16,
                       children: [
                         for (final (id, onTap) in offerings)
                           OutlinedButton(
@@ -487,7 +507,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                             style: bubbleStyle,
                             child: _copy(
                               'home.free.$id',
-                              size: 17,
+                              size: bubbleTextSize,
                               weight: FontWeight.w600,
                             ),
                           ),
@@ -506,17 +526,23 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                                 }
                               },
                               style: bubbleStyle,
-                              child: _extraLabel(offering.label),
+                              child: _extraLabel(
+                                offering.label,
+                                bubbleTextSize,
+                              ),
                             )
                           else
                             Chip(
-                              label: _extraLabel(offering.label),
+                              label: _extraLabel(
+                                offering.label,
+                                bubbleTextSize,
+                              ),
                               shape: const StadiumBorder(),
                               backgroundColor: PactBrand.white,
                               side: const BorderSide(color: Color(0xFFCBD2D8)),
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 10,
-                                horizontal: 18,
+                              padding: EdgeInsets.symmetric(
+                                vertical: mobile ? 14 : 17,
+                                horizontal: mobile ? 20 : 27,
                               ),
                             ),
                       ],
@@ -553,16 +579,16 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     );
   }
 
-  Widget _extraLabel(String label) => Text(
+  Widget _extraLabel(String label, double size) => Text(
     label,
-    style: const TextStyle(
+    style: TextStyle(
       color: PactBrand.navy,
-      fontSize: 19,
+      fontSize: size + 2,
       fontWeight: FontWeight.w600,
     ),
   );
 
-  Widget _homeStory(double margin) {
+  Widget _homeStory(double margin, bool mobile) {
     final story = _reveal(
       Column(
         key: const Key('home-story-copy'),
@@ -572,7 +598,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
             header: true,
             child: _copy(
               'preview.project.1.title',
-              size: 45,
+              size: _homeTitleSize(mobile),
               weight: FontWeight.w600,
               height: 1.08,
             ),
@@ -580,7 +606,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
           const SizedBox(height: 16),
           _copy(
             'preview.project.1.body',
-            size: 18,
+            size: _homeBodySize(mobile),
             height: 1.5,
             singleParagraph: true,
           ),
@@ -592,7 +618,12 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       const _HomeStoryCollage(key: Key('home-story-collage')),
     );
     return Container(
-      padding: EdgeInsets.fromLTRB(margin, 20, margin, 38),
+      padding: EdgeInsets.fromLTRB(
+        margin,
+        mobile ? 18 : 24,
+        margin,
+        mobile ? 30 : 46,
+      ),
       child: LayoutBuilder(
         builder: (context, bounds) => bounds.maxWidth < 680
             ? Column(
@@ -901,9 +932,31 @@ class _HomeStoryCollage extends StatelessWidget {
     ('image.design-preview.project.5', 'assets/images/affinity-city-hero.jpg'),
   ];
 
-  Widget _photo(int index) => ClipRRect(
+  // Offsets, dimensions and rotations are relative to the collage width.
+  static const _placements = [
+    (Rect.fromLTWH(.052, .060, .56, .39), -.075),
+    (Rect.fromLTWH(.654, .023, .29, .25), .082),
+    (Rect.fromLTWH(.666, .322, .28, .27), -.063),
+    (Rect.fromLTWH(.040, .505, .40, .28), .073),
+    (Rect.fromLTWH(.515, .646, .426, .267), -.070),
+    (Rect.fromLTWH(.106, .840, .35, .329), -.061),
+    (Rect.fromLTWH(.501, .977, .43, .26), .078),
+  ];
+
+  Widget _photo(int index, double frame) => Container(
     key: ValueKey('home-story-photo-$index'),
-    borderRadius: BorderRadius.circular(5),
+    padding: EdgeInsets.all(frame),
+    decoration: BoxDecoration(
+      color: PactBrand.white,
+      borderRadius: BorderRadius.circular(4),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x30102332),
+          blurRadius: 11,
+          offset: Offset(0, 4),
+        ),
+      ],
+    ),
     child: SiteImage(
       contentKey: _photos[index].$1,
       original: Image.asset(
@@ -917,44 +970,26 @@ class _HomeStoryCollage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
-      const gap = 7.0;
-      final tileWidth = (bounds.maxWidth - gap) / 2;
-      return Column(
-        children: [
-          SizedBox(
-            height: bounds.maxWidth * .68,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(flex: 2, child: _photo(0)),
-                const SizedBox(width: gap),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: _photo(1)),
-                      const SizedBox(height: gap),
-                      Expanded(child: _photo(2)),
-                    ],
-                  ),
+      final width = bounds.maxWidth;
+      final frame = width < 370 ? 4.0 : 6.0;
+      return SizedBox(
+        height: width * 1.29,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            for (final (index, (rect, angle)) in _placements.indexed)
+              Positioned(
+                left: width * rect.left,
+                top: width * rect.top,
+                width: width * rect.width,
+                height: width * rect.height,
+                child: Transform.rotate(
+                  angle: angle,
+                  child: _photo(index, frame),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: gap),
-          Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (var i = 3; i < _photos.length; i++)
-                SizedBox(
-                  width: tileWidth,
-                  height: tileWidth * .66,
-                  child: _photo(i),
-                ),
-            ],
-          ),
-        ],
+              ),
+          ],
+        ),
       );
     },
   );

@@ -66,6 +66,10 @@ void main() {
         );
         expect(photos, findsNWidgets(7));
         expect(
+          find.descendant(of: collage, matching: find.byType(Transform)),
+          findsNWidgets(7),
+        );
+        expect(
           tester.widgetList<SiteImage>(photos).map((photo) => photo.contentKey),
           contains('image.about.workshop'),
         );
