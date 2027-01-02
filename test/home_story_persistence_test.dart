@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dwelling_iq/models/home_section_copy.dart';
 import 'package:dwelling_iq/screens/acquisition_support_page.dart';
 import 'package:dwelling_iq/services/backend_service.dart';
 import 'package:dwelling_iq/services/site_content_service.dart';
@@ -35,6 +36,11 @@ void main() {
           jsonEncode([
             {'content_key': copyKey, 'content_value': savedCopy},
             {'content_key': imageKey, 'content_value': savedImage},
+            {
+              'content_key': homeExtraOfferingsKey,
+              'content_value':
+                  'Owner-added template | https://example.test/template',
+            },
           ]),
           200,
           request: request,
@@ -71,6 +77,25 @@ void main() {
       );
       expect(SiteContentService.published(copyKey), savedCopy);
       expect(SiteContentService.published(imageKey), savedImage);
+      expect(
+        find.widgetWithText(OutlinedButton, 'Owner-added template'),
+        findsOneWidget,
+      );
+      expect(find.text('Edit extra bubbles'), findsNothing);
+      SiteContentService.editing.value = true;
+      addTearDown(() => SiteContentService.editing.value = false);
+      await tester.pumpAndSettle();
+      final editor = find.text('Edit extra bubbles');
+      await Scrollable.ensureVisible(tester.element(editor), alignment: .4);
+      await tester.pumpAndSettle();
+      await tester.tap(editor);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Add one bubble per line. For a link, use Label | https://example.com.',
+        ),
+        findsOneWidget,
+      );
       await tester.pumpWidget(const SizedBox.shrink());
     },
     skip: !BackendService.configured,

@@ -19,7 +19,9 @@ void main() {
     () {
       for (final entry in homeSectionCopy.entries) {
         expect(siteCopyCatalog[entry.key], entry.value);
-        expect(siteCopyIdsByDefault[entry.value], entry.key);
+        if (entry.value.isNotEmpty) {
+          expect(siteCopyIdsByDefault[entry.value], entry.key);
+        }
       }
       expect(
         siteCopyIdsByDefault[aboutStoryCopy['about.story.purpose.body']],
@@ -72,7 +74,15 @@ void main() {
             tester.getTopRight(collage).dx,
             lessThan(tester.getTopLeft(story).dx),
           );
+          expect(
+            tester.getSize(story).width,
+            greaterThan(tester.getSize(collage).width),
+          );
         }
+        expect(
+          tester.getSize(collage).height,
+          greaterThan(tester.getSize(collage).width),
+        );
         expect(
           find.text(homeSectionCopy['preview.project.1.body']!),
           findsOneWidget,
@@ -99,7 +109,14 @@ void main() {
             PactBrand.lilac,
           ]),
         );
-        expect(gradient(pledge).colors.last, gradient(footer).colors.first);
+        final homeGradient = find.byKey(const Key('home-content-gradient'));
+        final background =
+            tester.widget<DecoratedBox>(homeGradient).decoration
+                as BoxDecoration;
+        expect(
+          (background.gradient as LinearGradient).colors.last,
+          gradient(footer).colors.first,
+        );
         expect(
           tester.getRect(footer).top,
           closeTo(tester.getRect(pledge).bottom, .01),
@@ -134,4 +151,17 @@ void main() {
       },
     );
   }
+
+  test('extra offering text supports labels and safe links', () {
+    final bubbles = parseHomeExtraOfferings(
+      'Free templates\nLocal guides | https://pactus.ca/?module=resources',
+    );
+    expect(bubbles.first.label, 'Free templates');
+    expect(bubbles.first.url, isNull);
+    expect(bubbles.last.url?.host, 'pactus.ca');
+    expect(
+      () => parseHomeExtraOfferings('Unsafe | javascript:example'),
+      throwsFormatException,
+    );
+  });
 }

@@ -261,15 +261,44 @@ Future<void> selectSiteContent(
   );
 }
 
+Future<void> editSiteText(
+  BuildContext context,
+  String key, {
+  required String title,
+  required String instructions,
+  required String? Function(String) validate,
+}) async {
+  if (!SiteContentService.editing.value || SiteEditorReadOnly.of(context)) {
+    return;
+  }
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => _ContentDialog(
+      contentKey: key,
+      fallback: '',
+      image: false,
+      title: title,
+      instructions: instructions,
+      validate: validate,
+    ),
+  );
+}
+
 class _ContentDialog extends StatefulWidget {
   const _ContentDialog({
     required this.contentKey,
     required this.fallback,
     required this.image,
+    this.title,
+    this.instructions,
+    this.validate,
   });
   final String contentKey;
   final String fallback;
   final bool image;
+  final String? title, instructions;
+  final String? Function(String)? validate;
   @override
   State<_ContentDialog> createState() => _ContentDialogState();
 }
@@ -330,6 +359,11 @@ class _ContentDialogState extends State<_ContentDialog> {
   }
 
   Future<void> _save({bool reset = false}) async {
+    final validationError = reset ? null : widget.validate?.call(_text.text);
+    if (validationError != null) {
+      setState(() => _error = validationError);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -376,7 +410,9 @@ class _ContentDialogState extends State<_ContentDialog> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_busy,
     child: AlertDialog(
-      title: Text(widget.image ? 'Replace picture' : 'Edit text'),
+      title: Text(
+        widget.title ?? (widget.image ? 'Replace picture' : 'Edit text'),
+      ),
       content: SizedBox(
         width: 560,
         child: SingleChildScrollView(
@@ -385,6 +421,10 @@ class _ContentDialogState extends State<_ContentDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text('Saving publishes this change for everyone.'),
+              if (widget.instructions case final String instructions) ...[
+                const SizedBox(height: 8),
+                Text(instructions),
+              ],
               if (widget.fallback.contains('{{value'))
                 const Text(
                   'Keep {{value1}}, {{value2}}, and other placeholders where the app should insert live values.',

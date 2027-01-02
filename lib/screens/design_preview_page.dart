@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/design_preview_content.dart';
 import '../theme/pact_brand.dart';
@@ -13,6 +14,7 @@ import '../widgets/navigation_organizer.dart';
 import '../widgets/site_copy_text.dart';
 import '../widgets/site_parallax_image.dart';
 import '../widgets/site_image.dart';
+import '../widgets/site_inline_editor.dart';
 import '../widgets/public_site_footer.dart';
 import '../models/home_section_copy.dart';
 import '../services/app_tunnel.dart';
@@ -131,10 +133,12 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     FontWeight weight = FontWeight.w400,
     double height = 1.35,
     bool singleParagraph = false,
+    TextAlign? textAlign,
   }) => SiteCopyText(
     id,
     _fallback(id),
     singleParagraph: singleParagraph,
+    textAlign: textAlign,
     style: TextStyle(
       fontFamily: 'PactInter',
       fontSize: widget.homeContent && size >= 15 && size <= 24
@@ -186,89 +190,47 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _hero(margin, mobile),
-                    Container(
-                      key: _intro,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            PactBrand.blueWash,
-                            PactBrand.mint,
-                            Color.lerp(
-                              PactBrand.mint,
-                              _sectionTints.first,
-                              .5,
-                            )!,
-                          ],
-                        ),
-                      ),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: margin,
-                        vertical: mobile ? 88 : 140,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _reveal(
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 850),
-                              child: _copy(
-                                'footer.page.approach.headline',
-                                size: mobile ? 36 : 54,
-                                weight: FontWeight.w600,
-                                height: 1.08,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 30),
-                          _reveal(
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 600),
-                              child: _copy(
-                                'footer.page.approach.intro',
-                                size: mobile ? 18 : 22,
-                                color: _muted,
-                              ),
-                            ),
-                            delay: 100,
-                          ),
-                          const SizedBox(height: 56),
-                          _ArrowButton(
-                            label: 'preview.scroll',
-                            down: true,
-                            onTap: () => _jump(_gallery),
-                            iconOnly: true,
-                            dark: false,
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (widget.homeContent) ...[
-                      _freeOfferings(margin),
-                      _homeStory(margin),
-                      Container(
-                        key: const Key('home-water-pledge'),
+                    if (widget.homeContent)
+                      DecoratedBox(
+                        key: const Key('home-content-gradient'),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              PactBrand.white,
+                              PactBrand.blueWash,
+                              PactBrand.mint,
+                              const Color(0xFFE9E3F4),
                               _homeFooterGradient.colors.first,
                             ],
+                            stops: const [0, .33, .72, 1],
                           ),
                         ),
-                        padding: EdgeInsets.fromLTRB(margin, 26, margin, 26),
-                        child: Center(
-                          child: _copy(
-                            'home.pledge.summary',
-                            size: 17,
-                            weight: FontWeight.w600,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _introduction(margin, mobile),
+                            _freeOfferings(margin, mobile),
+                            _homeStory(margin),
+                            Padding(
+                              key: const Key('home-water-pledge'),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: margin,
+                                vertical: mobile ? 42 : 56,
+                              ),
+                              child: _copy(
+                                'home.pledge.summary',
+                                size: mobile ? 29 : 42,
+                                weight: FontWeight.w700,
+                                textAlign: TextAlign.center,
+                                height: 1.12,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ] else ...[
+                      )
+                    else ...[
+                      _introduction(margin, mobile),
                       Column(
                         key: _gallery,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -391,6 +353,63 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     ),
   );
 
+  Widget _introduction(double margin, bool mobile) => Container(
+    key: _intro,
+    decoration: widget.homeContent
+        ? null
+        : BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                PactBrand.blueWash,
+                PactBrand.mint,
+                Color.lerp(PactBrand.mint, _sectionTints.first, .5)!,
+              ],
+            ),
+          ),
+    padding: EdgeInsets.symmetric(
+      horizontal: margin,
+      vertical: mobile ? 88 : 140,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _reveal(
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 850),
+            child: _copy(
+              'footer.page.approach.headline',
+              size: mobile ? 36 : 54,
+              weight: FontWeight.w600,
+              height: 1.08,
+            ),
+          ),
+        ),
+        const SizedBox(height: 30),
+        _reveal(
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: _copy(
+              'footer.page.approach.intro',
+              size: mobile ? 18 : 22,
+              color: _muted,
+            ),
+          ),
+          delay: 100,
+        ),
+        const SizedBox(height: 56),
+        _ArrowButton(
+          label: 'preview.scroll',
+          down: true,
+          onTap: () => _jump(_gallery),
+          iconOnly: true,
+          dark: false,
+        ),
+      ],
+    ),
+  );
+
   void _openHomeLesson(LearningView view) {
     AppTunnelController.select(AppTunnel.learning);
     Navigator.of(context).push(
@@ -401,7 +420,7 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
     );
   }
 
-  Widget _freeOfferings(double margin) {
+  Widget _freeOfferings(double margin, bool mobile) {
     void open(AppNavigationDestination destination) =>
         AppNavigationMenuState.openDestination(context, destination);
     final offerings = <(String, VoidCallback)>[
@@ -416,19 +435,17 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
         () => PublicHelpPage.open(context, PublicHelpTopic.webinars),
       ),
     ];
+    final bubbleStyle = OutlinedButton.styleFrom(
+      shape: const StadiumBorder(),
+      foregroundColor: PactBrand.navy,
+      backgroundColor: PactBrand.white,
+      side: const BorderSide(color: Color(0xFFCBD2D8)),
+      overlayColor: PactBrand.lilac,
+      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 24),
+      minimumSize: const Size(48, 48),
+    );
     return Container(
       key: _gallery,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color.lerp(PactBrand.mint, _sectionTints.first, .5)!,
-            PactBrand.white,
-          ],
-          stops: const [0, .28],
-        ),
-      ),
       padding: EdgeInsets.fromLTRB(margin, 65, margin, 70),
       child: Center(
         child: ConstrainedBox(
@@ -442,40 +459,92 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                   header: true,
                   child: _copy(
                     'home.free.heading',
-                    size: 49,
+                    size: mobile ? 53 : 72,
                     weight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 25),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    for (final (id, onTap) in offerings)
-                      OutlinedButton(
-                        key: ValueKey('home-offering-$id'),
-                        onPressed: onTap,
-                        style: OutlinedButton.styleFrom(
-                          shape: const StadiumBorder(),
-                          foregroundColor: PactBrand.navy,
-                          backgroundColor: PactBrand.white,
-                          side: const BorderSide(color: Color(0xFFCBD2D8)),
-                          overlayColor: PactBrand.lilac,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 15,
-                            horizontal: 24,
+                ValueListenableBuilder<int>(
+                  valueListenable: SiteContentService.revision,
+                  builder: (context, _, _) {
+                    var extra = <({String label, Uri? url})>[];
+                    try {
+                      extra = parseHomeExtraOfferings(
+                        SiteContentService.text(homeExtraOfferingsKey, ''),
+                      );
+                    } on FormatException {
+                      // Keep the core offerings available when saved extras are invalid.
+                    }
+                    return Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        for (final (id, onTap) in offerings)
+                          OutlinedButton(
+                            key: ValueKey('home-offering-$id'),
+                            onPressed: onTap,
+                            style: bubbleStyle,
+                            child: _copy(
+                              'home.free.$id',
+                              size: 17,
+                              weight: FontWeight.w600,
+                            ),
                           ),
-                          minimumSize: const Size(48, 48),
-                        ),
-                        child: _copy(
-                          'home.free.$id',
-                          size: 17,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                  ],
+                        for (final offering in extra)
+                          if (offering.url case final Uri url)
+                            OutlinedButton(
+                              onPressed: () async {
+                                if (!await launchUrl(url) && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Could not open this link.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                              style: bubbleStyle,
+                              child: _extraLabel(offering.label),
+                            )
+                          else
+                            Chip(
+                              label: _extraLabel(offering.label),
+                              shape: const StadiumBorder(),
+                              backgroundColor: PactBrand.white,
+                              side: const BorderSide(color: Color(0xFFCBD2D8)),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 10,
+                                horizontal: 18,
+                              ),
+                            ),
+                      ],
+                    );
+                  },
                 ),
+                if (SiteContentService.editing.value &&
+                    !SiteEditorReadOnly.of(context)) ...[
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () => editSiteText(
+                      context,
+                      homeExtraOfferingsKey,
+                      title: 'Edit extra bubbles',
+                      instructions:
+                          'Add one bubble per line. For a link, use Label | https://example.com.',
+                      validate: (text) {
+                        try {
+                          parseHomeExtraOfferings(text);
+                          return null;
+                        } on FormatException catch (error) {
+                          return error.message;
+                        }
+                      },
+                    ),
+                    child: const Text('Edit extra bubbles'),
+                  ),
+                ],
               ],
             ),
           ),
@@ -483,6 +552,15 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       ),
     );
   }
+
+  Widget _extraLabel(String label) => Text(
+    label,
+    style: const TextStyle(
+      color: PactBrand.navy,
+      fontSize: 19,
+      fontWeight: FontWeight.w600,
+    ),
+  );
 
   Widget _homeStory(double margin) {
     final story = _reveal(
@@ -514,7 +592,6 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
       const _HomeStoryCollage(key: Key('home-story-collage')),
     );
     return Container(
-      color: PactBrand.white,
       padding: EdgeInsets.fromLTRB(margin, 20, margin, 38),
       child: LayoutBuilder(
         builder: (context, bounds) => bounds.maxWidth < 680
@@ -523,10 +600,11 @@ class _DesignPreviewBodyState extends State<_DesignPreviewBody> {
                 children: [collage, const SizedBox(height: 24), story],
               )
             : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 6, child: collage),
-                  const SizedBox(width: 44),
-                  Expanded(flex: 5, child: story),
+                  Expanded(flex: 5, child: collage),
+                  const SizedBox(width: 52),
+                  Expanded(flex: 7, child: story),
                 ],
               ),
       ),
@@ -840,12 +918,11 @@ class _HomeStoryCollage extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
       const gap = 7.0;
-      final columns = bounds.maxWidth < 365 ? 2 : 4;
-      final tileWidth = (bounds.maxWidth - gap * (columns - 1)) / columns;
+      final tileWidth = (bounds.maxWidth - gap) / 2;
       return Column(
         children: [
           SizedBox(
-            height: bounds.maxWidth * .43,
+            height: bounds.maxWidth * .68,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -872,7 +949,7 @@ class _HomeStoryCollage extends StatelessWidget {
               for (var i = 3; i < _photos.length; i++)
                 SizedBox(
                   width: tileWidth,
-                  height: tileWidth * .70,
+                  height: tileWidth * .66,
                   child: _photo(i),
                 ),
             ],

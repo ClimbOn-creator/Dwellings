@@ -1,6 +1,9 @@
 /// Home-only defaults adapted from the owner's non-financial pitch material.
 /// Existing slot IDs and published overrides remain unchanged.
+const homeExtraOfferingsKey = 'home.free.extraOfferings';
+
 const homeSectionCopy = <String, String>{
+  homeExtraOfferingsKey: '',
   'home.free.heading': 'For free',
   'home.free.dashboard': 'Acquisition lessons',
   'home.free.discover': 'Discover what to buy',
@@ -25,3 +28,28 @@ const homeSectionCopy = <String, String>{
   'preview.project.5.body':
       'Business ownership does not happen in isolation. Community organisations, professional advisers, lenders and educational partners all bring knowledge that can help a buyer prepare and an owner plan a transition. Pactus is built around connecting that support with the people who need it.\n\nUseful partnerships can mean shared learning opportunities, clearer routes to existing resources and more purposeful introductions. The aim is a community-driven network that helps businesses, jobs and local services continue into their next chapter.',
 };
+
+List<({String label, Uri? url})> parseHomeExtraOfferings(String copy) {
+  final entries = <({String label, Uri? url})>[];
+  final lines = copy.split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i].trim();
+    if (line.isEmpty) continue;
+    final fields = line.split('|');
+    final label = fields.first.trim();
+    if (label.isEmpty || fields.length > 2) {
+      throw FormatException('Add a bubble label on line ${i + 1}.');
+    }
+    final link = fields.length == 2 ? fields.last.trim() : '';
+    final url = link.isEmpty ? null : Uri.tryParse(link);
+    if (link.isNotEmpty &&
+        (url == null ||
+            url.scheme != 'https' ||
+            url.host.isEmpty ||
+            url.userInfo.isNotEmpty)) {
+      throw FormatException('Use an HTTPS link on line ${i + 1}.');
+    }
+    entries.add((label: label, url: url));
+  }
+  return entries;
+}
